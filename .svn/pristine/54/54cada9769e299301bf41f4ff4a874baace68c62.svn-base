@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.record.mapper.RecordTableMapper">
+
+    <select id="queryRecordTableList" resultType="com.example.demo.record.model.RecordTableModel">
+        select t.*
+        from RECORD_TABLE t
+        <where>
+            1=1
+            <if test="searchModel.jlbmc != null and searchModel.jlbmc != ''">
+                and (t.jlbmc like concat(concat('%', #{searchModel.jlbmc}), '%'))
+            </if>
+        </where>
+        order by t.billnum desc
+    </select>
+
+</mapper>

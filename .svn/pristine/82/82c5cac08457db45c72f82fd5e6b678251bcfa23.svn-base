@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.trainmanage.mapper.PapersMapper">
+
+    <select id="queryPapers" resultType="com.example.demo.trainmanage.model.PapersModel">
+        select t.*
+        from spring_trainmanage.t_papers t
+        <where>
+            1=1
+            <if test="searchModel.pname != null and searchModel.pname != ''">
+                and (t.pname like concat(concat('%', #{searchModel.pname}), '%'))
+            </if>
+            <if test="searchModel.topic != null and searchModel.topic != ''">
+                and (t.topic like concat(concat('%', #{searchModel.topic}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (t.effecttime between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by t.id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.trainmanage.model.PapersModel">
+        select t.*
+        from spring_trainmanage.t_papers t
+        <where>
+            1=1
+            <if test="searchModel.pname != null and searchModel.pname != ''">
+                and (t.pname like concat(concat('%', #{searchModel.pname}), '%'))
+            </if>
+            <if test="searchModel.topic != null and searchModel.topic != ''">
+                and (t.topic like concat(concat('%', #{searchModel.topic}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (t.effecttime between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by t.id desc
+    </select>
+
+    <insert id="insertRanges(未启用)">
+        insert into spring_trainmanage.t_ranges(userid,username,rname,usernum,ontime)
+        select user_id,user_name,#{ranges},user_number,#{plimit}
+        from spring_base.t_user tu
+        where tu.user_id in (select rel.user_id from spring_trainmanage.t_trainrole_user_rel rel
+                             left join spring_base.t_user us on us.user_id = rel.user_id
+                             left join spring_trainmanage.t_trainrole ro on ro.trainrole_id = rel.trainrole_id
+                             where ro.train_role_name = #{ranges})
+    </insert>
+    <insert id="insertScore(未启用)">
+        insert into spring_trainmanage.t_score(userid,pid,marks,etime,itime,ranges,state,pname,lx,signed)
+        select userid,#{pid},0,#{effecttime},#{invalidtime},#{ranges},'未考',#{pname},'自动',0
+        from spring_trainmanage.t_ranges
+        where rname = #{ranges}
+    </insert>
+    <insert id="insertScore">
+        insert into spring_trainmanage.t_score(userid,pid,marks,etime,itime,ranges,state,pname,lx,signed)
+        select user_id,#{pid},0,#{effecttime},#{invalidtime},#{ranges},'未考',#{pname},'自动',0
+        from spring_trainmanage.t_trainrole_user_rel rel
+        left join spring_trainmanage.t_trainrole ro on ro.trainrole_id = rel.trainrole_id
+        where ro.train_role_name = #{ranges}
+    </insert>
+    <update id="updateScore">
+        update spring_trainmanage.t_score
+        set etime = #{effecttime}, itime = #{invalidtime}
+        where pid = #{pid}
+    </update>
+    <delete id="deleteScore">
+        DELETE FROM spring_trainmanage.t_score
+        where pid = #{pid}
+    </delete>
+
+</mapper>

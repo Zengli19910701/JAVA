@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--suppress ALL -->
+<mapper namespace="com.example.demo.outsource.mapper.OutsourceMapper">
+
+    <select id="queryOutsource" parameterType="String" resultType="com.example.demo.outsource.model.OutsourceModel">
+        select a.*,
+        b.code as inventory_no,
+        b.inventory_name,
+        b.type as specifications,
+        b.is_self_made as isSelfmade,
+        b.supplier_name,
+        d.inventory_name as parentInventoryName,
+        d.code as parentInventoryNo
+        from tec_bom a
+        left join bas_inventory b on a.inventory_id = b.id
+        left join tec_bom c on a.parent_id = c.id
+        left join bas_inventory d on d.id = c.inventory_id
+        <where>
+            a.tec_version_id = #{versionId} and b.is_self_made = -1
+        </where>
+    </select>
+
+    <select id="queryOutsourceInstorage" parameterType="String" resultType="com.example.demo.outsource.model.OutsourceInstorageModel">
+        select a.id,a.order_no,b.inventory_id,a.in_storage_category from st_instorage a
+        left join st_instorage_detail b on b.instorage_id = a.id
+        <where>
+            a.order_no = #{orderNo}
+        </where>
+
+    </select>
+
+
+
+
+</mapper>

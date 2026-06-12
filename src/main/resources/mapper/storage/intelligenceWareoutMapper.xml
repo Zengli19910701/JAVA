@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.intelligenceWareoutMapper">
+
+    <select id="getList" parameterType="com.example.demo.storage.model.mmSerchModel"
+            resultType="com.example.demo.storage.model.intelligencOutModel">
+        SELECT distinct
+        LT.*,
+        MQ.GGXH,
+        LT.QTY OUTQTY
+        FROM ST_LOSTOCKTOTALS LT
+        INNER JOIN ZNZZ_SZF_A.ST_STOCKTOTALS ST ON ST.AR_CODICE = LT.AR_CODICE AND ST.WH_ID = LT.WH_ID AND ST.DEPARTMENT = LT.DEPARTMENT
+        LEFT JOIN ST_MATERIALQCODE MQ ON LT.ERP_CODE = MQ.ERP_CODE
+        WHERE LT.QTY > 0 AND ST.QTY>0 AND LT.DEPARTMENT=#{searchModel.DEPARTMENT}
+        and LT.PS_NAME in
+        ('00300-1602-B-LK-01','00300-1602-B-LK-04','00300-1602-D-LK-02','00300-1602-D-LK-05','00300-1602-C-LK-03','00300-1602-C-LK-06')
+        <if test="searchModel.COCODICE != null and searchModel.COCODICE != ''">
+            and LT.CO_CODICE like concat(concat('%', #{searchModel.COCODICE}), '%')
+        </if>
+        <if test="searchModel.MNAME != null and searchModel.MNAME != ''">
+            and LT.M_NAME like concat(concat('%', #{searchModel.MNAME}), '%')
+        </if>
+        <if test="searchModel.GGXH != null and searchModel.GGXH != ''">
+            and MQ.GGXH like concat(concat('%', #{searchModel.GGXH}), '%')
+        </if>
+        <if test="searchModel.ERPCODE != null and searchModel.ERPCODE != ''">
+            and LT.ERP_CODE like concat(concat('%', #{searchModel.ERPCODE}), '%')
+        </if>
+    </select>
+
+    <select id="getAGVPosition" resultType="map">
+        SELECT DISTINCT agvpositionno || '-' || agvpositionname as agvpositionname ,agvpositionno FROM ST_AGVPOSITION order by agvpositionno
+    </select>
+
+    <select id="selectFSUsern" parameterType="String" resultType="String">
+       SELECT CODE  FROM ZNZZ_SZF.BD_PERSON_DOC WHERE ( USED_NAME=#{FSUSER} or CODE=#{FSUSER} ) and IS_DELETE=0
+    </select>
+
+    <select id="getRkList" resultType="com.example.demo.storage.model.intelligencOutModel">
+        SELECT distinct
+        LT.*,
+        MQ.GGXH,
+        '81' AS MDZD,
+        LT.QTY INQTY
+        FROM ST_LOSTOCKTOTALS LT
+        INNER JOIN ZNZZ_SZF_A.ST_STOCKTOTALS ST ON ST.AR_CODICE = LT.AR_CODICE AND ST.WH_ID = LT.WH_ID AND ST.DEPARTMENT = LT.DEPARTMENT
+        LEFT JOIN ST_MATERIALQCODE MQ ON LT.ERP_CODE = MQ.ERP_CODE
+        WHERE LT.QTY > 0  AND ST.QTY>0 AND LT.DEPARTMENT=#{code}
+        and LT.PS_NAME in
+        ('00300-1602-B-LK-01','00300-1602-B-LK-04','00300-1602-D-LK-02','00300-1602-D-LK-05','00300-1602-C-LK-03','00300-1602-C-LK-06')
+        and LT.TP in
+        <foreach collection="tplidt" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="lkruList" resultType="com.example.demo.storage.entity.StLostocktotals">
+        SELECT distinct * FROM ST_LOSTOCKTOTALS
+        WHERE DEPARTMENT= '00300' and PS_NAME in ('00300-1602-B-LK-01','00300-1602-B-LK-04','00300-1602-D-LK-02','00300-1602-D-LK-05','00300-1602-C-LK-03','00300-1602-C-LK-06')
+        and TP = #{tp}
+        and ERP_CODE in
+        <foreach collection="reerpcodelist" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+
+</mapper>

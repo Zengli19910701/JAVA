@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.materialInMapper">
+
+    <select id="getPreList" parameterType="String" resultType="com.example.demo.storage.model.materialInModel">
+        SELECT DISTINCT  ERP.erp_code ,
+        ERP.ar_codice ,
+        ERP.co_descom ,
+        CASE WHEN ERP.M_Name IS NULL
+                  OR ERP.M_Name = '' THEN ERP.virtual_ar_desart
+             ELSE ERP.M_Name
+        END ar_desart2 ,		--零件/物料名称
+        ERP.partName,
+        CASE WHEN GGXH IS NULL
+                  OR GGXH = '' THEN virtual_GGXH
+             ELSE GGXH
+        END virtual_GGXH ,
+        ERP.CLPH ,
+        kfmx.wh_Id,
+        CASE WHEN kfmx.wh_Id=4 THEN N'材料'
+            WHEN kfmx.wh_Id=6 THEN N'成品/配套件'
+            WHEN kfmx.wh_Id=7 THEN N'成品件'
+            WHEN kfmx.wh_Id=8 THEN N'刀具工装'
+            WHEN kfmx.wh_Id=9 THEN N'设备备件'
+            WHEN kfmx.wh_Id=11 THEN N'半成品'
+            WHEN kfmx.wh_Id=14 THEN N'废品'
+            WHEN kfmx.wh_Id=17 THEN N'售后备件'
+        END wllb,
+		CASE WHEN kfmx.DGJ_Out_status=7 THEN N'领料入库'
+            WHEN kfmx.DGJ_Out_status=4 THEN N'归还入库'
+            WHEN kfmx.DGJ_Out_status=9 THEN N'完工入库'
+            WHEN kfmx.DGJ_Out_status=8 THEN N'流转入库'
+            WHEN kfmx.DGJ_Out_status=6 THEN N'修磨入库'
+            ELSE N'常规入库'
+        END OUT_STATUS,
+        kfmx.DGJ_Out_status,
+        WC.WH_name ,
+        KFMX.qty , --库位下条码对应库存
+        KFMX.ps_name ,--库位
+        KUWEI.PS_NOTE,
+        KUWEI.k_type ,
+        KUWEI.ps_desc ,
+        KFMX.OL_CODICE,
+        KFMX.ws_Id ,
+        ERP.M_Num ,	--物资代码
+        ERP.M_NO,
+        ERP.M_Name,
+        ERP.JLDW,
+        ERP.beizhu ,
+        KFMX.FS_USER,
+        KFMX.CO_CODICE,
+        KFMX.Create_user ,
+        KFMX.TOOL,
+        KFMX.order_wms
+        FROM    ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        WHERE   KFMX.ISPREVIEW = 1 AND KFMX.ws_status = 1  AND KFMX.Create_user=#{userId}
+                AND KFMX.DEPARTMENT=#{department} AND KFMX.ISVALUE = 1 AND  (KFMX.ISRK is NULL or KFMX.ISRK != 0)
+    </select>
+
+    <select id="selectDepartNo1" parameterType="String" resultType="String">
+        SELECT DISTINCT OD.PARENT_ID  FROM ZNZZ_SZF.BD_PERSON_JOB BJ
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT OD ON BJ.DEPARTMENT_ID=OD.ID where BJ.PERSON_CODE=#{userId}
+    </select>
+    <select id="selectDepartNo" parameterType="String" resultType="String">
+        SELECT DISTINCT CODE AS department  FROM  ZNZZ_SZF.ORG_DEPARTMENT WHERE ID=#{PARENTID}
+    </select>
+
+    <select id="selectpsNote" parameterType="String" resultType="map">
+        SELECT DISTINCT ps_Note AS PSNOTE FROM ZNZZ_SZF_A.ST_LOCATORCONFIG
+        WHERE K_TYPE=1
+        <if test="wllb != null and wllb != ''">
+            and WH_id = #{wllb}
+        </if>
+        <if test="department != null and department != ''">
+            AND DEPARTMENT= #{department}
+        </if>
+    </select>
+
+    <select id="selectFSUsern" parameterType="String" resultType="map">
+       SELECT distinct CODE AS FSUser, (NAME || '(' || CODE || ')') AS FSUsern FROM ZNZZ_SZF.BD_PERSON_DOC where IS_DELETE=0
+    </select>
+
+    <select id="selectpsName" parameterType="String" resultType="map">
+        SELECT distinct ps_name AS psname FROM ZNZZ_SZF_A.ST_LOCATORCONFIG
+        WHERE K_TYPE=1
+        <if test="psNote != null and psNote != ''">
+            and ps_Note = #{psNote}
+        </if>
+        <if test="wllb != null and wllb != ''">
+            AND WH_id = #{wllb}
+        </if>
+    </select>
+
+    <select id="selecttp" parameterType="String" resultType="String">
+       SELECT tp FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE WS_ID=#{wsId}
+    </select>
+
+    <select id="selectSTARTPOSITION" parameterType="String" resultType="String">
+       SELECT START_POSITION FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE WS_ID=#{wsId}
+    </select>
+
+    <select id="selectForerpcode" parameterType="String" resultType="map">
+        SELECT distinct  M_NUM,CO_CODICE,AR_CODICE,M_NAME,M_NO,JLDW  FROM ZNZZ_SZF_A.ST_MATERIALQCODE WHERE ERP_CODE=#{erpCode}
+    </select>
+
+    <select id="countForerpcode" parameterType="String" resultType="int">
+        SELECT  count(*)  FROM ZNZZ_SZF_A.ST_MATERIALQCODE WHERE ERP_CODE=#{erpCode}
+    </select>
+
+    <select id="getnow" resultType="String">
+        select sysdate FROM dual
+    </select>
+
+    <insert id="insSTOCKINFO">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKINFO(AR_CODICE,FS_USER,CREATE_DATE,QTY,CREATE_USER,WS_STATUS,WH_ID,
+        PS_NAME,ERP_CODE,CO_CODICE,PROJECTNUMBER,DEPARTMENT,OL_CODICE,DGJ_OUT_STATUS,IS_TEMPORARY_STATUS,
+        ISVALUE,START_POSITION,TP,ISPREVIEW,TOOL)
+        VALUES(#{param1},#{param2},TO_DATE(#{param3}, 'yyyy-mm-dd hh24:mi:ss'),#{param4},#{param5},
+        1,#{param6},#{param7},#{param8},#{param9},#{param10},#{param11},#{param12},
+        #{param13},0,1,#{param14},#{param15},1,#{param16})
+
+    </insert>
+
+    <update id="upSTOCKINFO">
+        UPDATE ZNZZ_SZF_A.ST_STOCKINFO SET WH_ID=#{param1},DGJ_OUT_STATUS=#{param2},FS_USER=#{param3},
+        PS_NAME=#{param4},ERP_CODE=#{param5},QTY=#{param6},
+        <if test="param8 != null and param8 != ''">
+            TP=#{param8},
+        </if>
+        <if test="param9 != null and param9 != ''">
+            START_POSITION=#{param9},
+        </if>
+        OL_CODICE=#{param7}
+        WHERE WS_ID=#{param10}
+    </update>
+
+    <update id="uppreSTOCKINFO">
+        UPDATE ZNZZ_SZF_A.ST_STOCKINFO SET ISPREVIEW=2,ORDER_WMS=#{OrderWms} WHERE  WS_ID=#{wsId}
+    </update>
+
+    <delete id="delSTOCKINFO">
+        DELETE FROM  ZNZZ_SZF_A.ST_STOCKINFO WHERE WS_ID=#{wsId}
+    </delete>
+
+    <select id="selectSingle" parameterType="String" resultType="map">
+        SELECT SINGLE_NO,OL_CODICE  FROM ZNZZ_SZF_A.BAS_SINGLEINFO WHERE SINGLE_NO=#{erpCode}
+    </select>
+
+    <select id="selectAllSingle" parameterType="String" resultType="map">
+        SELECT distinct SINGLE_NO  FROM BAS_SINGLEINFO WHERE OL_CODICE=#{OLCodice}
+    </select>
+
+    <select id="countSingle" parameterType="String" resultType="int">
+        SELECT count(*)  FROM ZNZZ_SZF_A.BAS_SINGLEINFO WHERE SINGLE_NO=#{erpCode}
+    </select>
+
+    <select id="selectkc" parameterType="String" resultType="map">
+        SELECT PS_NAME,DEPARTMENT FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS WHERE ERP_CODE=#{erpCode} AND QTY>0
+    </select>
+
+    <select id="countkc" parameterType="String" resultType="int">
+        SELECT count(*) FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS WHERE ERP_CODE=#{erpCode} AND QTY>0
+    </select>
+
+    <select id="counta" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS WHERE WH_ID=#{param1} AND DEPARTMENT=#{param2}
+        AND PS_NAME=#{param3} AND CO_CODICE=#{param4} AND ERP_CODE=#{param5} AND OL_CODICE=#{param6}
+    </select>
+
+    <insert id="insLOSTOCKTOTALS">
+        INSERT INTO ZNZZ_SZF_A.ST_LOSTOCKTOTALS(WH_ID,DEPARTMENT,PS_NAME,AR_CODICE,M_NO,M_NAME,CO_CODICE,OL_CODICE,
+        ERP_CODE,QTY,JLDW,CREATETIME,LASTTIME,ISPREVIEW)  VALUES(#{param1},#{param2},#{param3},#{param4},#{param5},
+        #{param6},#{param7}, #{param8},#{param9},#{param10},#{param11},TO_DATE(#{param12}, 'yyyy-mm-dd hh24:mi:ss'),TO_DATE(#{param12}, 'yyyy-mm-dd hh24:mi:ss'),NULL)
+    </insert>
+
+    <update id="upLOSTOCKTOTALS">
+        UPDATE ZNZZ_SZF_A.ST_LOSTOCKTOTALS SET QTY=QTY+#{param1},LASTTIME=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  WH_ID=#{param3} AND DEPARTMENT=#{param4}
+        AND PS_NAME=#{param5} AND CO_CODICE=#{param6} AND ERP_CODE=#{param7}  AND OL_CODICE=#{param8}
+    </update>
+
+    <update id="upLOSTOCKTOTALS2">
+        UPDATE ZNZZ_SZF_A.ST_LOSTOCKTOTALS SET QTY=QTY-#{param1},LASTTIME=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  WH_ID=#{param3} AND DEPARTMENT=#{param4}
+        AND PS_NAME=#{param5} AND CO_CODICE=#{param6} AND ERP_CODE=#{param7} AND OL_CODICE=#{param8}
+    </update>
+
+    <select id="countb" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.ST_STOCKTOTALS WHERE AR_CODICE=#{param1} AND DEPARTMENT=#{param2} AND WH_ID=#{param3}
+    </select>
+
+    <insert id="insSTOCKTOTALS">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKTOTALS(WH_ID,AR_CODICE,QTY,CREATE_DATE,LAST_DATE,NOTE,DEPARTMENT,ISPREVIEW)
+        VALUES(#{param1},#{param2},#{param3},TO_DATE(#{param4}, 'yyyy-mm-dd hh24:mi:ss'),TO_DATE(#{param4}, 'yyyy-mm-dd hh24:mi:ss'),NULL,#{param5},NULL)
+    </insert>
+
+    <update id="upSTOCKTOTALS">
+        UPDATE ZNZZ_SZF_A.ST_STOCKTOTALS SET QTY=QTY+#{param1},LAST_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  AR_CODICE=#{param3} AND DEPARTMENT=#{param4} AND WH_ID=#{param5}
+    </update>
+
+    <update id="upSTOCKTOTALS2">
+        UPDATE ZNZZ_SZF_A.ST_STOCKTOTALS SET QTY=QTY-#{param1},LAST_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  AR_CODICE=#{param3} AND DEPARTMENT=#{param4} AND WH_ID=#{param5}
+    </update>
+
+    <select id="selectktype" parameterType="String" resultType="map">
+        SELECT DISTINCT K_TYPE,MAX_QTY FROM ZNZZ_SZF_A.ST_LOCATORCONFIG WHERE PS_NAME=#{psName}
+    </select>
+
+    <select id="countqty" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE PS_NAME=#{psName} --AND ISPREVIEW=2 AND  (ISRK is NULL or ISRK != 0)
+    </select>
+
+    <select id="selecttqty" parameterType="String" resultType="Integer">
+        SELECT SUM(CASE WHEN WS_STATUS=1 THEN QTY
+		           WHEN  WS_STATUS=2 THEN -QTY
+	             ELSE 0
+               END) SQTY
+        FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE PS_NAME=#{psName} --AND ISPREVIEW=2 AND  (ISRK is NULL or ISRK != 0)
+    </select>
+
+    <select id="getnow2" resultType="String">
+       SELECT TO_CHAR(SYSDATE,'yyyyMMdd') FROM dual
+    </select>
+
+    <select id="selectOrderWms" resultType="String">
+       SELECT ORDER_WMS FROM
+       (SELECT DISTINCT  ORDER_WMS FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE ORDER_WMS LIKE concat(concat('%', #{nowno}), '%') ORDER BY ORDER_WMS DESC)
+       WHERE ROWNUM=1
+    </select>
+
+    <select id="getOnemap" parameterType="String" resultType="map">
+      SELECT * FROM
+       (
+        SELECT
+        kfmx.wh_Id as WLLB,
+        kfmx.DGJ_OUT_STATUS as OUTSTATUS,
+        KUWEI.PS_NOTE as PSNOTE,
+        KFMX.PS_NAME as PSNAME
+        FROM    ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        WHERE   KFMX.ISPREVIEW = 2 AND KFMX.ws_status = 1  AND KFMX.Create_user=#{userId}
+                AND KFMX.DEPARTMENT=#{department} AND KFMX.ISVALUE = 1 AND  (KFMX.ISRK is NULL or KFMX.ISRK != 0)
+                and KFMX.PS_NAME not in ('00300-1602-B-LK-01','00300-1602-B-LK-04','00300-1602-D-LK-02','00300-1602-D-LK-05','00300-1602-C-LK-03','00300-1602-C-LK-06')
+                order by KFMX.CREATE_DATE desc )
+       WHERE ROWNUM=1
+    </select>
+
+    <select id="getSumByDeptERPCode" parameterType="String" resultType="Integer">
+       SELECT  nvl(SUM(CASE WHEN ws_status = 1 THEN 1 WHEN ws_status = 2 THEN -1 END),0) sl
+       FROM   ST_STOCKINFO
+       <where>
+           ERP_Code = #{erpcode}
+           AND department = #{dept}
+           AND wh_Id = 11
+           AND ( isrk IS NULL OR isrk != 0)
+       </where>
+
+    </select>
+</mapper>

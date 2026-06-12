@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.djgl.mapper.DjcaseMapper">
+
+    <select id="queryDJcaseList" resultType="com.example.demo.djgl.model.DjcaseModel">
+        SELECT c.*
+        FROM spring_partyaffair.t_file_case c
+        <where>
+            1=1
+            <if test="searchModel.fileName != null and searchModel.fileName != ''">
+                and (c.file_name like concat(concat('%', #{searchModel.fileName}), '%'))
+            </if>
+            <if test="searchModel.fileType != null and searchModel.fileType != ''">
+                and (c.file_type like concat(concat('%', #{searchModel.fileType}), '%'))
+            </if>
+        </where>
+        order by c.create_time
+    </select>
+
+</mapper>

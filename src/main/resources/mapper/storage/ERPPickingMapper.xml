@@ -1,0 +1,815 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.ERPPickingMapper">
+
+    <select id="getTList" parameterType="com.example.demo.storage.model.ERPSerchModel"
+            resultType="com.example.demo.storage.model.ERPPreModel">
+        select  * from
+        (select t.*,rownum rn from
+        ((
+        SELECT DISTINCT
+        BOM.ID ,
+        RC.PROJECTNO ,
+        FC.PROJECT_NAME ,
+        RC.SCNUM ,
+        OL.AR_CODICE ,
+        RC.ARDESART ,
+        RC.BOMORDER ,
+        BOM.ARUDM as HIDE_FLAG ,
+        BOM.ARFIGLIO ,
+        BOM.ARDESART as REMARK ,
+        BOM.TECVERSIONID ,
+        BOM.CLPH CLPH ,
+        BOM.ENTRYNOTE beizhu ,
+        CASE WHEN NVL(BL.BACK_QTY, 0) = 0 THEN BOM.DBQTANEC
+        ELSE BL.BACK_QTY
+        END rcqta ,
+        RE.NAME departmentNo ,
+        BOM.APPLYDEPTMENT,
+        BOM.ERPWAR ,
+        BOM.ISVIRTUAL ,
+        NVL(BOM.ISCHECK, 0) ISCHECK ,
+        BOM.JLDW as ARUDM ,
+        BOM.MATERIALSIZE ,
+        BOM.MATERIALQTY ,
+        CASE WHEN BOM.ISGENERAL = '0' THEN '否'
+        ELSE '是'
+        END Is_General
+        FROM ZNZZ_SZF_A.WS_MANUBATCHS OL
+        INNER JOIN ZNZZ_SZF_A.SC_PLANORDERS RC ON OL.RC_ID = RC.ID
+        INNER JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RC.PROJECTNO = FC.PROJECT_NO
+        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON OL.OL_CODICE = LA.OL_CODICE AND LA.CP_FLAG = '工序'
+        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LA.LA_ID = BOM.LAID AND (BOM.PICKUPSTATUS = '1'
+        OR BOM.PICKUPSTATUS = '6' ) AND BOM.ISFLAG = '0'
+        LEFT JOIN ( SELECT SUM(NVL(BACK_QTY, 0)) BACK_QTY , LB_ID , B_STATUS FROM ZNZZ_SZF_A.ST_RETURNMATERIALS
+        GROUP BY LB_ID , B_STATUS ) BL ON BOM.ID = BL.LB_ID AND BL.B_Status = 10
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+        WHERE RC.STATUS = '02' AND FC.IS_ON_MES = 'true' AND FC.PROJECT_STATE IN ( '0', '1' ) AND BOM.DBQTANEC > 0.001
+        AND BOM.ISSWITCH != '1' AND BOM.ISWBJ != '1' AND BOM.APPLYDEPTMENT LIKE concat(concat('%', #{fsearchModel.APPLYDEPTMENT}), '%')
+        <choose>
+            <when test="fsearchModel.WAR == '0'">
+                AND BOM.ARUDM LIKE '01%'
+            </when>
+            <when test="fsearchModel.WAR == '1'">
+                AND NOT EXISTS ( SELECT DISTINCT OLL.AR_CODICE FROM ZNZZ_SZF_A.TEC_BOM LB
+                INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON LB.LAID = LA.LA_ID AND LA.CP_FLAG = '工序'
+                INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OLL ON LA.OL_CODICE = OLL.OL_CODICE
+                WHERE LB.HIDE_FLAG LIKE '03%' AND OLL.OL_CODICE = OL.OL_CODICE )
+                AND BOM.ARUDM NOT LIKE '0107%'
+                AND BOM.ARUDM NOT LIKE '01034%'
+            </when>
+            <when test="fsearchModel.WAR == '2'">
+                AND BOM.ARUDM NOT LIKE '0107%'
+                AND BOM.ARUDM NOT LIKE '01034%'
+                AND BOM.ARUDM NOT LIKE '03%'
+            </when>
+            <when test="fsearchModel.WAR == '3'">
+                AND ( BOM.ARUDM LIKE '0107%' OR BOM.ARUDM LIKE '01034%' )
+            </when>
+        </choose>
+        <if test="fsearchModel.PROJECTNAME != null and fsearchModel.PROJECTNAME != ''">
+            AND RC.PROJECTNAME LIKE concat(concat('%', #{fsearchModel.PROJECTNAME}), '%')
+        </if>
+        <if test="fsearchModel.BOMORDER != null and fsearchModel.BOMORDER != ''">
+            AND RC.BOMORDER LIKE concat(concat('%', #{fsearchModel.BOMORDER}), '%')
+        </if>
+        <if test="fsearchModel.HIDEFLAG != null and fsearchModel.HIDEFLAG != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.HIDEFLAG}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND OL.AR_CODICE LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ARDESART != null and fsearchModel.ARDESART != ''">
+            AND RC.ARDESART LIKE concat(concat('%', #{fsearchModel.ARDESART}), '%')
+        </if>
+        <if test="fsearchModel.REMARK != null and fsearchModel.REMARK != ''">
+            AND BOM.ARDESART LIKE concat(concat('%', #{fsearchModel.REMARK}), '%')
+        </if>
+        <if test="fsearchModel.ERPWAR != null and fsearchModel.ERPWAR != ''">
+            AND BOM.ERPWAR LIKE concat(concat('%', #{fsearchModel.ERPWAR}), '%')
+        </if>
+        <if test="fsearchModel.materialtype != null and fsearchModel.materialtype != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.materialtype}), '%')
+        </if>
+        <if test="fsearchModel.tecversionid != null and fsearchModel.tecversionid != ''">
+            AND BOM.TECVERSIONID LIKE concat(concat('%', #{fsearchModel.tecversionid}), '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+    </select>
+
+    <select id="totalTList" parameterType="com.example.demo.storage.model.ERPSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        (SELECT DISTINCT
+        BOM.ID ,
+        RC.PROJECTNO , --工号
+        FC.PROJECT_NAME , --工号名称
+        RC.SCNUM , --订单号
+        OL.AR_CODICE ,--零件图号
+        RC.ARDESART ,--零件名称
+        RC.BOMORDER ,--Bom序号
+        BOM.ARUDM as HIDE_FLAG ,--物料编码
+        BOM.ARFIGLIO ,--物料号
+        BOM.ARDESART as REMARK ,--物料名称
+        BOM.TECVERSIONID Material_Spec ,--规格型号
+        BOM.CLPH ,--材料牌号
+        BOM.ENTRYNOTE beizhu ,--增加备注（20220509 huqing）
+        CASE WHEN NVL(BL.BACK_QTY, 0) = 0 THEN BOM.DBQTANEC
+        ELSE BL.BACK_QTY
+        END rc_qta ,
+        RE.NAME departmentNo , --部门名称
+        BOM.APPLYDEPTMENT,
+        BOM.ERPWAR ,
+        BOM.ISVIRTUAL ,
+        NVL(BOM.ISCHECK, 0) ISCHECK ,
+        BOM.JLDW as ARUDM ,--计量单位
+        BOM.MATERIALSIZE ,--下料尺寸
+        BOM.MATERIALQTY ,--下料件数
+        CASE WHEN BOM.ISGENERAL = '0' THEN '否'
+        ELSE '是'
+        END Is_General
+        FROM ZNZZ_SZF_A.WS_MANUBATCHS OL
+        INNER JOIN ZNZZ_SZF_A.SC_PLANORDERS RC ON OL.RC_ID = RC.ID
+        INNER JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RC.PROJECTNO = FC.PROJECT_NO
+        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON OL.OL_CODICE = LA.OL_CODICE AND LA.CP_FLAG = '工序'
+        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LA.LA_ID = BOM.LAID AND (BOM.PICKUPSTATUS = '1'
+        OR BOM.PICKUPSTATUS = '6' ) AND BOM.ISFLAG = '0'
+        LEFT JOIN ( SELECT SUM(NVL(BACK_QTY, 0)) BACK_QTY , LB_ID , B_STATUS FROM ZNZZ_SZF_A.ST_RETURNMATERIALS
+        GROUP BY LB_ID , B_STATUS ) BL ON BOM.ID = BL.LB_ID AND BL.B_Status = 10
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+        WHERE RC.STATUS = '02' AND FC.IS_ON_MES = 'true' AND FC.PROJECT_STATE IN ( '0', '1' ) AND BOM.DBQTANEC > 0.001
+        AND BOM.ISSWITCH != '1' AND BOM.ISWBJ != '1' AND BOM.APPLYDEPTMENT LIKE concat(concat('%', #{fsearchModel.APPLYDEPTMENT}), '%')
+        <choose>
+            <when test="fsearchModel.WAR == '0'">
+                AND BOM.ARUDM LIKE '01%'
+            </when>
+            <when test="fsearchModel.WAR == '1'">
+                AND NOT EXISTS ( SELECT DISTINCT OLL.AR_CODICE FROM ZNZZ_SZF_A.TEC_BOM LB
+                INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON LB.LAID = LA.LA_ID AND LA.CP_FLAG = '工序'
+                INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OLL ON LA.OL_CODICE = OLL.OL_CODICE
+                WHERE LB.HIDE_FLAG LIKE '03%' AND OLL.OL_CODICE = OL.OL_CODICE )
+                AND BOM.ARUDM NOT LIKE '0107%'
+                AND BOM.ARUDM NOT LIKE '01034%'
+            </when>
+            <when test="fsearchModel.WAR == '2'">
+                AND BOM.ARUDM NOT LIKE '0107%'
+                AND BOM.ARUDM NOT LIKE '01034%'
+                AND BOM.ARUDM NOT LIKE '03%'
+            </when>
+            <when test="fsearchModel.WAR == '3'">
+                AND ( BOM.ARUDM LIKE '0107%' OR BOM.ARUDM LIKE '01034%' )
+            </when>
+        </choose>
+        <if test="fsearchModel.PROJECTNAME != null and fsearchModel.PROJECTNAME != ''">
+            AND RC.PROJECTNAME LIKE concat(concat('%', #{fsearchModel.PROJECTNAME}), '%')
+        </if>
+        <if test="fsearchModel.BOMORDER != null and fsearchModel.BOMORDER != ''">
+            AND RC.BOMORDER LIKE concat(concat('%', #{fsearchModel.BOMORDER}), '%')
+        </if>
+        <if test="fsearchModel.HIDEFLAG != null and fsearchModel.HIDEFLAG != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.HIDEFLAG}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND OL.AR_CODICE LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ARDESART != null and fsearchModel.ARDESART != ''">
+            AND RC.ARDESART LIKE concat(concat('%', #{fsearchModel.ARDESART}), '%')
+        </if>
+        <if test="fsearchModel.REMARK != null and fsearchModel.REMARK != ''">
+            AND BOM.ARDESART LIKE concat(concat('%', #{fsearchModel.REMARK}), '%')
+        </if>
+        <if test="fsearchModel.ERPWAR != null and fsearchModel.ERPWAR != ''">
+            AND BOM.ERPWAR LIKE concat(concat('%', #{fsearchModel.ERPWAR}), '%')
+        </if>
+        <if test="fsearchModel.materialtype != null and fsearchModel.materialtype != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.materialtype}), '%')
+        </if>
+        <if test="fsearchModel.tecversionid != null and fsearchModel.tecversionid != ''">
+            AND BOM.TECVERSIONID LIKE concat(concat('%', #{fsearchModel.tecversionid}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="getPList" parameterType="com.example.demo.storage.model.ERPSerchModel"
+            resultType="com.example.demo.storage.model.ERPPreModel">
+        SELECT distinct A.PL_ID ,
+        A.PICKING_NO ,
+        BOM.ID ,
+        RC.PROJECTNO , --工号
+        FC.PROJECT_NAME ,
+        RC.SCNUM , --订单号
+        OL.AR_CODICE ,--零件图号
+        RC.ARDESART ,--零件名称
+        RC.BOMORDER ,--Bom序号
+        BOM.ARUDM as HIDE_FLAG ,--物料编码
+        BOM.ARFIGLIO ,--物料号
+        BOM.ARDESART as REMARK ,--物料名称
+        BOM.TECVERSIONID ,--规格型号
+        BOM.CLPH ,--材料牌号
+        A.QTY ,
+        FD.NAME || '(' || FD.CODE || ')' AS CREATE_MAN , --领取人 TOM增加
+        RE.NAME departmentNo , --部门名称
+        BOM.ERPWAR ,
+        BOM.JLDW as ARUDM ,--计量单位
+        BOM.MATERIALSIZE ,--下料尺寸
+        BOM.MATERIALQTY , --下料件数
+        A.REPLACENAME ,
+        A.REPLACEQTY
+        FROM ZNZZ_SZF_A.ST_PICKMATERIALS A
+        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON A.PICKING_NO = BOM.PICKINGNO
+        AND A.LB_ID = BOM.ID
+        AND BOM.ISFLAG = 0
+        AND BOM.TEMPID IS NOT NULL
+        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID AND BOM.PICKUPSTATUS = 2
+        INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+        INNER JOIN ZNZZ_SZF_A.SC_PLANORDERS RC ON OL.RC_ID = RC.ID
+        INNER JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RC.PROJECTNO = FC.PROJECT_NO
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON A.CREATE_MAN = FD.CODE and FD.IS_DELETE=0
+        WHERE A.CREATE_MAN LIKE concat(concat('%', #{fsearchModel.CREATEMAN}), '%')
+        <if test="fsearchModel.tempID != null and fsearchModel.tempID != ''">
+            AND BOM.TEMPID = #{fsearchModel.tempID}
+        </if>
+        <choose>
+            <when test="fsearchModel.WAR == '1'">
+                AND OL.AR_CODICE NOT IN ( SELECT OL.AR_CODICE FROM ZNZZ_SZF_A.TEC_BOM LB
+                INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON LB.LAID = LA.LA_ID
+                INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+                WHERE LB.HIDE_FLAG LIKE '03%' )
+                AND BOM.ARUDM NOT LIKE '0107%'
+            </when>
+            <when test="fsearchModel.WAR == '2'">
+                AND OL.AR_CODICE IN (
+                SELECT OL.AR_CODICE
+                FROM ZNZZ_SZF_A.TEC_BOM LB
+                INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON LB.LAID = LA.LA_ID
+                INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+                WHERE LB.HIDE_FLAG LIKE '03%' )
+                AND BOM.ARUDM NOT LIKE '0107%'
+                AND BOM.ARUDM NOT LIKE '03%'
+            </when>
+            <when test="fsearchModel.WAR == '3'">
+                AND BOM.ARUDM LIKE '0107%'
+            </when>
+        </choose>
+        ORDER BY A.PICKING_NO
+    </select>
+
+    <select id="selectFSUsern" parameterType="String" resultType="map">
+       SELECT CODE AS FSUser, (NAME || '(' || CODE || ')') AS FSUsern FROM ZNZZ_SZF.BD_PERSON_DOC where FD.IS_DELETE=0
+    </select>
+
+    <select id="selectpinglist" parameterType="com.example.demo.storage.model.ERPSerchModel"
+                resultType="com.example.demo.storage.model.ERPPreModel">
+            select  * from
+            (select t.*,rownum rn from
+            ((
+            SELECT distinct LL.PICKING_NO ,
+            CASE WHEN CAST(NVL(LL.ARGEE_QTY,0) AS FLOAT) <![CDATA[<]]> CAST(BOM.DBQTANEC AS FLOAT) AND BOM.PICKUPSTATUS='4' THEN '部分审核'
+            WHEN LL.P_STATUS=0 THEN '预览'
+            WHEN LL.P_STATUS=5 THEN '提交'
+            WHEN LL.P_STATUS=10 THEN '通过'
+            WHEN LL.P_STATUS=15 THEN '不通过'
+            WHEN LL.P_STATUS=20 THEN '退料'
+            END  P_STATUS ,
+            CASE WHEN   RI.STATUS='01' THEN '关闭' ELSE '正常' END AS STATUS ,
+            RI.PROJECTNO ,--工号
+            FC.PROJECT_NAME ,
+            RI.SCNUM ,--订单号
+            RI.BOMORDER ,--BOM序号
+            OL.AR_CODICE ,--图号
+            RI.ARDESART  ,--零件名称
+            BOM.ARUDM as HIDE_FLAG ,
+            BOM.ARDESART as REMARK ,
+            BOM.TECVERSIONID ,
+            BOM.CLPH,
+            LL.REPLACENAME ,
+            LL.REPLACEQTY ,
+            LL.REPLACE_AR_FIGLIO,    --替代后物料图号
+            LL.REPLACE_AR_DESART,    --替代后物料名称
+            LL.REPLACE_MATERIAL_SPEC, --替代后规格型号
+            LL.REPLACE_AR_UDM,  --替代后计量单位
+            LL.REPLACE_CLPH,    --替代后材料牌号
+            LL.REPLACE_MATERIAL_SIZE,  --替代后下料尺寸
+            LL.REPLACE_MATERIAL_QTY,  --替代后下料件数
+            LL.REPLACE_IS_GENERAL,   --替代后通用/非通用
+            LL.QTY,
+            LL.ARGEE_QTY ,--已审核
+            BOM.BOMCODE ,
+            BOM.JLDW as ARUDM ,--计量单位
+            BOM.MATERIALSIZE ,--下料尺寸
+            BOM.MATERIALQTY ,--下料件数
+            CASE WHEN bom.ISVIRTUAL = '1' THEN '是'
+            ELSE '否'
+            END ISVIRTUAL ,
+            CASE WHEN BOM.ISGENERAL = '0' THEN '否'
+            ELSE '是'
+            END IsGeneral ,
+            BOM.ERPWAR ,
+            LL.CREATE_DATE ,
+            LL.CREATE_MAN,
+            FD.CODE ,
+            FD.NAME ,
+            RE.NAME departmentNo ,
+            LL.LB_ID,
+            LL.PL_ID ,
+            LL.ARGEE_DATE,
+            FD1.NAME pickingSHR ,
+            LL.JYR,
+            LL.JYTIME
+            FROM    ZNZZ_SZF_A.ST_PICKMATERIALS LL
+            INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+            INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+            LEFT JOIN  ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+            LEFT JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+            LEFT JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RI.PROJECTNO = FC.PROJECT_NO
+            LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON LL.CREATE_MAN = FD.CODE and FD.IS_DELETE=0
+            LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+            LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD1 ON LL.PICKING_SHR = FD1.CODE and FD1.IS_DELETE=0
+            WHERE FC.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.PROJECTNAME}), '%')
+        <if test="fsearchModel.SCNUM != null and fsearchModel.SCNUM != ''">
+            AND RI.SCNUM  LIKE concat(concat('%', #{fsearchModel.SCNUM}), '%')
+        </if>
+        <if test="fsearchModel.BOMORDER != null and fsearchModel.BOMORDER != ''">
+            AND RI.BOMORDER LIKE concat(concat('%', #{fsearchModel.BOMORDER}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND OL.AR_CODICE  LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ARDESART != null and fsearchModel.ARDESART != ''">
+            AND RI.ARDESART LIKE concat(concat('%', #{fsearchModel.ARDESART}), '%')
+        </if>
+        <if test="fsearchModel.PICKINGNO != null and fsearchModel.PICKINGNO != ''">
+            AND  LL.PICKING_NO  LIKE concat(concat('%', #{fsearchModel.PICKINGNO}), '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND  LL.CREATE_MAN LIKE concat(concat('%', #{fsearchModel.FSUSER}), '%')
+        </if>
+        <if test="fsearchModel.NAME != null and fsearchModel.NAME != ''">
+            AND RE.NAME LIKE concat(concat('%', #{fsearchModel.NAME}), '%')
+        </if>
+        <if test="fsearchModel.HIDEFLAG != null and fsearchModel.HIDEFLAG != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.HIDEFLAG}), '%')
+        </if>
+        <if test="fsearchModel.REMARK != null and fsearchModel.REMARK != ''">
+            AND BOM.ARDESART   LIKE concat(concat('%', #{fsearchModel.REMARK}), '%')
+        </if>
+            )t)
+            where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+            where rn>= #{fsearchModel.startNum}
+        ORDER BY
+        PICKING_NO,
+        AR_CODICE,
+        QTY,
+        PROJECTNO,
+        SCNUM
+    </select>
+
+    <select id="totalpinglist" parameterType="com.example.demo.storage.model.ERPSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        (SELECT DISTINCT RI.SCNUM ,--订单号
+        RI.BOMORDER ,--BOM序号
+        OL.AR_CODICE ,--图号
+        RI.ARDESART  ,--零件名称
+        BOM.ARUDM as HIDE_FLAG ,
+        BOM.ARDESART as REMARK ,
+        BOM.TECVERSIONID ,
+        BOM.CLPH,
+        LL.REPLACENAME ,
+        LL.REPLACEQTY
+        FROM    ZNZZ_SZF_A.ST_PICKMATERIALS LL
+        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+        LEFT JOIN  ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+        LEFT JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RI.PROJECTNO = FC.PROJECT_NO
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON LL.CREATE_MAN = FD.CODE and FD.IS_DELETE=0
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD1 ON LL.PICKING_SHR = FD1.CODE and FD1.IS_DELETE=0
+        WHERE FC.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.PROJECTNAME}), '%')
+        <if test="fsearchModel.SCNUM != null and fsearchModel.SCNUM != ''">
+            AND RI.SCNUM  LIKE concat(concat('%', #{fsearchModel.SCNUM}), '%')
+        </if>
+        <if test="fsearchModel.BOMORDER != null and fsearchModel.BOMORDER != ''">
+            AND RI.BOMORDER LIKE concat(concat('%', #{fsearchModel.BOMORDER}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND OL.AR_CODICE  LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ARDESART != null and fsearchModel.ARDESART != ''">
+            AND RI.ARDESART LIKE concat(concat('%', #{fsearchModel.ARDESART}), '%')
+        </if>
+        <if test="fsearchModel.PICKINGNO != null and fsearchModel.PICKINGNO != ''">
+            AND  LL.PICKING_NO  LIKE concat(concat('%', #{fsearchModel.PICKINGNO}), '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND  LL.CREATE_MAN LIKE concat(concat('%', #{fsearchModel.FSUSER}), '%')
+        </if>
+        <if test="fsearchModel.NAME != null and fsearchModel.NAME != ''">
+            AND RE.NAME LIKE concat(concat('%', #{fsearchModel.NAME}), '%')
+        </if>
+        <if test="fsearchModel.HIDEFLAG != null and fsearchModel.HIDEFLAG != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.HIDEFLAG}), '%')
+        </if>
+        <if test="fsearchModel.REMARK != null and fsearchModel.REMARK != ''">
+            AND BOM.ARDESART   LIKE concat(concat('%', #{fsearchModel.REMARK}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="selectpingRK" parameterType="com.example.demo.storage.model.ERPSerchModel"
+            resultType="com.example.demo.storage.model.ERPPreModel">
+        select  * from
+        (select t.*,rownum rn from
+        ((
+        SELECT distinct
+        LL.PICKING_NO ,
+        RI.PROJECTNO ,--工号
+        FC.PROJECT_NAME ,
+        RI.SCNUM ,--订单号
+        RI.BOMORDER ,--BOM序号
+        OL.AR_CODICE ,--图号
+        RI.ARDESART  ,--零件名称
+        BOM.ARUDM as HIDE_FLAG ,
+        BOM.ARDESART as REMARK ,
+        BOM.TECVERSIONID ,
+        BOM.CLPH,
+        LL.REPLACENAME ,
+        LL.REPLACEQTY ,
+        LL.QTY,
+        BOM.BOMCODE ,
+        BOM.JLDW as ARUDM ,--计量单位
+        BOM.MATERIALSIZE ,--下料尺寸
+        BOM.MATERIALQTY ,--下料件数
+        BOM.ERPWAR ,
+        LL.CREATE_DATE ,
+        LL.CREATE_MAN,
+        FD.CODE ,
+        FD.NAME ,
+        RE.NAME departmentNo ,
+        LL.LB_ID,
+        LL.PL_ID
+        FROM    ZNZZ_SZF_A.ST_PICKMATERIALS LL
+        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+        LEFT JOIN  ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+        LEFT JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RI.PROJECTNO = FC.PROJECT_NO
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON LL.CREATE_MAN = FD.CODE and FD.IS_DELETE=0
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD1 ON LL.PICKING_SHR = FD1.CODE and FD1.IS_DELETE=0
+        WHERE LL.P_STATUS=10 AND LL.IS_IN !=2 AND LL.IS_IN !=1 AND BOM.APPLYDEPTMENT= #{fsearchModel.APPLYDEPTMENT}
+        <if test="fsearchModel.PROJECTNAME != null and fsearchModel.PROJECTNAME != ''">
+            AND FC.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.PROJECTNAME}), '%')
+        </if>
+        <if test="fsearchModel.PICKINGNO != null and fsearchModel.PICKINGNO != ''">
+            AND  LL.PICKING_NO  LIKE concat(concat('%', #{fsearchModel.PICKINGNO}), '%')
+        </if>
+        <if test="fsearchModel.HIDEFLAG != null and fsearchModel.HIDEFLAG != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.HIDEFLAG}), '%')
+        </if>
+        <if test="fsearchModel.REMARK != null and fsearchModel.REMARK != ''">
+            AND BOM.ARDESART   LIKE concat(concat('%', #{fsearchModel.REMARK}), '%')
+        </if>
+        <if test="fsearchModel.TECVERSIONID != null and fsearchModel.TECVERSIONID != ''">
+            AND BOM.TECVERSIONID LIKE concat(concat('%', #{fsearchModel.TECVERSIONID}), '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+        ORDER BY PICKING_NO ,
+        AR_CODICE
+    </select>
+
+    <select id="totalpingRK" parameterType="com.example.demo.storage.model.ERPSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT distinct
+        LL.PICKING_NO ,
+        RI.PROJECTNO ,--工号
+        FC.PROJECT_NAME ,
+        RI.SCNUM ,--订单号
+        RI.BOMORDER ,--BOM序号
+        OL.AR_CODICE ,--图号
+        RI.ARDESART  ,--零件名称
+        BOM.ARUDM as HIDE_FLAG ,
+        BOM.ARDESART as REMARK ,
+        FD.CODE ,
+        FD.NAME ,
+        RE.NAME departmentNo ,
+        LL.LB_ID,
+        LL.PL_ID
+        FROM    ZNZZ_SZF_A.ST_PICKMATERIALS LL
+        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+        LEFT JOIN  ZNZZ_SZF_A.WS_MANUBATCHS OL ON OL.OL_CODICE = LA.OL_CODICE
+        LEFT JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT FC ON RI.PROJECTNO = FC.PROJECT_NO
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON LL.CREATE_MAN = FD.CODE and FD.IS_DELETE=0
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT RE ON RE.CODE = BOM.APPLYDEPTMENT
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD1 ON LL.PICKING_SHR = FD1.CODE and FD1.IS_DELETE=0
+        WHERE LL.P_STATUS=10 AND LL.IS_IN !=2 AND LL.IS_IN !=1 AND BOM.APPLYDEPTMENT= #{fsearchModel.APPLYDEPTMENT}
+        <if test="fsearchModel.PROJECTNAME != null and fsearchModel.PROJECTNAME != ''">
+            AND FC.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.PROJECTNAME}), '%')
+        </if>
+        <if test="fsearchModel.PICKINGNO != null and fsearchModel.PICKINGNO != ''">
+            AND  LL.PICKING_NO  LIKE concat(concat('%', #{fsearchModel.PICKINGNO}), '%')
+        </if>
+        <if test="fsearchModel.HIDEFLAG != null and fsearchModel.HIDEFLAG != ''">
+            AND BOM.ARUDM LIKE concat(concat('%', #{fsearchModel.HIDEFLAG}), '%')
+        </if>
+        <if test="fsearchModel.REMARK != null and fsearchModel.REMARK != ''">
+            AND BOM.ARDESART   LIKE concat(concat('%', #{fsearchModel.REMARK}), '%')
+        </if>
+        <if test="fsearchModel.TECVERSIONID != null and fsearchModel.TECVERSIONID != ''">
+            AND BOM.TECVERSIONID LIKE concat(concat('%', #{fsearchModel.TECVERSIONID}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="getPreList11" parameterType="String" resultType="com.example.demo.storage.model.materialInModel">
+        SELECT DISTINCT  ERP.erp_code ,
+        ERP.ar_codice ,
+        ERP.co_descom ,
+        CASE WHEN ERP.M_Name IS NULL
+                  OR ERP.M_Name = '' THEN ERP.virtual_ar_desart
+             ELSE ERP.M_Name
+        END ar_desart2 ,		--零件/物料名称
+        ERP.partName,
+        CASE WHEN GGXH IS NULL
+                  OR GGXH = '' THEN virtual_GGXH
+             ELSE GGXH
+        END virtual_GGXH ,
+        ERP.CLPH ,
+        kfmx.wh_Id,
+        KFMX.PL_ID,
+        CASE WHEN kfmx.wh_Id=4 THEN '材料'
+            WHEN kfmx.wh_Id=6 THEN '成品/配套件'
+            WHEN kfmx.wh_Id=7 THEN '成品件'
+            WHEN kfmx.wh_Id=8 THEN '刀具工装'
+            WHEN kfmx.wh_Id=9 THEN '设备备件'
+            WHEN kfmx.wh_Id=11 THEN '半成品'
+            WHEN kfmx.wh_Id=14 THEN '废品'
+            WHEN kfmx.wh_Id=17 THEN '售后备件'
+        END wllb,
+		CASE WHEN kfmx.DGJ_Out_status=7 THEN '领料入库'
+            WHEN kfmx.DGJ_Out_status=4 THEN '归还入库'
+            WHEN kfmx.DGJ_Out_status=9 THEN '完工入库'
+            WHEN kfmx.DGJ_Out_status=8 THEN '流转入库'
+            WHEN kfmx.DGJ_Out_status=6 THEN '修磨入库'
+            ELSE '常规入库'
+        END OUT_STATUS,
+        kfmx.DGJ_Out_status,
+        WC.WH_name ,
+        KFMX.qty , --库位下条码对应库存
+        KFMX.ps_name ,--库位
+        KUWEI.PS_NOTE,
+        KUWEI.k_type ,
+        KUWEI.ps_desc ,
+        NVL(KFMX.OL_CODICE, '无') as OL_CODICE,
+        KFMX.ws_Id ,
+        ERP.M_Num ,	--物资代码
+        ERP.M_NO,
+        ERP.M_Name,
+        ERP.JLDW,
+        ERP.beizhu ,
+        KFMX.FS_USER,
+        KFMX.CO_CODICE,
+        KFMX.Create_user ,
+        KFMX.order_wms
+        FROM    ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        WHERE   KFMX.ISPREVIEW = 1 AND KFMX.ws_status = 1  AND kfmx.DGJ_Out_status=7 AND KFMX.FS_USER=#{userId}
+               AND KFMX.Create_user=#{userId} AND KFMX.DEPARTMENT=#{department} AND KFMX.ISVALUE = 1
+    </select>
+
+    <select id="getPreList" parameterType="String" resultType="com.example.demo.storage.model.materialOutPreModel">
+        SELECT DISTINCT
+        ERP.ERP_CODE ,
+        KFMX.CO_CODICE ,
+        KFMX.PL_ID,
+        KFMX.OL_CODICE ,
+        KFMX.PICKING_NO,
+        FC.PROJECT_NAME ,
+        ERP.M_Name ,
+        ERP.M_NUM,
+        ERP.M_NO,
+        KFMX.AR_CODICE ,
+        ERP.JLDW,
+        ERP.GGXH ,
+        CASE WHEN ERP.AR_CODICE IS NULL
+                  OR ERP.AR_CODICE = '' THEN ERP.GGXH
+             ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KFMX.PS_NAME ,
+        KFMX.QTY ,
+        KFMX.CREATE_DATE ,
+        KFMX.CREATE_USER ,
+        KFMX.FS_USER，
+        KFMX.WS_ID ,
+        KFMX.WH_ID ,
+        kfmx.DGJ_Out_status ,
+        '领料入库' OUTSTATUS，
+        WC.WH_NAME
+        FROM    ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT FC ON KFMX.CO_CODICE = FC.PROJECT_NO
+        WHERE   KFMX.ISPREVIEW = 1 AND KFMX.ws_status = 1 AND kfmx.DGJ_Out_status=7 AND KFMX.FS_USER=#{userId}
+                AND KFMX.Create_user=#{userId} AND KFMX.DEPARTMENT=#{department} AND KFMX.ISVALUE = 1
+    </select>
+
+    <select id="selectpsName" parameterType="String" resultType="map">
+        SELECT ps_name AS psnamen FROM ZNZZ_SZF_A.ST_LOCATORCONFIG
+        WHERE WH_id is not null
+        and DEPARTMENT = #{department}
+        <if test="wllb != null and wllb != ''">
+            AND WH_id = #{wllb}
+        </if>
+    </select>
+
+    <select id="selectpsName2" parameterType="String" resultType="map">
+        SELECT ps_name AS psnamen FROM ZNZZ_SZF_A.ST_LOCATORCONFIG
+        WHERE WH_id is not null
+        AND DEPARTMENT = #{department}
+        <if test="wllb != null and wllb != ''">
+            AND WH_id = #{wllb}
+        </if>
+        and ps_name like  concat(concat('%', #{selps}), '%')
+    </select>
+
+    <select id="count1" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.TEC_BOM
+        WHERE TEMPID=#{tempID} AND NVL(PICKINGNO, '') != '' AND ERPWAR=#{ERPWAR} AND NVL(ISVIRTUAL, '0') =#{ISVIRTUAL} AND NVL(ISCHECK, '0') =#{ISCHECK} AND  ISFLAG=0
+    </select>
+
+    <select id="getpickingno" parameterType="String" resultType="String">
+        SELECT PICKINGNO FROM ZNZZ_SZF_A.TEC_BOM WHERE  ERPWAR=#{ERPWAR} AND TEMPID=#{tempID} AND NVL(ISVIRTUAL, '0') =#{ISVIRTUAL} AND NVL(ISCHECK, '0') =#{ISCHECK}  AND ISFLAG=0
+    </select>
+
+    <update id="upbom">
+        UPDATE ZNZZ_SZF_A.TEC_BOM SET TEMPID=#{tempID} , PICKUPSTATUS='2', PICKINGNO =#{pickingno} ,ERPWAR=#{ERPWAR} WHERE id=#{id}
+    </update>
+
+    <select id="count2" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM  ZNZZ_SZF_A.ST_PICKMATERIALS WHERE LB_ID=#{id} and P_STATUS != 20
+    </select>
+
+    <insert id="inspl">
+        INSERT  INTO ZNZZ_SZF_A.ST_PICKMATERIALS( PICKING_NO, P_STATUS,QTY, CREATE_MAN,CREATE_DATE,AR_CODICE,LB_ID )
+        VALUES  (#{param1}, 0,#{param2},#{param3},TO_DATE(#{param4}, 'yyyy-mm-dd hh24:mi:ss'),#{param5},#{param6})
+    </insert>
+
+    <select id="selectPICKINGNO" parameterType="String" resultType="String">
+       SELECT PICKING_NO FROM
+       (SELECT DISTINCT  PICKING_NO FROM ZNZZ_SZF_A.ST_PICKMATERIALS WHERE PICKING_NO LIKE concat(concat('%', #{nowno}), '%') ORDER BY PICKING_NO DESC)
+       WHERE ROWNUM=1
+    </select>
+
+    <update id="upbom2">
+        UPDATE ZNZZ_SZF_A.TEC_BOM SET PICKUPSTATUS='1', PICKINGNO=NULL, TEMPID=NULL WHERE id=#{id}
+    </update>
+
+    <delete id="delpl">
+        DELETE FROM ZNZZ_SZF_A.ST_PICKMATERIALS WHERE LB_ID=#{id} AND P_STATUS=0
+    </delete>
+
+    <select id="count3" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.ST_PICKMATERIALS WHERE PICKING_NO =#{pickingno} AND  P_STATUS != 0
+    </select>
+
+    <select id="getxml1" parameterType="String" resultType="int">
+        SELECT COUNT(*)
+        FROM ZNZZ_SZF_A.ST_PICKMATERIALS LL
+	    INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+    	INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+    	INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OL ON LA.OL_CODICE = OL.OL_CODICE
+    	INNER JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+    WHERE LL.P_STATUS = 0  AND LL.PICKING_NO = #{pickingno}
+    </select>
+
+    <select id="xml1" parameterType="String" resultType="map">
+        SELECT DISTINCT
+	    NVL( LL.PICKING_NO, '' ) AS "NUMBER",
+	    NVL( BOM.APPLYDEPTMENT, '' ) AS costCoreNumber,
+	    NVL( MAX( LL.CREATE_DATE ), '' ) AS creatTime,
+    	NVL( LL.CREATE_MAN, '' ) creater,
+	    '0' AS isPicking
+        FROM ZNZZ_SZF_A.ST_PICKMATERIALS LL
+	    INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+    	INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+    	INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OL ON LA.OL_CODICE = OL.OL_CODICE
+    	INNER JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+    WHERE LL.P_STATUS = 0  AND LL.PICKING_NO = #{pickingno}
+    GROUP BY LL.PICKING_NO, BOM.APPLYDEPTMENT, LL.CREATE_MAN
+    </select>
+
+    <select id="xml2" parameterType="String" resultType="map">
+        	 SELECT DISTINCT
+                        NVL(RI.PROJECTNO, '') fprojectNumber ,
+                        NVL(RI.SCNUM, '') fsourceNumber ,
+                        NVL(RI.OBJECTCODE, '') costCoreObj ,
+                        NVL(BOM.ARUDM, '') materNumber ,
+                        NVL(BOM.ARDESART, '') materName ,
+                        NVL(BOM.TECVERSIONID, '') materModel ,
+                        NVL(BOM.JLDW, '') materUnit ,
+                        NVL(LL.QTY, '') qty ,
+                        NVL(BOM.ERPWAR, '') depot ,
+                        NVL(BOM.ISVIRTUAL, '') isInvented ,
+                        NVL(BOM.MATERIALSIZE, 'null') baitingSize ,
+                        NVL(BOM.MATERIALQTY, 0) baitingQty ,
+                        NVL(RI.ARCODICE, '') LbjMark ,
+                        NVL(BOM.ISCHECK, 0) ischeck ,
+                        NVL(BOM.ENTRYNOTE, '') beizhu ,
+                        LL.PL_ID mesrowno,
+                        CASE WHEN BOM.BTTYPE='0' THEN '正常'
+							 WHEN BOM.BTTYPE='5' THEN '返修'
+							 WHEN BOM.BTTYPE='10' THEN '报废'
+							 WHEN BOM.BTTYPE='15' THEN '临时工艺变更'
+							 WHEN BOM.BTTYPE='20' THEN '丢失补料'
+					    END BT_type
+                FROM   ZNZZ_SZF_A.ST_PICKMATERIALS LL
+                        INNER JOIN ZNZZ_SZF_A.TEC_BOM BOM ON LL.LB_ID = bom.ID
+                        INNER JOIN ZNZZ_SZF_A.WS_ORDERJOBS LA ON BOM.LAID = LA.LA_ID
+                        INNER JOIN ZNZZ_SZF_A.WS_MANUBATCHS OL ON LA.OL_CODICE = OL.OL_CODICE
+	                      INNER JOIN ZNZZ_SZF_A.SC_PLANORDERS RI ON OL.RC_ID = RI.ID
+                WHERE   LL.P_STATUS = 0
+                        AND LL.PICKING_NO = #{pickingno}
+    </select>
+
+    <update id="upsuccess1">
+        UPDATE ZNZZ_SZF_A.ST_PICKMATERIALS SET P_STATUS=5 WHERE PICKING_NO= #{pickingno}
+    </update>
+
+    <update id="upsuccess2">
+        UPDATE ZNZZ_SZF_A.TEC_BOM SET PICKUPSTATUS='3' WHERE ID IN (SELECT LB_ID FROM  ZNZZ_SZF_A.ST_PICKMATERIALS WHERE picking_No=#{pickingno})
+    </update>
+
+    <insert id="insSTOCKINFO">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKINFO(AR_CODICE,FS_USER,CREATE_DATE,QTY,CREATE_USER,WS_STATUS,WH_ID,
+        PS_NAME,ERP_CODE,CO_CODICE,PROJECTNUMBER,DEPARTMENT,OL_CODICE,DGJ_OUT_STATUS,IS_TEMPORARY_STATUS,
+        ISVALUE,START_POSITION,TP,ISPREVIEW,PICKING_NO,PL_ID)
+        VALUES(#{param1},#{param2},TO_DATE(#{param3}, 'yyyy-mm-dd hh24:mi:ss'),#{param4},#{param5},
+        1,#{param6},#{param7},#{param8},#{param9},#{param10},#{param11},#{param12},
+        #{param13},0,1,null,null,1,#{param14},#{param15})
+
+    </insert>
+
+    <select id="countForerpcode" parameterType="String" resultType="int">
+        SELECT  count(*)  FROM ZNZZ_SZF_A.ST_MATERIALQCODE WHERE M_NUM=#{ARCODICE}
+    </select>
+
+    <select id="selectForerpcode" parameterType="String" resultType="map">
+        SELECT  ERP_CODE,CO_CODICE,AR_CODICE,OL_CODICE,M_NAME,M_NO,JLDW  FROM ZNZZ_SZF_A.ST_MATERIALQCODE WHERE M_NUM=#{ARCODICE}
+    </select>
+    
+    <update id="uppickingrk">
+        UPDATE ZNZZ_SZF_A.ST_PICKMATERIALS SET IS_IN=1 WHERE PL_ID=#{plid}
+    </update>
+
+    <update id="uppickingrkdel">
+        UPDATE ZNZZ_SZF_A.ST_PICKMATERIALS SET IS_IN=0 WHERE PL_ID=#{plid}
+    </update>
+
+    <update id="uppickingrksend">
+        UPDATE ZNZZ_SZF_A.ST_PICKMATERIALS SET IS_IN=2 WHERE PL_ID=#{plid}
+    </update>
+
+    <!--获取领料审批结果-->
+    <update id="uppickingresult">
+        UPDATE  ST_PICKMATERIALS
+        SET     P_STATUS = 10 ,
+                ARGEE_QTY =  NVL(ARGEE_QTY, 0.0) + CAST(NVL(#{param1},0) AS FLOAT),
+                ARGEE_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),
+                PICKING_SHR=#{param3},
+                PICKING_SHTIME=NVL(TO_DATE(#{param4}, 'yyyy-mm-dd hh24:mi:ss'),''),
+                JYR=#{param5},
+                JYTIME=NVL(TO_DATE(#{param6}, 'yyyy-mm-dd hh24:mi:ss'),'')
+        WHERE   PICKING_NO=#{param7} AND PL_ID=#{param8}
+    </update>
+    <update id="uppickingresult2">
+        UPDATE  TEC_BOM
+        SET     PICKUPSTATUS = '4'
+                WHERE   PICKINGNO = #{param1}
+                AND ID IN (SELECT LB_ID FROM ST_PICKMATERIALS WHERE  PL_ID=#{param2} )
+    </update>
+    <select id="countr" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM ST_PICKMATERIALS  PT
+        INNER JOIN TEC_BOM BOM ON PT.LB_ID =BOM.ID
+        WHERE PT.PICKING_NO= #{pickingNo} and PT.PL_ID=#{mesrowno}
+    </select>
+
+    <!--领料删除，同步BOM信息-->
+    <update id="upllscBOM">
+        UPDATE  TEC_BOM SET PICKUPSTATUS = '1'
+        WHERE ID IN ( SELECT LB_ID FROM ST_RETURNMATERIALS WHERE BACKING_NO = #{backingNo} ) AND PICKUPSTATUS !='0' ;
+        UPDATE  TEC_BOM SET PICKINGNO = NULL ,TEMPID=NULL
+        WHERE ID IN ( SELECT LB_ID FROM ST_RETURNMATERIALS WHERE BACKING_NO = #{backingNo} )
+    </update>
+
+
+
+</mapper>

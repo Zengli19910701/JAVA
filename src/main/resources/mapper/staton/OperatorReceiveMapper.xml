@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.OperatorReceiveMapper">
+    <select id="getUnReceiveTasks" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        B.ID AS ORDER_ID,
+        B.ORDER_NO,
+        A.ROUTE_ID,
+        D.PROCESS_ID,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PROCESS_NAME,
+        D.TEC_VERSION_ID,
+        D.INSPECTION_FLAG,
+        D.PRODUCTION_MODE,
+        A.STATE,
+        A.ISRECEIVE AS IS_RECEIVE,
+        A.TASK_QTY,
+        A.TASK_NO,
+        A.RATED_HOUR,
+        A.TASK_TYPE
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON A.ERP_ORDER_ID=B.ID
+        LEFT JOIN BAS_INVENTORY C ON B.INVENTORY_ID=C.ID
+        LEFT JOIN TEC_ROUTE D ON A.ROUTE_ID=D.ID
+        LEFT JOIN WIP_TASK_USER E ON A.ID=E.WIP_TASK_ID
+        WHERE A.STATE='准备'
+        AND A.DISPATCH_FLAG = 1
+        <if test="userId != null and userId != ''">
+            AND E.USER_ID=#{userId}
+        </if>
+    </select>
+
+    <select id="getDetail" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        B.ID AS ORDER_ID,
+        A.PLAN_START_TIME,
+        A.PLAN_END_TIME,
+        A.STATE,
+        A.INSPECTION_RESULT,
+        A.TASK_QTY,
+        B.ID AS ORDER_ID,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.INSPECTION_FLAG,
+        D.PRODUCTION_MODE,
+        D.PROCESS_NAME
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        WHERE A.state = '准备' AND A.DISPATCH_FLAG = 1
+        <if test="id!=null and id!=''">
+            and A.ID=#{id}
+        </if>
+    </select>
+
+    <select id="getMaterialList" resultType="com.example.demo.station.model.MaterialModel">
+        SELECT D.ID,D.CODE,D.INVENTORY_NAME AS NAME
+        FROM WIP_TASK A
+        LEFT JOIN TEC_MATERIAL_BIND B ON A.ROUTE_ID = B.TEC_ROUTE_ID
+        LEFT JOIN TEC_BOM C ON C.ID = B.MATERIAL_NODE_ID
+        LEFT JOIN BAS_INVENTORY D ON C.INVENTORY_ID = D.ID
+        <if test="id!=null and id!=''">
+            WHERE A.ID=#{id}
+        </if>
+    </select>
+
+    <insert id="startTask" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="com.example.demo.station.entity.WipTaskStart">
+        INSERT INTO WIP_TASK_START (
+        ID,
+        TASK_ID,
+        START_USER_ID,
+        START_TIME
+        )
+        VALUES (
+        #{ID},
+        #{TASK_ID} ,
+        #{START_USER_ID},
+        #{START_TIME}
+        )
+    </insert>
+
+    <update id="updateTask">
+        UPDATE wip_task
+        <set>
+            <if test="state!= null and state != '', actual_start_time!= null ">
+                state = #{state},
+                actual_start_time=#{actual_start_time}
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateOrder">
+        UPDATE sc_work_order
+        <set>
+            <if test="state!= null and state != '', actual_start_date!= null">
+                order_state = #{state},
+                actual_start_time=#{actual_start_date}
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="getProductList" resultType="com.example.demo.station.model.ProductModel">
+        select a.id,a.parent_id,b.code
+        from tec_bom a
+        left join bas_inventory b on a.INVENTORY_ID=b.ID
+        left join sc_bom c on c.TEC_BOM_ID=a.id
+        left join sc_work_order d on d.id=c.WORK_ORDER_ID
+        where a.hide_flag='0' and (a.parent_id='0' or b.is_self_made='1')
+        <if test="orderNo!=null and orderNo!=''">
+            and d.ORDER_NO=#{orderNo}
+        </if>
+    </select>
+
+    <select id="getIntegrityCheckDataList" resultType="com.example.demo.station.entity.WipTaskReceiveMaterial">
+        SELECT A.ID,
+        A.TASK_ID,
+        A.MATERIAL_ID,
+        A.MATERIAL_BATCH_NO,
+        A.RECEIVE_QTY,
+        A.OPERATOR_ID,
+        A.RECEIVE_DATE,
+        A.WORK_ORDER_ID,
+        A.STATE,
+        A.REQUIRE_QTY,
+        A.IS_RECEIVE,
+        A.SCAN_CODE,
+        C.CODE,
+        C.INVENTORY_NAME AS NAME
+        FROM WIP_TASK_RECEIVE_MATERIAL A
+        LEFT JOIN WIP_TASK B ON A.TASK_ID = B.ID
+        LEFT JOIN BAS_INVENTORY C ON A.MATERIAL_ID = C.ID
+        <if test="taskId!=null and taskId!=''">
+            WHERE B.ID=#{taskId}
+        </if>
+    </select>
+
+    <select id="getSelfQmsInspectionSheetItems" resultType="com.example.demo.station.entity.QmsInspectionSheetItem">
+        SELECT
+        D.DESCRIPTION,
+        D.CATEGORY,
+        D.UNIT,
+        C.STANDARD_CONTENT,
+        C.TOOLS
+        FROM WIP_TASK A
+        LEFT JOIN TEC_INSPECTION_BIND B ON A.ROUTE_ID=B.TEC_ROUTE_ID
+        LEFT JOIN QMS_INSPECTION_STANDARD C ON B.INSPECTION_STANDARD_ID=C.ID
+        LEFT JOIN QMS_INSPECTION_STANDARD_ITEM D ON C.ID=D.STAND_ID
+        <if test="taskId!=null and taskId!=''">
+            WHERE C.INSPECTION_FLAG=1 AND A.ID=#{taskId}
+        </if>
+    </select>
+
+    <select id="getSpecialQmsInspectionSheetItems" resultType="com.example.demo.station.entity.QmsInspectionSheetItem">
+        SELECT
+        D.DESCRIPTION,
+        D.CATEGORY,
+        D.UNIT,
+        C.STANDARD_CONTENT,
+        C.TOOLS
+        FROM WIP_TASK A
+        LEFT JOIN TEC_INSPECTION_BIND B ON A.ROUTE_ID=B.TEC_ROUTE_ID
+        LEFT JOIN QMS_INSPECTION_STANDARD C ON B.INSPECTION_STANDARD_ID=C.ID
+        LEFT JOIN QMS_INSPECTION_STANDARD_ITEM D ON C.ID=D.STAND_ID
+        <if test="taskId!=null and taskId!=''">
+            WHERE C.INSPECTION_FLAG=0 AND A.ID=#{taskId}
+        </if>
+    </select>
+
+</mapper>

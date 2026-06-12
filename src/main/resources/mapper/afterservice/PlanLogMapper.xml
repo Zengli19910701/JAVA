@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.afterservice.mapper.PlanLogMapper">
+
+    <select id="queryPlanLogList" resultType="com.example.demo.afterservice.model.PlanLogModel">
+        SELECT g.area_name AS areaName,d.user_name AS reporterName,d.user_number AS userNumber,e.dept_name AS reporterDeptName,a.log_content AS logContent,
+               f.service_type_name AS serviceTypeName,b.original_project AS originalProject,b.service_project AS serviceProject,
+               a.report_date AS reportDate,a.finish_date AS finishDate, b.plan_num AS planNum, b.plan_status AS planStatus
+        FROM spring_afterservice.t_planlog a
+        LEFT JOIN spring_afterservice.t_plan b ON b.plan_id = a.plan_id
+        LEFT JOIN spring_afterservice.t_areacity c ON c.city_id = b.areacity_id
+        LEFT JOIN spring_base.t_user d ON d.user_id = a.user_id
+        LEFT JOIN spring_base.t_deptment e ON e.dept_id = d.dept_id
+        LEFT JOIN spring_afterservice.t_servicetype f ON f.servicetype_id = b.servicetype_id
+        LEFT JOIN spring_afterservice.t_area g ON g.area_id = c.area_id
+        <where>
+            1=1
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (g.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.serviceTypeName != null and searchModel.serviceTypeName != ''">
+                and (f.service_type_name =#{searchModel.serviceTypeName})
+            </if>
+            <if test="searchModel.originalProject != null and searchModel.originalProject != ''">
+                and (b.original_project like concat(concat('%', #{searchModel.originalProject}), '%'))
+            </if>
+            <if test="searchModel.serviceProject != null and searchModel.serviceProject != ''">
+                and (b.service_project like concat(concat('%', #{searchModel.serviceProject}), '%'))
+            </if>
+            <if test="searchModel.reporterDeptName != null and searchModel.reporterDeptName != ''">
+                and (e.dept_name like concat(concat('%', #{searchModel.reporterDeptName}), '%'))
+            </if>
+            <if test="searchModel.reporterName != null and searchModel.reporterName != ''">
+                and (d.user_name like concat(concat('%', #{searchModel.reporterName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (a.finish_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                      and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.datelist1 != null">
+                and (a.report_date between STR_TO_DATE(CONCAT(#{searchModel.datelist1[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist1[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by a.log_id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.afterservice.model.PlanLogModel">
+        SELECT g.area_name AS areaName,d.user_name AS reporterName,d.user_number AS userNumber,e.dept_name AS reporterDeptName,a.log_content AS logContent,
+        f.service_type_name AS serviceTypeName,b.original_project AS originalProject,b.service_project AS serviceProject,
+        a.report_date AS reportDate,a.finish_date AS finishDate, b.plan_num AS planNum, b.plan_status AS planStatus
+        FROM spring_afterservice.t_planlog a
+        LEFT JOIN spring_afterservice.t_plan b ON b.plan_id = a.plan_id
+        LEFT JOIN spring_afterservice.t_areacity c ON c.city_id = b.areacity_id
+        LEFT JOIN spring_base.t_user d ON d.user_id = a.user_id
+        LEFT JOIN spring_base.t_deptment e ON e.dept_id = d.dept_id
+        LEFT JOIN spring_afterservice.t_servicetype f ON f.servicetype_id = b.servicetype_id
+        LEFT JOIN spring_afterservice.t_area g ON g.area_id = c.area_id
+        <where>
+            1=1
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (g.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.serviceTypeName != null and searchModel.serviceTypeName != ''">
+                and (f.service_type_name =#{searchModel.serviceTypeName})
+            </if>
+            <if test="searchModel.originalProject != null and searchModel.originalProject != ''">
+                and (b.original_project like concat(concat('%', #{searchModel.originalProject}), '%'))
+            </if>
+            <if test="searchModel.serviceProject != null and searchModel.serviceProject != ''">
+                and (b.service_project like concat(concat('%', #{searchModel.serviceProject}), '%'))
+            </if>
+            <if test="searchModel.reporterDeptName != null and searchModel.reporterDeptName != ''">
+                and (e.dept_name like concat(concat('%', #{searchModel.reporterDeptName}), '%'))
+            </if>
+            <if test="searchModel.reporterName != null and searchModel.reporterName != ''">
+                and (d.user_name like concat(concat('%', #{searchModel.reporterName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (a.finish_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.datelist1 != null">
+                and (a.report_date between STR_TO_DATE(CONCAT(#{searchModel.datelist1[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist1[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by a.log_id desc
+    </select>
+
+</mapper>

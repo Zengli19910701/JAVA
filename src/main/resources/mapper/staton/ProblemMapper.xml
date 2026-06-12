@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.ProblemMapper">
+    <select id="getMesUserInfo" resultType="com.example.demo.station.model.MesUserInfoModel">
+        SELECT A.ID,A.STAFF_NAME,B.ID AS TEAM_ID,B.TEAM_NAME,D.ID AS WORKSHOP_ID,D.WORKSHOP_NAME
+        FROM BAS_TEAM_STAFF A
+        LEFT JOIN BAS_TEAM B ON A.BAS_TEAM_ID=B.ID
+        LEFT JOIN BAS_WORKSHOP D ON B.WORKSHOP_ID=D.ID
+        <if test="staffId!=null and staffId!=''">
+            WHERE A.USER_ID=#{staffId} AND A.HIDE_FLAG=0
+        </if>
+    </select>
+
+</mapper>

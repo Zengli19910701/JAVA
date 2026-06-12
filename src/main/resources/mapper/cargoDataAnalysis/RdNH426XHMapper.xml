@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.cargoDataAnalysis.mapper.RdNH426XHMapper">
+    <select id="getRDList" resultType="com.example.demo.cargoDataAnalysis.model.RdNH426XHModel">
+        select * from RDNH426XH
+        <where>
+            1=1
+            and ts &gt; #{stime}
+            and ts &lt; #{etime}
+        </where>
+        order by ts
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.cargoDataAnalysis.mapper.RDNH426APPEALMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.cargoDataAnalysis.entity.RDNH426APPEAL">
+            <id property="alarmid" column="ALARMID" jdbcType="VARCHAR"/>
+            <result property="alarminfo" column="ALARMINFO" jdbcType="VARCHAR"/>
+            <result property="alarmtype" column="ALARMTYPE" jdbcType="VARCHAR"/>
+            <result property="alarmzrr" column="ALARMZRR" jdbcType="VARCHAR"/>
+            <result property="alarmlev" column="ALARMLEV" jdbcType="VARCHAR"/>
+            <result property="startedts" column="STARTEDTS" jdbcType="DECIMAL"/>
+            <result property="isagree" column="ISAGREE" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ALARMID,ALARMINFO,ALARMTYPE,
+        ALARMZRR,ALARMLEV,STARTEDTS,ISAGREE
+    </sql>
+
+    <select id="getAppealList" resultType="com.example.demo.cargoDataAnalysis.model.RDNH426APPEALModel">
+        select * from RDNH426APPEAL
+        <where>
+            1=1
+            <if test="stime != etime">
+                and started_ts &gt; #{stime}
+                and started_ts &lt; #{etime}
+            </if>
+        </where>
+        order by startedts desc
+    </select>
+</mapper>

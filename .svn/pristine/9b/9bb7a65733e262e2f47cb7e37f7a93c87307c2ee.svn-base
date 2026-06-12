@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.technology.mapper.BomManagemenSfMapper">
+
+    <select id="queryProductionBomModelList" parameterType="String" resultType="com.example.demo.technology.model.ProductionSfBomModel">
+        select  a.id,to_number(a.num) as "num",b.INVENTORY_NAME as b_name,a.parent_id,to_char(c.plan_start_time ,'dd-MM-yyyy hh24:mi:ss') as "start_time" ,to_char(c.plan_end_time ,'dd-MM-yyyy hh24:mi:ss') as "end_time",to_number(b.IS_SELFMADE) as b_isselfmade,b.UNIT AS b_unit
+        from TEC_BOM a
+        left join BAS_INVENTORY b on a.INVENTORY_ID = b.id
+        left join ERP_ORDER c on c.id = a.SERIES
+        left join BAS_INVENTORY d on d.id = b.CATEGORY_ID
+        <where>
+          a.series = #{orderId,jdbcType=VARCHAR}
+
+        </where>
+    </select>
+
+    <select id="queryBomChildrenExistByBoomIdandOrder" parameterType="string" resultType="boolean">
+    <![CDATA[ select count(id) from TEC_BOM where parent_id=#{bomId}  and  SERIES=#{orderId}]]>
+    </select>
+
+    <select id="queryBomChildren" parameterType="String" resultType="String">
+        select id from TEC_BOM  where parent_id=#{bomId} and  SERIES=#{orderId}
+    </select>
+
+</mapper>

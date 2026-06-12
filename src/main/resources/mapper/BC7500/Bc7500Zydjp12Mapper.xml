@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.BC7500.mapper.Bc7500Zydjp12Mapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.BC7500.entity.Bc7500Zydjp12">
+            <id property="ts" column="TS" jdbcType="VARCHAR"/>
+            <result property="zydj016" column="ZYDJ016" jdbcType="DECIMAL"/>
+            <result property="zydj017" column="ZYDJ017" jdbcType="DECIMAL"/>
+            <result property="zydj021" column="ZYDJ021" jdbcType="DECIMAL"/>
+            <result property="zydj020" column="ZYDJ020" jdbcType="DECIMAL"/>
+            <result property="zydj022" column="ZYDJ022" jdbcType="DECIMAL"/>
+            <result property="zydj019" column="ZYDJ019" jdbcType="DECIMAL"/>
+            <result property="zydj018" column="ZYDJ018" jdbcType="DECIMAL"/>
+            <result property="zydj026" column="ZYDJ026" jdbcType="DECIMAL"/>
+            <result property="zydj059" column="ZYDJ059" jdbcType="DECIMAL"/>
+            <result property="zydj060" column="ZYDJ060" jdbcType="DECIMAL"/>
+            <result property="zydj051" column="ZYDJ051" jdbcType="DECIMAL"/>
+            <result property="zydj055" column="ZYDJ055" jdbcType="DECIMAL"/>
+            <result property="zydj052" column="ZYDJ052" jdbcType="DECIMAL"/>
+            <result property="zydj053" column="ZYDJ053" jdbcType="DECIMAL"/>
+            <result property="zydj054" column="ZYDJ054" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ZYDJ016,ZYDJ017,ZYDJ021,
+        ZYDJ020,ZYDJ022,ZYDJ019,
+        ZYDJ018,ZYDJ026,ZYDJ059,
+        ZYDJ060,ZYDJ051,ZYDJ055,
+        ZYDJ052,ZYDJ053,ZYDJ054,
+        TS
+    </sql>
+
+    <select id="getHistoryList" resultType="com.example.demo.BC7500.entity.Bc7500Zydjp12">
+        select * from BC7500_ZYDJP12
+        <where>
+            1=1
+            and ts &gt; #{stime}
+            and ts &lt; #{etime}
+        </where>
+        order by ts desc
+    </select>
+</mapper>

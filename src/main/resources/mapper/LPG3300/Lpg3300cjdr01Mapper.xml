@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.LPG3300.mapper.Lpg3300cjdr01Mapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.LPG3300.entity.Lpg3300cjdr01">
+            <id property="ts" column="TS" jdbcType="VARCHAR"/>
+            <result property="cjdr001" column="CJDR001" jdbcType="DECIMAL"/>
+            <result property="cjdr002" column="CJDR002" jdbcType="DECIMAL"/>
+            <result property="cjdr003" column="CJDR003" jdbcType="DECIMAL"/>
+            <result property="cjdr004" column="CJDR004" jdbcType="DECIMAL"/>
+            <result property="cjdr006" column="CJDR006" jdbcType="DECIMAL"/>
+            <result property="cjdr005" column="CJDR005" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        CJDR001,CJDR002,CJDR003,
+        CJDR004,CJDR006,CJDR005,
+        TS
+    </sql>
+
+    <select id="getHistoryList" resultType="com.example.demo.LPG3300.model.Lpg3300cjdr01Model">
+        select * from LPG3300CJDR01
+        <where>
+            1=1
+            and ts &gt; #{stime}
+            and ts &lt; #{etime}
+        </where>
+        order by ts desc
+    </select>
+</mapper>

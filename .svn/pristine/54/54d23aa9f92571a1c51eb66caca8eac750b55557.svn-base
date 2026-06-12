@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.materialOutMapper">
+
+    <select id="getList" parameterType="com.example.demo.storage.model.materialSerchModel"
+            resultType="com.example.demo.storage.model.materialOutModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        SELECT distinct SL.ERP_CODE ,
+        SL.CO_CODICE ,
+        CASE WHEN SL.LASTTIME IS NULL
+        OR SL.LASTTIME = '' THEN SL.CREATETIME
+        ELSE SL.LASTTIME
+        END LASTTIME ,
+        SL.DEPARTMENT,
+        SL.LASTTIME CREATE_DATE,
+        SL.M_NAME ,
+        ERP.AR_CODICE ,
+        ERP.GGXH ,
+        ERP.M_NUM,
+        CASE WHEN ERP.AR_CODICE IS NULL
+        OR ERP.AR_CODICE = '' THEN ERP.GGXH
+        ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KF.WH_NAME ,
+        SL.PS_NAME ,
+        SL.QTY ,
+        SL.WH_ID,
+        SL.OL_CODICE,
+        KUWEI.PS_NOTE,
+        KUWEI.k_type ,
+        1 AS OUTQTY
+        FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS SL
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = SL.ERP_Code
+        INNER JOIN ZNZZ_SZF_A.ST_STOCKTOTALS ST ON ST.AR_CODICE = SL.AR_CODICE AND ST.WH_ID = SL.WH_ID AND ST.DEPARTMENT = SL.DEPARTMENT
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG KF ON KF.WH_ID = SL.WH_ID
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = SL.ps_name
+        WHERE SL.QTY>0 AND ST.QTY>0 AND SL.DEPARTMENT LIKE concat(#{fsearchModel.DEPARTMENT},'%')
+        <if test="fsearchModel.wllb != null and fsearchModel.wllb != ''">
+            AND SL.WH_ID=#{fsearchModel.wllb}
+        </if>
+        <if test="fsearchModel.PSNOTE != null and fsearchModel.PSNOTE != ''">
+            AND KUWEI.PS_NOTE=#{fsearchModel.PSNOTE}
+        </if>
+        <if test="fsearchModel.COCODICE != null and fsearchModel.COCODICE != ''">
+            AND SL.CO_CODICE LIKE concat(concat('%', #{fsearchModel.COCODICE}), '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND SL.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND ERP.AR_CODICE LIKE  concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND ERP.GGXH LIKE  concat(concat('%', #{fsearchModel.GGXH}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND SL.ERP_CODE LIKE  concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.OLCODICE != null and fsearchModel.OLCODICE != ''">
+            AND SL.OL_CODICE LIKE  concat(concat('%', #{fsearchModel.OLCODICE}), '%')
+        </if>
+        <if test="fsearchModel.PSNOTE != null and fsearchModel.PSNOTE != ''">
+            AND KUWEI.PS_NOTE LIKE  concat(concat('%', #{fsearchModel.PSNOTE}), '%')
+        </if>
+        <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+            AND SL.PS_NAME LIKE  concat(concat('%', #{fsearchModel.PSNAME}), '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+    </select>
+
+    <select id="totalList" parameterType="com.example.demo.storage.model.materialSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT distinct SL.ERP_CODE ,
+        SL.CO_CODICE ,
+        CASE WHEN SL.LASTTIME IS NULL
+        OR SL.LASTTIME = '' THEN SL.CREATETIME
+        ELSE SL.LASTTIME
+        END LASTTIME ,
+        -- KFMX.ORDER_WMS ,
+        SL.DEPARTMENT,
+        -- KFMX.CREATE_DATE ,
+        SL.LASTTIME CREATE_DATE,
+        SL.M_NAME ,
+        ERP.AR_CODICE ,
+        ERP.GGXH ,
+        ERP.M_NUM,
+        CASE WHEN ERP.AR_CODICE IS NULL
+        OR ERP.AR_CODICE = '' THEN ERP.GGXH
+        ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KF.WH_NAME ,
+        SL.PS_NAME ,
+        SL.QTY ,
+        SL.WH_ID,
+        SL.OL_CODICE,
+        KUWEI.PS_NOTE,
+        KUWEI.k_type ,
+        1 AS OUTQTY
+        FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS SL
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = SL.ERP_Code
+        INNER JOIN ZNZZ_SZF_A.ST_STOCKTOTALS ST ON ST.AR_CODICE = SL.AR_CODICE AND ST.WH_ID = SL.WH_ID AND ST.DEPARTMENT = SL.DEPARTMENT
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG KF ON KF.WH_ID = SL.WH_ID
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = SL.ps_name
+        WHERE SL.QTY>0  AND ST.QTY>0 AND SL.DEPARTMENT LIKE concat(#{fsearchModel.DEPARTMENT},'%')
+        <if test="fsearchModel.wllb != null and fsearchModel.wllb != ''">
+            AND SL.WH_ID=#{fsearchModel.wllb}
+        </if>
+        <if test="fsearchModel.PSNOTE != null and fsearchModel.PSNOTE != ''">
+            AND KUWEI.PS_NOTE=#{fsearchModel.PSNOTE}
+        </if>
+        <if test="fsearchModel.COCODICE != null and fsearchModel.COCODICE != ''">
+            AND SL.CO_CODICE LIKE concat(concat('%', #{fsearchModel.COCODICE}), '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND SL.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND ERP.AR_CODICE LIKE  concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND ERP.GGXH LIKE  concat(concat('%', #{fsearchModel.GGXH}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND SL.ERP_CODE LIKE  concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.OLCODICE != null and fsearchModel.OLCODICE != ''">
+            AND SL.OL_CODICE LIKE  concat(concat('%', #{fsearchModel.OLCODICE}), '%')
+        </if>
+        <if test="fsearchModel.PSNOTE != null and fsearchModel.PSNOTE != ''">
+            AND KUWEI.PS_NOTE LIKE  concat(concat('%', #{fsearchModel.PSNOTE}), '%')
+        </if>
+        <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+            AND SL.PS_NAME LIKE  concat(concat('%', #{fsearchModel.PSNAME}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="getPreList" parameterType="String" resultType="com.example.demo.storage.model.materialOutPreModel">
+        SELECT DISTINCT
+        ERP.ERP_CODE ,
+        KFMX.CO_CODICE ,
+        KFMX.OL_CODICE ,
+        ERP.M_Name ,
+        ERP.M_NUM,
+        ERP.M_NO,
+        ERP.AR_CODICE ,
+        ERP.JLDW,
+        ERP.GGXH ,
+        CASE WHEN ERP.AR_CODICE IS NULL
+                  OR ERP.AR_CODICE = '' THEN ERP.GGXH
+             ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KFMX.PS_NAME ,
+        KFMX.QTY ,
+        KFMX.CREATE_DATE ,
+        KFMX.CREATE_USER ,
+        KFMX.WS_ID ,
+        KFMX.WH_ID ,
+        kfmx.DGJ_Out_status ,
+        WC.WH_NAME,
+	    KC.KC_ID
+        FROM    ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        LEFT JOIN ST_LOSTOCKTOTALS KC ON KC.ERP_CODE=KFMX.ERP_CODE AND KC.DEPARTMENT=KFMX.DEPARTMENT AND KC.AR_CODICE=KFMX.AR_CODICE AND KC.WH_ID=KFMX.WH_ID and KC.PS_NAME=KFMX.PS_NAME and KC.OL_CODICE=KFMX.OL_CODICE
+                                                and KC.CO_CODICE=KFMX.CO_CODICE
+        WHERE   KFMX.ISPREVIEW = 1 AND KFMX.ws_status = 2  AND KFMX.Create_user=#{userId} AND KFMX.DEPARTMENT LIKE concat(#{department},'%')
+                AND KFMX.ISVALUE = 1 and (KFMX.ISRK is NULL or KFMX.ISRK != 0  )
+    </select>
+
+
+    <select id="selectDepartNo1" parameterType="String" resultType="String">
+        SELECT DISTINCT OD.PARENT_ID  FROM ZNZZ_SZF.BD_PERSON_JOB BJ
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT OD ON BJ.DEPARTMENT_ID=OD.ID
+        where BJ.PERSON_CODE=#{userId}
+    </select>
+    <select id="selectDepartNo" parameterType="String" resultType="String">
+        SELECT DISTINCT CODE AS department  FROM  ZNZZ_SZF.ORG_DEPARTMENT WHERE ID=#{PARENTID}
+    </select>
+
+    <select id="selectpsNote" parameterType="String" resultType="map">
+        SELECT DISTINCT ps_Note AS PSNOTEW FROM ZNZZ_SZF_A.ST_LOCATORCONFIG
+        WHERE ps_Note is not null
+        <if test="wllb != null and wllb != ''">
+            and WH_id = #{wllb}
+        </if>
+        <if test="department != null and department != ''">
+            AND DEPARTMENT= LIKE concat(#{department},'%')
+        </if>
+    </select>
+
+    <select id="selectFSUsern" parameterType="String" resultType="map">
+       SELECT distinct CODE , (NAME || '(' || CODE || ')') AS FSUSERN FROM ZNZZ_SZF.BD_PERSON_DOC WHERE USED_NAME=#{usercard} and IS_DELETE=0
+    </select>
+
+    <select id="selectpsName" parameterType="String" resultType="map">
+        SELECT distinct ps_name AS psname FROM ZNZZ_SZF_A.ST_LOCATORCONFIG
+        WHERE WH_id is not null
+        <if test="psNote != null and psNote != ''">
+            and ps_Note = #{psNote}
+        </if>
+        <if test="wllb != null and wllb != ''">
+            AND WH_id = #{wllb}
+        </if>
+    </select>
+
+    <select id="getnow" resultType="String">
+        select sysdate FROM dual
+    </select>
+
+    <insert id="insSTOCKINFO">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKINFO(AR_CODICE,FS_USER,CREATE_DATE,QTY,CREATE_USER,WS_STATUS,WH_ID,
+        PS_NAME,ERP_CODE,CO_CODICE,PROJECTNUMBER,DEPARTMENT,OL_CODICE,DGJ_OUT_STATUS,IS_TEMPORARY_STATUS,
+        ISVALUE,START_POSITION,TP,ISPREVIEW)
+        VALUES(#{param1},'111',TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),#{param3},#{param4},
+        2,#{param5},#{param6},#{param7},#{param8},#{param9},#{param10},#{param11},
+        null ,0,1,null ,null,1)
+    </insert>
+
+    <select id="getnow2" resultType="String">
+       SELECT TO_CHAR(SYSDATE,'yyyyMMdd') FROM dual
+    </select>
+
+    <select id="selectOrderWms" resultType="String">
+       SELECT ORDER_WMS FROM
+       (SELECT DISTINCT  ORDER_WMS FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE ORDER_WMS LIKE concat(concat('%', #{nowno}), '%')  ORDER BY ORDER_WMS DESC)
+       WHERE ROWNUM=1
+    </select>
+
+    <select id="counta" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS WHERE WH_ID=#{param1} AND DEPARTMENT =#{param2}
+        AND PS_NAME=#{param3} AND CO_CODICE=#{param4} AND ERP_CODE=#{param5} AND QTY>=#{param6} AND OL_CODICE=#{param7}
+    </select>
+
+    <update id="upLOSTOCKTOTALS">
+        UPDATE ZNZZ_SZF_A.ST_LOSTOCKTOTALS SET QTY=QTY-#{param1},LASTTIME=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss')
+         WHERE  WH_ID=#{param3} AND DEPARTMENT=#{param4}
+        AND PS_NAME=#{param5} AND CO_CODICE=#{param6} AND ERP_CODE=#{param7} AND OL_CODICE=#{param8}
+    </update>
+
+    <select id="countb" resultType="int">
+        SELECT COUNT(*) FROM ZNZZ_SZF_A.ST_STOCKTOTALS WHERE AR_CODICE=#{param1} AND DEPARTMENT=#{param2} AND WH_ID=#{param3} AND QTY>=#{qty}
+    </select>
+
+    <update id="upSTOCKTOTALS">
+        UPDATE ZNZZ_SZF_A.ST_STOCKTOTALS SET QTY=QTY-#{param1},LAST_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  AR_CODICE=#{param3} AND DEPARTMENT=#{param4} AND WH_ID=#{param5}
+    </update>
+
+    <update id="uppreSTOCKINFO">
+        UPDATE ZNZZ_SZF_A.ST_STOCKINFO SET ISPREVIEW=2,ORDER_WMS=#{OrderWms},TOOL=#{TOOL},
+        FS_USER=#{FSUSER},DGJ_OUT_STATUS=#{OUTSTATUS},TO_POSITION=#{TOPOSITION} WHERE  WS_ID=#{wsId}
+    </update>
+
+    <update id="upLOSTOCKTOTALS2">
+        UPDATE ZNZZ_SZF_A.ST_LOSTOCKTOTALS SET QTY=QTY+#{param1},LASTTIME=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  WH_ID=#{param3} AND DEPARTMENT=#{param4}
+        AND PS_NAME=#{param5} AND CO_CODICE=#{param6} AND ERP_CODE=#{param7} AND OL_CODICE=#{param8}
+    </update>
+
+    <update id="upSTOCKTOTALS2">
+        UPDATE ZNZZ_SZF_A.ST_STOCKTOTALS SET QTY=QTY+#{param1},LAST_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  AR_CODICE=#{param3} AND DEPARTMENT=#{param4} AND WH_ID=#{param5}
+    </update>
+
+    <!--液货安灯-->
+    <select id="acount" resultType="int">
+        SELECT COUNT(*) FROM ST_ANDONDIRTYDATACHECK WHERE USERWORKNUMBER =#{reciveman}
+    </select>
+    <select id="acount2" resultType="int">
+        SELECT COUNT(*) FROM ST_ANDONDIRTYDATACHECK WHERE USERWORKNUMBER =#{reciveman} AND LASTQUERYDATETIME > LASTLIGHTSOUTDATETIME
+    </select>
+
+    <update id="upAndonCheck">
+        UPDATE ST_ANDONDIRTYDATACHECK SET LASTLIGHTSOUTDATETIME = TO_DATE(#{nowdate}, 'yyyy-mm-dd hh24:mi:ss') WHERE USERWORKNUMBER =#{reciveman}
+    </update>
+
+    <insert id="insAndonCheck">
+        INSERT INTO ST_ANDONDIRTYDATACHECK ( LASTQUERYDATETIME , LASTLIGHTSOUTDATETIME , USERWORKNUMBER )
+		VALUES (TO_DATE(#{param1}, 'yyyy-mm-dd hh24:mi:ss'), TO_DATE('1753-01-01 00:00:00', 'yyyy-mm-dd hh24:mi:ss'),#{param2})
+    </insert>
+
+    <select id="countConfig" parameterType="String" resultType="int">
+        SELECT COUNT(*)  FROM ST_ANDONSTORAGECONFIG WHERE KFBM = #{psName}
+    </select>
+
+    <select id="getConfig" parameterType="String" resultType="map">
+        SELECT ADADDRESS, KF  FROM ST_ANDONSTORAGECONFIG WHERE KFBM = #{psName}
+    </select>
+
+    <select id="getDT" parameterType="String" resultType="String">
+        SELECT DTADDRESS  FROM ST_ANDONCONFIG WHERE BQADDRESS = #{address} AND KZQ = #{controllerID}
+    </select>
+
+    <insert id="inslikuAndon">
+        INSERT INTO LIKU_OPENLAMP
+        ( KW_ID , PS_NAME , AR_CODICE ,CO_CODICE, ERP_CODE ,  LINGLIAOREN , KUGUANYUAN , QTY , CREATE_DATE , LAST_DATE , STATUS  )
+        VALUES (#{param1},#{param2},#{param3},#{param4},#{param5}, #{param6},#{param7},#{param8},
+        TO_DATE(#{param9}, 'yyyy-mm-dd hh24:mi:ss'),TO_DATE(#{param9}, 'yyyy-mm-dd hh24:mi:ss'),0 )
+    </insert>
+
+    <!-- 3# 安灯接口 -->
+    <update id="upAndonCheck1">
+        UPDATE ST_ANDONDIRTYDATACHECK SET LASTLIGHTSOUTDATETIME =TO_DATE(#{nowdate}, 'yyyy-mm-dd hh24:mi:ss')
+    </update>
+
+    <select id="getsequence" resultType="map">
+        SELECT sequence,qty,signal_address,KC_ID FROM
+       (SELECT  t1.sequence, t2.qty, t1.signal_address, t1.KC_ID FROM ST_ELECTRONICLABELQUEUE t1 LEFT JOIN ST_LOSTOCKTOTALS t2 ON t2.PS_NAME = t1.PS_NAME
+        WHERE ADDRESS = #{address} AND CONTROLLER_ID = #{controllerID} ORDER BY SEQUENCE ASC)
+        WHERE ROWNUM=1
+    </select>
+
+
+    <select id="andonuser" resultType="map">
+        SELECT distinct * FROM ST_JHANDONUSER
+    </select>
+
+
+</mapper>

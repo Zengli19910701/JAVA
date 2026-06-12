@@ -1,0 +1,116 @@
+spring:
+  #  cloud:
+  #    nacos:
+  #      discovery:
+  #        server-addr: 127.0.0.1:8848
+  ##         内网使用192.168.19.8
+  ##        server-addr: 192.168.20.73:8848
+  #        ip: 192.168.19.80
+  #  redis:
+  #    #open: true  ## 是否开启redis缓存  true开启   false关闭
+  #    database: 0
+  #    host: 127.0.0.1
+  #    ## 内网使用192.168.19.7
+  #    port: 6379
+  #    password:
+  #    timeout: 6000ms
+  #    ## 连接超时时长（毫秒）
+  #    jedis:
+  #      pool:
+  #        max-active: 1000
+  #        ## 连接池最大连接数（使用负值表示没有限制）
+  #        max-wait: -1ms
+  #        ## 连接池最大阻塞等待时间（使用负值表示没有限制）
+  #        max-idle: 10
+  #        ## 连接池中的最大空闲连接
+  #        min-idle: 5
+  #        ## 连接池中的最小空闲连接
+
+  #  datasource:
+  #    driver-class-name: dm.jdbc.driver.DmDriver
+  #    url: jdbc:dm://192.168.19.9:5236
+  #    username: JARITEMP
+  #    password: jarisoft11
+  #    druid:
+  #      validation-query: select 1
+  #      test-while-idle: true
+  #
+   datasource:
+        dynamic:
+          primary: master #设置默认的数据源或者数据源组,默认值即为master
+          strict: true
+          datasource:
+            master:
+              url: jdbc:oracle:thin:@127.0.0.1:1521:acker
+              username: ZNZZ_SZF_A
+              password: wmmp
+              driver-class-name: oracle.jdbc.OracleDriver
+              druid:
+                validation-query: select 1 from dual
+                test-while-idle: true
+            slave1:
+              driver-class-name: com.mysql.cj.jdbc.Driver
+              url: jdbc:mysql://47.114.96.228/mysql?characterEncoding=UTF-8&useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai
+              username: root
+              password: WMMP@kxzx461
+              druid:
+                validation-query: select 1
+                test-while-idle: true
+
+            slave2:
+              driver-class-name: com.mysql.cj.jdbc.Driver
+              url: jdbc:mysql://47.114.96.228/cb_spring_shipsurvery?characterEncoding=UTF-8&useUnicode=true&useSSL=false&serverTimezone=UTC
+              username: root
+              password: WMMP@kxzx461
+              druid:
+                validation-query: select 1
+                test-while-idle: true
+#            slave_1:
+#              driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+#              url: jdbc:sqlserver://47.114.96.228:1433;DatabaseName=UFDATA_999_2017;autoReconnectForPools=true;encrypt=true;trustServerCertificate=true
+#              username: sa
+#              password: 461wmmp...
+#              druid:
+#                validation-query: select 1
+#                test-while-idle: true
+
+#            slave_1:
+#                driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+#                url: jdbc:sqlserver://192.168.0.252:1433;DatabaseName=UFDATA_999_2017
+#                username: sa
+#                password: hldj@hldj@321
+#                druid:
+#                  validation-query: select 1
+#                  test-while-idle: true
+
+
+
+#            slave_1:
+#              driver-class-name: com.mysql.cj.jdbc.Driver
+#              url: jdbc:mysql://127.0.0.1:3306/mysql?characterEncoding=UTF-8&useUnicode=true&useSSL=false&serverTimezone=UTC
+#              username: root
+#              password: 461wmmp...
+#              druid:
+#                validation-query: select 1
+#                test-while-idle: true
+
+   servlet:
+     multipart:
+       max-request-size: 100MB
+       max-file-size: 100MB
+#ace:
+#  config:
+#    cache:
+#      type: redis
+
+ace:
+  config:
+    cache:
+      type: ehcacheZuul
+  top:
+    package:
+      name: com.example.demo
+
+cxf:
+  path: /cxf
+

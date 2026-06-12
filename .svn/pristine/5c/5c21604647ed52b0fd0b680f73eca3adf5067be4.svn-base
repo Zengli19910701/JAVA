@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.WipTaskMapper">
+
+    <select id="queryWorkOrderProcessList" parameterType="string"
+            resultType="com.example.demo.production.model.WipTaskModel">
+        select a.*,
+               c.id       as process_id,
+               c.process_no,
+               c.process_name,
+               c.process_cycle,
+               c.process_content,
+               c.inspection_requirement,
+               d.id       as section_id,
+               d.section_name,
+               e.order_no as work_order_no
+        from wip_task a
+                 left join tec_route b on b.id = a.route_id
+                 left join bas_process c on b.process_id = c.id
+                 left join bas_section d on c.section_id = d.id
+                 left join sc_work_order e on a.work_order_id = e.id
+        where a.work_order_id = #{workOrderId}
+    </select>
+
+    <select id="queryProductProcessList" parameterType="map"
+            resultType="com.example.demo.production.model.ScRouteModel">
+        select a.*,b.process_id,b.process_no,b.process_name,b.rated_hour as
+        rated_hour_a,b.process_content,b.inspection_requirement,b.production_mode,f.team_no,f.team_name,f.team_no||' '||f.team_name as team_no_name
+        from wip_task a
+        left join tec_route b on b.id = a.route_id
+        left join bas_process c on b.process_id = c.id
+        left join bas_team f on a.group_id = f.id
+        <where>
+            a.erp_order_id = #{id}
+        </where>
+        order by b.sequence
+    </select>
+
+
+    <select id="queryWipTaskList" parameterType="string" resultType="com.example.demo.production.model.WipTaskModel">
+        select a.*,b.process_id,b.process_no,b.process_name,b.rated_hour as
+        rated_hour_a,b.process_content,b.inspection_requirement,b.production_mode,
+        j.code as product_no,j.inventory_name as product_name,j.code ||' '||j.inventory_name as product_no_name
+        from wip_task a
+        left join tec_route b on b.id = a.route_id
+        left join bas_process c on b.process_id = c.id
+        left join erp_order h on a.erp_order_id = h.id
+        left join bas_inventory j on h.inventory_id = j.id
+        <where>
+            a.state in ('派工','准备')
+            and a.group_id = #{depId}
+            <if test="dispatchFlag !=null and dispatchFlag != ''">
+                and a.dispatch_flag = #{dispatchFlag}
+            </if>
+            <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+                and a.plan_start_time between to_date(#{startDate},'yyyy-MM-dd') and to_date(#{endDate},'yyyy-MM-dd')
+            </if>
+            <if test="search!=null and search!=''">
+                and (
+                a.task_no like concat(concat('%', #{search}), '%')
+                or c.process_no like concat(concat('%', #{search}), '%')
+                or c.process_name like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by h.create_time asc
+    </select>
+
+    <select id="queryAllList" parameterType="string" resultType="com.example.demo.production.model.WipTaskModel">
+        select a.*,
+        b.process_id,b.process_no,b.process_name,b.rated_hour as
+        rated_hour_a,b.process_content,b.inspection_requirement,
+        l.code as product_no,l.inventory_name as product_name,l.code ||' '||l.inventory_name as product_no_name
+        from wip_task a
+        left join tec_route b on b.id = a.route_id
+        left join bas_process c on b.process_id = c.id
+        left join erp_order k on a.erp_order_id = k.id
+        left join bas_inventory l on k.inventory_id = l.id
+        <where>
+            1=1
+            <if test="teamId !=null and teamId != ''">
+                and f.id = #{teamId}
+            </if>
+            <if test="state != null and state != ''">
+                and a.state = #{state}
+            </if>
+            <if test="taskState != null and taskState != ''">
+                and a.task_state = #{taskState}
+            </if>
+            <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+                and a.plan_start_time between to_date(#{startDate},'yyyy-MM-dd') and to_date(#{endDate},'yyyy-MM-dd')
+            </if>
+            <if test="search!=null and search!=''">
+                and (
+                a.task_no like concat(concat('%', #{search}), '%')
+                or c.process_no like concat(concat('%', #{search}), '%')
+                or c.process_name like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="queryRouteList" parameterType="String" resultType="com.example.demo.production.model.ScRouteModel">
+        select a.*,b.process_no,b.process_name,b.process_content,b.sequence,b.remarks,b.inspection_flag from wip_task a
+            left join tec_route b on a.route_id = b.id
+            <where>
+                a.erp_order_id = #{erpOrderId}
+            </where>
+    </select>
+
+
+</mapper>

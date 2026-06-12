@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ApsShiftTemplateMapper">
+
+    <select id="queryShiftTemplateList" resultType="com.example.demo.aps.model.ApsShiftTemplateModel">
+        select * from APS_SHIFT_TEMPLATE
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+                and ( SHIFT_TEMPLATE_NO like concat(concat('%', #{search}), '%')
+                or SHIFT_TEMPLATE_NAME like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by SHIFT_TEMPLATE_NO
+    </select>
+
+    <select id="selectApsShiftTemplateList" resultType="com.example.demo.aps.entity.ApsShiftTemplate">
+        select * from APS_SHIFT_TEMPLATE
+        <where>
+            1=1
+            <!--<if test="search!=null and search!=''">-->
+                <!--and ( SHIFT_TEMPLATE_NO like concat(concat('%', #{search}), '%')-->
+                <!--or SHIFT_TEMPLATE_NAME like concat(concat('%', #{search}), '%'))-->
+            <!--</if>-->
+        </where>
+        order by SHIFT_TEMPLATE_NO
+    </select>
+
+</mapper>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.example.demo.production.mapper.ProOrderMapper">
+
+    <select id="queryProOrderList" resultType="com.example.demo.production.model.ProOrderModel">
+        select * from RigheCommessa
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (rc_cocodice like '%' + #{search} + '%'
+                or rc_codice like '%' + #{search} + '%' )
+            </if>
+        </where>
+    </select>
+
+    <select id="queryProOrderListAll" resultType="com.example.demo.production.model.ProOrderModel">
+        select r.*,f.co_descom FROM RigheCommessa r LEFT JOIN FCommesse f on r.rc_cocodice = f.co_codice
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (r.rc_cocodice like '%' + #{search} + '%'
+                or r.rc_codice like '%' + #{search} + '%' )
+            </if>
+        </where>
+    </select>
+    <select id="queryProOrderListgetById" resultType="com.example.demo.production.model.ProOrderModel">
+        select r.*,f.co_descom FROM RigheCommessa r LEFT JOIN FCommesse f on r.rc_cocodice = f.co_codice
+        <where>
+            r.rc_id=#{id}
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.OutStorageMapper">
+    <resultMap type="com.example.demo.storage.entity.OutStorage" id="OutStorageMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryOutStorageList" parameterType="map" resultType="com.example.demo.storage.entity.OutStorage">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select * from st_outstorage
+        <where>
+           1=1
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+<!--    <if test="search != null and search != ''">-->
+<!--        and (a.check_item_name like concat(concat('%', #{search}), '%') or a.remarks like concat(concat('%', #{search}), '%') or b.category_name like concat(concat('%', #{search}), '%'))-->
+<!--    </if>-->
+    <select id="totalOutStorage" parameterType="map" resultType="Integer">
+        select count (*) from st_outstorage
+        <where>
+        1=1
+        </where>
+    </select>
+
+<!--    <select id="queryRoomIdAndName" resultType="com.example.demo.storage.entity.StorageRoom">-->
+<!--        select id,room_no || ' '|| room_name as room_name from st_storageroom where 1=1-->
+<!--    </select>-->
+
+<!--    <select id="findRoomIdAndNameById" parameterType="String" resultType="com.example.demo.storage.entity.StorageRoom">-->
+<!--        select id,room_no || ' '|| room_name as room_name from st_storageroom where id=#{roomId}-->
+<!--    </select>-->
+
+    <select id="queryNowStorageDetailList" parameterType="map" resultType="com.example.demo.storage.model.NowStorageDetailModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+            select a.id,a.instorage_detail_id,a.amount_of_stock,b.batch_no,b.storage_code,b.location_code,b.submit_user_name,b.submit_time,b.remarks,c.in_storage_no,d.room_no || ' '||d.room_name as room_name,
+            e.code,e.inventory_name,e.is_self_made,e.main_unit,e.supplier_name,e.type,e.attribute_flag from st_nowstorage a
+            left join st_instorage_detail b on a.instorage_detail_id = b.id
+            left join st_instorage c on b.instorage_id = c.id
+            left join st_storageroom d on c.room_id = d.id
+            left join bas_inventory e on b.inventory_id = e.id
+            <where>
+                a.amount_of_stock>0
+                <if test="search != null and search != ''">
+                    and (e.code like concat(concat('%', #{search}), '%')
+                    or e.inventory_name like concat(concat('%', #{search}), '%')
+                    or b.batch_no like concat(concat('%', #{search}), '%'))
+                </if>
+                <if test="roomId!=null and roomId!=''">
+                    and d.id = #{roomId}
+                </if>
+            </where>
+            order by e.id
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+    <select id="totalNowStorageDetail" parameterType="map" resultType="Integer">
+        select count (1) from st_nowstorage a
+        left join st_instorage_detail b on a.instorage_detail_id = b.id
+        left join st_instorage c on b.instorage_id = c.id
+        left join st_storageroom d on c.room_id = d.id
+        left join bas_inventory e on b.inventory_id = e.id
+        <where>
+            a.amount_of_stock>0
+            <if test="search != null and search != ''">
+                and (e.code like concat(concat('%', #{search}), '%')
+                or e.inventory_name like concat(concat('%', #{search}), '%')
+                or b.batch_no like concat(concat('%', #{search}), '%'))
+            </if>
+            <if test="roomId!=null and roomId!=''">
+                and d.id = #{roomId}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryOutStorageDetailByOutStorageId" parameterType="String" resultType="com.example.demo.storage.model.OutStorageDetailModel">
+        select a.id,a.out_num,a.instorage_detail_id,e.batch_no,e.storage_code,a.remarks,b.code,b.inventory_name,b.main_unit,b.type,b.supplier_name,
+        b.attribute_flag,d.room_no ||' '|| d.room_name as room_name,f.amount_of_stock
+        from st_outstorage_detail a
+        left join st_instorage_detail e on a.instorage_detail_id = e.id
+        left join bas_inventory b on e.inventory_id = b.id
+        left join st_outstorage c on a.outstorage_id = c.id
+        left join st_instorage g on e.instorage_id = g.id
+        left join st_storageroom d on g.room_id = d.id
+        left join st_nowstorage f on a.instorage_detail_id = f.instorage_detail_id
+        <where>
+            a.outstorage_id = #{outStorageid}
+        </where>
+        order by b.id asc
+    </select>
+</mapper>

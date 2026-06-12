@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.hourFillMapper">
+
+    <!--获取界面所有数据-->
+    <select id="getAllInfoList" parameterType="com.example.demo.station.model.FSearchModel"
+            resultType="com.example.demo.station.model.hourQueryModel">
+        SELECT DISTINCT
+        zt.LABELNAME as la_stato ,
+        fc.PROJECT_NAME as co_descom,
+        la.la_id,
+        rc.BOMORDER as bom_order,
+        rc.SCNUM as rc_codice,
+        ol.ol_codice,
+        rc.ARCODICE as rc_arcodice,
+        rc.ARDESART as ar_desart,
+        la.la_codseq,
+        op.FNAME as op_desope,
+        CDL.WCNAME as cl_descdl,
+        la.ma_codice,
+        fm.FNAME as ma_desmac,
+        la.receive_Man,
+        fd1.NAME as di_nomina,
+        la.receiveDate,
+        la.Fact_start,
+        la.Fact_end,
+        CAST( la.la_qntprv AS INT ) la_qntprv,
+        la.cp_ra_time,
+        fb.gs fb_time,
+        NVL(la.la_qntprv * la.cp_ra_time - fb.gs, 0) as  kebaogh,
+        NVL(la.la_qntprv * la.cp_ra_time - fb.gs, 0) as bubaogh,
+        CASE WHEN fb.gs IS NULL THEN '否' ELSE  '是' END ishb,
+        la.cp_attribute,
+        la.departmentNo
+        FROM
+        WS_ORDERJOBS la
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        INNER JOIN BD_PROJECT fc ON rc.PROJECTNO = fc.PROJECT_NO
+        LEFT JOIN STATES zt ON zt.FIELDNAME = 'LA_STATUS' AND zt.KEYVALUE = la.la_status
+        LEFT JOIN ( SELECT la_id, NVL(SUM(FB_TIME), 0) gs FROM WS_PROCESSREP GROUP BY la_id ) fb ON la.la_id = fb.la_Id
+        INNER JOIN BAS_PROCESSES op ON la.OP_CODICE = op.FNUMBER
+        LEFT JOIN BAS_WORKCENTER CDL ON la.cl_codice = cdl.WCNO
+        LEFT JOIN BAS_DEVICE fm ON fm.DEVICEID = la.MA_CODICE
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC fd1 ON la.RECEIVE_MAN = fd1.CODE and fd1.IS_DELETE=0
+        INNER JOIN SC_MANUSCZBDJ ljh ON ljh.SCNUM = ol.ol_codice
+        where  NVL(la.la_qntprv * la.cp_ra_time - fb.gs, 0)>0
+        AND la.la_status = '50'
+        AND la.cp_flag = '工序' and la.DEPARTMENTNO LIKE concat(concat('%', #{fsearchModel.depart}), '%')
+        <if test="fsearchModel.coDescom != null and fsearchModel.coDescom != ''">
+            AND fc.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.coDescom}), '%')
+        </if>
+        <if test="fsearchModel.olCodice != null and fsearchModel.olCodice != ''">
+            AND ol.ol_codice LIKE concat(concat('%', #{fsearchModel.olCodice}), '%')
+        </if>
+        <if test="fsearchModel.rcArcodice != null and fsearchModel.rcArcodice != ''">
+            AND rc.ARCODICE LIKE concat(concat('%', #{fsearchModel.rcArcodice}), '%')
+        </if>
+        <if test="fsearchModel.arDesart != null and fsearchModel.arDesart != ''">
+            AND rc.ARDESART LIKE concat(concat('%', #{fsearchModel.arDesart}), '%')
+        </if>
+        <if test="fsearchModel.maDesmac != null and fsearchModel.maDesmac != ''">
+            AND fm.FNAME LIKE concat(concat('%', #{fsearchModel.maDesmac}), '%')
+        </if>
+        ORDER BY fc.PROJECT_NAME , rc.SCNUM , ol.ol_codice
+    </select>
+
+
+    <select id="seluser" parameterType="String" resultType="map">
+        SELECT  DISTINCT  a.PERSONID as di_coddip , b.NAME as di_nomina FROM BAS_DEVPERSON a
+        INNER join ZNZZ_SZF.BD_PERSON_DOC b ON a.PERSONID = b.CODE and b.IS_DELETE=0
+        WHERE DEVNUM=#{maCodice}
+    </select>
+
+    <!--<select id="seluserid" parameterType="String" resultType="int">-->
+        <!--SELECT  DISTINCT di_coddip FROM dbo.FDipendenti WHERE di_nomina=#{di_nomina}-->
+    <!--</select>-->
+
+
+</mapper>

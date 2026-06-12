@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.PlanOrderMapper">
+
+    <select id="getPlanOrderList" resultType="com.example.demo.production.model.PlanOrderModel">
+        select s.* ,od.name dname
+        from SC_PLANORDERS s
+        left join znzz_szf.org_department od on od.code=s.deptname
+        <where>
+            1=1
+            <if test="search.proname != null and search.proname != ''">
+                and projectname like concat(concat('%', #{search.proname}), '%')
+            </if>
+            <if test="search.olcodice != null and search.olcodice != ''">
+                and scnum like concat(concat('%', #{search.olcodice}), '%')
+            </if>
+            <if test="search.arcodiec != null and search.arcodiec != ''">
+                and arcodice like concat(concat('%', #{search.arcodiec}), '%')
+            </if>
+            <if test="search.ardesc != null and search.ardesc != ''">
+                and ardesart like concat(concat('%', #{search.ardesc}), '%')
+            </if>
+            <if test="search.sta != null and search.sta != ''">
+                and status=#{search.sta}
+            </if>
+            <if test="deptcode != null and deptcode != ''">
+                and deptname=#{deptcode}
+            </if>
+        </where>
+        order by projectno,bomorder
+    </select>
+
+    <select id="getPlanOrderByID" resultType="com.example.demo.production.model.PlanOrderModel">
+        select * FROM SC_PLANORDERS
+        <where>
+            id=#{id}
+        </where>
+    </select>
+
+    <select id="getMaxSeq" resultType="String">
+        SELECT   MAX(SEQ) + 1  FROM  SC_PLANORDERS
+        <where>
+            PROJECTNO=#{projectno}
+        </where>
+    </select>
+
+    <select id="getTopPlanOrder" resultType="com.example.demo.production.model.PlanOrderModel">
+        SELECT * FROM
+        (select * FROM SC_PLANORDERS
+        <where>
+            PROJECTNO = #{projectno}
+            AND ARCODICE = #{arcodice} AND SCNUM NOT LIKE 'BT%'
+        </where>
+        ORDER BY CREATETIME DESC)
+        WHERE ROWNUM=1
+    </select>
+
+
+</mapper>

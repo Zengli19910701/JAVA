@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.afterservice.mapper.StaManageMapper">
+
+    <select id="queryPlanfinish" resultType="com.example.demo.afterservice.model.PlanfinishModel">
+        SELECT p.plan_id,p.plan_num,p.service_project,IFNULL(min(l.report_date),'') qssj,IFNULL(max(l.report_date),'') wgsj,p.plan_cycle,
+        IFNULL(datediff(max(l.report_date),min(l.report_date)),0) sjzq,p.plan_status
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_planlog l on p.plan_id=l.plan_id
+        <where>
+            p.plan_status='Completed'
+            <if test="searchModel.serviceProject != null and searchModel.serviceProject != ''">
+                and (p.service_project like concat(concat('%', #{searchModel.serviceProject}), '%'))
+            </if>
+            <!--<if test="searchModel.qssj != null and searchModel.qssj != ''">-->
+                <!--and (IFNULL(min(l.report_date),'') like concat(concat('%', #{searchModel.qssj}), '%'))-->
+            <!--</if>-->
+            <!--<if test="searchModel.wgsj != null and searchModel.wgsj != ''">-->
+                <!--and (IFNULL(max(l.report_date),'') like concat(concat('%', #{searchModel.wgsj}), '%'))-->
+            <!--</if>-->
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        group by p.plan_id
+    </select>
+    <select id="getPlanfinishExcel" resultType="com.example.demo.afterservice.model.PlanfinishModel">
+        SELECT p.plan_id,p.plan_num,p.service_project,IFNULL(min(l.report_date),'') qssj,IFNULL(max(l.report_date),'') wgsj,p.plan_cycle,
+        IFNULL(datediff(max(l.report_date),min(l.report_date)),0) sjzq,p.plan_status
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_planlog l on p.plan_id=l.plan_id
+        <where>
+            p.plan_status='Completed'
+            <if test="searchModel.serviceProject != null and searchModel.serviceProject != ''">
+                and (p.service_project like concat(concat('%', #{searchModel.serviceProject}), '%'))
+            </if>
+            <!--<if test="searchModel.qssj != null and searchModel.qssj != ''">-->
+            <!--and (IFNULL(min(l.report_date),'') like concat(concat('%', #{searchModel.qssj}), '%'))-->
+            <!--</if>-->
+            <!--<if test="searchModel.wgsj != null and searchModel.wgsj != ''">-->
+            <!--and (IFNULL(max(l.report_date),'') like concat(concat('%', #{searchModel.wgsj}), '%'))-->
+            <!--</if>-->
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        group by p.plan_id
+    </select>
+
+    <select id="queryPlantype" resultType="com.example.demo.afterservice.model.PlantypeModel">
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='4' and p.plan_status='UNEXECUTED'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='4' and p.plan_status='EXECUTED'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='4' and p.plan_status='Completed'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                 and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='4'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='1' and p.plan_status='UNEXECUTED'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='1' and p.plan_status='EXECUTED'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='1' and p.plan_status='Completed'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='1'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='3' and p.plan_status='UNEXECUTED'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='3' and p.plan_status='EXECUTED'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='3' and p.plan_status='Completed'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        union all
+        select count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs
+        from spring_afterservice.t_plan p
+        left join spring_afterservice.t_areacity a on p.areacity_id=a.city_id
+        <where>
+            a.area_id='3'
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+    </select>
+
+    <select id="queryPlanadmin" resultType="com.example.demo.afterservice.model.PlanadminModel">
+        select u.user_name,
+                count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+                count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+                count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+                count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+                count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+                count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+                count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+                count(*) as zs,
+                count(case when p.plan_status='Completed' then 1 ELSE NULL END) as ywc,
+                concat(truncate(count(case when p.plan_status='Completed' then 1 ELSE NULL END)*100/count(*),2),'%') as wcl
+        from spring_afterservice.t_plan p
+        left join spring_base.t_user u on u.user_id=p.user_id
+        <where>
+            1=1
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (u.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+            and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                            and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        group by p.user_id
+    </select>
+    <select id="getPlanadminExcel" resultType="com.example.demo.afterservice.model.PlanadminModel">
+        select u.user_name,
+        count(case when p.servicetype_id='6' then 1 ELSE NULL END) as jd,
+        count(case when p.servicetype_id='4' then 1 ELSE NULL END) as jb,
+        count(case when p.servicetype_id='1' then 1 ELSE NULL END) as jz,
+        count(case when p.servicetype_id='5' then 1 ELSE NULL END) as md,
+        count(case when p.servicetype_id='3' then 1 ELSE NULL END) as mb,
+        count(case when p.servicetype_id='2' then 1 ELSE NULL END) as mz,
+        count(case when p.servicetype_id='7' then 1 ELSE NULL END) as qt,
+        count(*) as zs,
+        count(case when p.plan_status='Completed' then 1 ELSE NULL END) as ywc,
+        concat(truncate(count(case when p.plan_status='Completed' then 1 ELSE NULL END)*100/count(*),2),'%') as wcl
+        from spring_afterservice.t_plan p
+        left join spring_base.t_user u on u.user_id=p.user_id
+        <where>
+            1=1
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (u.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        group by p.user_id
+    </select>
+
+    <select id="queryPlan" resultType="com.example.demo.afterservice.model.PlanModel">
+        select p.*,u.user_name,r.area_name,t.service_type_name,(case when p.plan_status='Completed' then max(l.report_date) ELSE NULL END) as endtime
+        from spring_afterservice.t_plan p
+        left join spring_base.t_user u on p.user_id=u.user_id
+        left join spring_afterservice.t_areacity a on p.areacity_id = a.city_id
+        left join spring_afterservice.t_area r on a.area_id=r.area_id
+        left join spring_afterservice.t_servicetype t on t.servicetype_id=p.servicetype_id
+        left join spring_afterservice.t_planlog l on p.plan_id=l.plan_id
+        <where>
+            1=1
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (r.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (u.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        group by p.plan_id
+        order by p.plan_date desc
+    </select>
+    <select id="queryPlanLog" resultType="com.example.demo.afterservice.model.PlanLogModel">
+        SELECT g.area_name AS areaName,d.user_name AS reporterName,d.user_number AS userNumber,e.dept_name AS reporterDeptName,a.log_content AS logContent,
+        f.service_type_name AS serviceTypeName,b.original_project AS originalProject,b.service_project AS serviceProject,
+        a.report_date AS reportDate,a.finish_date AS finishDate, b.plan_num AS planNum, b.plan_status AS planStatus
+        FROM spring_afterservice.t_planlog a
+        LEFT JOIN spring_afterservice.t_plan b ON b.plan_id = a.plan_id
+        LEFT JOIN spring_afterservice.t_areacity c ON c.city_id = b.areacity_id
+        LEFT JOIN spring_base.t_user d ON d.user_id = a.user_id
+        LEFT JOIN spring_base.t_deptment e ON e.dept_id = d.dept_id
+        LEFT JOIN spring_afterservice.t_servicetype f ON f.servicetype_id = b.servicetype_id
+        LEFT JOIN spring_afterservice.t_area g ON g.area_id = c.area_id
+        <where>
+            1=1
+            <if test="searchModel.planId != null and searchModel.planId != ''">
+                and (b.plan_id like concat(concat('%', #{searchModel.planId}), '%'))
+            </if>
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (g.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.reporterDeptName != null and searchModel.reporterDeptName != ''">
+                and (e.dept_name like concat(concat('%', #{searchModel.reporterDeptName}), '%'))
+            </if>
+            <if test="searchModel.reporterName != null and searchModel.reporterName != ''">
+                and (d.user_name like concat(concat('%', #{searchModel.reporterName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (a.finish_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                    and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by a.log_id desc
+    </select>
+    <select id="queryAttendance" resultType="com.example.demo.afterservice.model.AttendanceModel">
+        SELECT a.*,area.area_name areaName,us.user_name userName,d.dept_name deptName
+        FROM spring_afterservice.t_attendance a
+        left join spring_afterservice.t_area_user_rel rel on rel.user_id = a.user_id
+        left join spring_afterservice.t_area area on area.area_id = rel.area_id
+        left join spring_base.t_user us on us.user_id = a.user_id
+        left join spring_base.t_deptment d on us.dept_id=d.dept_id
+        <where>
+            1=1
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (area.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and (d.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+            </if>
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (us.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (a.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                        and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by a.attendance_id desc
+    </select>
+
+    <select id="queryPersonOfAreaStatic" resultType="com.example.demo.afterservice.model.PersonOfAreaStaticModel">
+        SELECT e.remark, c.dept_name, b.user_name, b.user_number, d.service_project, d.area, a.finish_date, MAX( report_date ) AS lastRecord
+        FROM spring_afterservice.t_planlog a
+        LEFT JOIN spring_base.t_user b ON b.user_id = a.user_id
+        LEFT JOIN spring_base.t_deptment c ON b.dept_id = c.dept_id
+        LEFT JOIN spring_afterservice.t_plan d ON d.plan_id = a.plan_id
+        LEFT JOIN spring_afterservice.t_areacity e ON e.city_id = d.areacity_id
+        <where>
+            1=1
+            <if test="searchModel.remark != null and searchModel.remark != ''">
+                and (e.remark like concat(concat('%', #{searchModel.remark}), '%'))
+            </if>
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and (c.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+            </if>
+        </where>
+        GROUP BY a.user_id
+        ORDER BY e.remark
+    </select>
+
+    <select id="queryDeptAttendance" resultType="com.example.demo.afterservice.model.DeptAttendanceModel">
+        select deptstatics.dept_name,count(deptstatics.user_id) ccrs,sum(deptstatics.days) cczts, sum(deptstatics.days)/count(deptstatics.user_id) pjccts
+        from (select userstatics.dept_name,userstatics.user_id,count(userstatics.attdate) days
+                from (SELECT dept.dept_name,attendance.user_id,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d') attdate
+                        FROM spring_afterservice.t_attendance attendance
+                        left join spring_afterservice.t_area_user_rel rel on rel.user_id = attendance.user_id
+                        left join spring_base.t_user us on us.user_id = attendance.user_id
+                        left join spring_base.t_deptment dept on dept.dept_id = us.dept_id
+                        <where>
+                            address not like '%武汉%'
+                            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                                and (dept.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+                            </if>
+                            <if test="searchModel.datelist != null">
+                                and (attendance.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                                               and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+                            </if>
+                        </where>
+                        -- 				attendance.attendance_date between ?1 and ?2 and ifnull(dept.dept_name,'') like %?3%
+                        group by dept.dept_name,attendance.user_id,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d')) userstatics
+                group by userstatics.dept_name,userstatics.user_id) deptstatics
+        group by deptstatics.dept_name
+    </select>
+    <select id="getDeptAttendanceExcel" resultType="com.example.demo.afterservice.model.DeptAttendanceModel">
+        select deptstatics.dept_name,count(deptstatics.user_id) ccrs,sum(deptstatics.days) cczts, sum(deptstatics.days)/count(deptstatics.user_id) pjccts
+        from (select userstatics.dept_name,userstatics.user_id,count(userstatics.attdate) days
+        from (SELECT dept.dept_name,attendance.user_id,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d') attdate
+        FROM spring_afterservice.t_attendance attendance
+        left join spring_afterservice.t_area_user_rel rel on rel.user_id = attendance.user_id
+        left join spring_base.t_user us on us.user_id = attendance.user_id
+        left join spring_base.t_deptment dept on dept.dept_id = us.dept_id
+        <where>
+            address not like '%武汉%'
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and (dept.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (attendance.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        -- 				attendance.attendance_date between ?1 and ?2 and ifnull(dept.dept_name,'') like %?3%
+        group by dept.dept_name,attendance.user_id,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d')) userstatics
+        group by userstatics.dept_name,userstatics.user_id) deptstatics
+        group by deptstatics.dept_name
+    </select>
+
+    <select id="queryUserAttendance" resultType="com.example.demo.afterservice.model.UserAttendanceModel">
+        select userstatics.dept_name,userstatics.user_name,count(userstatics.attdate) days
+                from (SELECT dept.dept_name,attendance.user_id,us.user_name,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d') attdate
+                FROM spring_afterservice.t_attendance attendance
+                left join spring_afterservice.t_area_user_rel rel on rel.user_id = attendance.user_id
+                left join spring_base.t_user us on us.user_id = attendance.user_id
+                left join spring_base.t_deptment dept on dept.dept_id = us.dept_id
+                <where>
+                    address not like '%武汉%'
+                    <if test="searchModel.userName != null and searchModel.userName != ''">
+                        and (us.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+                    </if>
+                    <if test="searchModel.datelist != null">
+                        and (attendance.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                                       and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+                    </if>
+                </where>
+                -- 				and attendance.attendance_date between ?1 and ?2 and us.user_name like %?3%
+                group by dept.dept_name,attendance.user_id,us.user_name,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d')) userstatics
+        group by userstatics.dept_name,userstatics.user_id,userstatics.user_name
+    </select>
+    <select id="getUserAttendanceExcel" resultType="com.example.demo.afterservice.model.UserAttendanceModel">
+        select userstatics.dept_name,userstatics.user_name,count(userstatics.attdate) days
+        from (SELECT dept.dept_name,attendance.user_id,us.user_name,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d') attdate
+        FROM spring_afterservice.t_attendance attendance
+        left join spring_afterservice.t_area_user_rel rel on rel.user_id = attendance.user_id
+        left join spring_base.t_user us on us.user_id = attendance.user_id
+        left join spring_base.t_deptment dept on dept.dept_id = us.dept_id
+        <where>
+            address not like '%武汉%'
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (us.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (attendance.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        -- 				and attendance.attendance_date between ?1 and ?2 and us.user_name like %?3%
+        group by dept.dept_name,attendance.user_id,us.user_name,DATE_FORMAT(attendance.attendance_date,'%Y-%m-%d')) userstatics
+        group by userstatics.dept_name,userstatics.user_id,userstatics.user_name
+    </select>
+
+</mapper>

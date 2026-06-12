@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ClockingBlockMapper">
+
+    <select id="queryClockingBlockByTemId" resultType="com.example.demo.aps.model.ClockingBlockModel">
+        select * from APS_CLOCKING_BLOCK
+        <where>
+            SHIFT_TEMPLATE_ID=#{shiftTemplateId}
+        </where>
+        order by INDEX
+    </select>
+</mapper>

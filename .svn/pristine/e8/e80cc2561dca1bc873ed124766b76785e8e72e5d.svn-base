@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasCalendarMapper">
+
+    <select id="querBasCalendarList" resultType="com.example.demo.basic.model.BasCalendarModel">
+        select  * FROM BAS_CALENDAR
+    </select>
+    <select id="querYear" resultType="com.example.demo.basic.model.BasCalendarModel">
+       select DISTINCT  year FROM BAS_CALENDAR order by year asc
+    </select>
+    <select id="querListByYear" resultType="com.example.demo.basic.model.BasCalendarModel">
+        select  year FROM BAS_CALENDAR
+        <where>
+            year = #{years}
+        </where>
+    </select>
+
+
+    <update id="updateAlldays" >
+        UPDATE BAS_CALENDAR SET  state=#{workAddStatus}  where day=#{day}
+    </update>
+
+
+    <delete id="delteAllyear" >
+        DELETE FROM BAS_CALENDAR where year = #{years}
+    </delete>
+
+</mapper>

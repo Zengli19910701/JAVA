@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.basic.mapper.BasRouteDetailMapper">
+
+    <select id="queryRouteProcessList" parameterType="map" resultType="com.example.demo.basic.model.RouteProcessModel">
+        select a.id,a.sequence,b.process_no,b.process_name,b.process_category,b.process_content,b.production_mode,b.inspection_requirement,
+        b.process_cycle,b.key_flag,b.inspection_flag,b.hide_flag as hide_flag_process,
+        b.remark  from bas_route_detail a
+        left join bas_process b on b.id=a.process_id
+            <where>
+                bas_route_id = #{routeId,jdbcType=VARCHAR}
+                <if test="search != null and search != ''">
+                    and (b.process_no like concat(concat('%', #{search}), '%')
+                    or b.process_name like concat(concat('%', #{search}), '%')
+                    or b.process_category like concat(concat('%', #{search}), '%')
+                    or b.process_content like concat(concat('%', #{search}), '%'))
+                </if>
+            </where>
+        order by a.sequence
+    </select>
+
+
+    <select id="findMaxSequenceByRouteId" parameterType="String" resultType="Integer">
+        select nvl(max(sequence),0) from bas_route_detail
+        <where>
+            bas_route_id = #{basRouteId,jdbcType=VARCHAR}
+        </where>
+    </select>
+
+    <update id="largeProcessSequenceReduceOne" parameterType="String">
+        update bas_route_detail set sequence = sequence - 1 where sequence > to_number(#{sequence}) and bas_route_id = #{routeId}
+    </update>
+
+    <update id="largeProcessSequencePlusN" parameterType="String">
+        update bas_route_detail set sequence = sequence + to_number(#{num}) where sequence > to_number(#{sequence}) and bas_route_id = #{routeId}
+    </update>
+
+    <update id="nowProcessSequencePlusOne" parameterType="String">
+        update bas_route_detail set sequence = sequence + 1 where id = #{routeDetailId}
+    </update>
+
+    <update id="sideProcessSequenceReduceOne" parameterType="String">
+        update bas_route_detail set sequence = sequence - 1 where sequence = to_number(#{sequence})+1 and bas_route_id = #{routeId}
+    </update>
+
+    <update id="nowProcessSequenceReduceOne" parameterType="String">
+        update bas_route_detail set sequence = sequence - 1 where id = #{routeDetailId}
+    </update>
+
+    <update id="sideProcessSequencePlusOne" parameterType="String">
+        update bas_route_detail set sequence = sequence + 1 where sequence = to_number(#{sequence})-1 and bas_route_id = #{routeId}
+    </update>
+
+
+</mapper>

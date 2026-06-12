@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.inspectorjob.mapper.bjTaskMapper">
+
+    <select id="queryBJTaskList(弃用)" resultType="com.example.demo.inspectorjob.model.bjTaskModel">
+        select t.* ,
+               u.user_name user,d.dept_name dept,ujsr.user_name jsr,c.check_group_name checkGroupName,
+               r.receive_time,r.response_duration,r.suspend_duration,r.suspend_begin_time,r.suspend_end_time,r.crane_duration,r.order_time,r.crane_finished_time
+        from spring_inspectorjob.t_task t
+        left join spring_base.t_user u on t.user_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_base.t_checkgroup c on t.check_group_checkgroup_id=c.checkgroup_id
+        left join spring_inspectorjob.t_taskreceive r on t.task_id=r.task_id
+        left join spring_base.t_user ujsr on r.user_id=ujsr.user_id
+        <where>
+            t.call_finished_time is not null
+            and (t.task_status = 'LANUCHFINISHED' or t.task_status = 'CRANEFINISHED' or t.task_status = 'ALLFINISHED')
+            <if test="searchModel.user != null and searchModel.user != ''">
+                and u.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.jsr != null and searchModel.jsr != ''">
+                and ujsr.user_name like concat(concat('%', #{searchModel.jsr}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and t.call_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by t.task_id desc
+    </select>
+    <select id="queryBJTaskList" resultType="com.example.demo.inspectorjob.model.bjTaskModel">
+        SELECT  D.dept_name dept,U.user_name user,reg.region_name regionName,RU.user_name jsr, CK.check_group_name checkGroupName,T.call_time callTime, t.part_amount partAmount,TKR.order_time orderTime,
+        CASE when TKR.order_time is NULL THEN  TIME_TO_SEC(TIMEDIFF(SYSDATE(),TKR.receive_time))/3600
+        else  TKR.response_duration/3600000
+        end  xysj,(TKR.suspend_duration + IFNULL(recn.hissusduration,0))/3600000 ztsj,TKR.crane_duration/3600000 zjysj,
+        (TKR.crane_duration - TKR.suspend_duration - IFNULL(recn.hissusduration,0))/3600000 jysj,
+        TKR.crane_finished_time craneFinishedTime,TKR.receive_status receiveStatus,T.project_name projectName,T.part_name partName,T.operation operation,
+        tkr.treat_reason treatReason,tkr.treate_time treateTime,T.task_description
+        FROM spring_inspectorjob.t_task T
+        LEFT JOIN spring_base.t_user U ON U.user_id=T.user_id
+        LEFT JOIN spring_base.t_deptment D ON D.dept_id = U.dept_id
+        LEFT JOIN spring_inspectorjob.t_taskreceive  TKR ON TKR.task_id=T.task_id
+        LEFT JOIN spring_base.t_user RU ON RU.user_id= TKR.user_id
+        LEFT JOIN spring_base.t_user_checkgroup_rel UC ON UC.user_id = RU.user_id
+        LEFT JOIN spring_base.t_checkgroup CK ON CK.checkgroup_id=UC.checkgroup_id
+        left join spring_base.t_region reg on reg.region_id = t.start_region_region_id
+        left join (
+            select REC.receive_id,sum(REC.suspend_duration) hissusduration
+            from spring_inspectorjob.t_suspendrecord REC
+            group by REC.receive_id) RECN
+        on RECN.receive_id = tkr.receive_id
+        <where>
+            <!--<if test="searchModel.IsTreate == 'fyc'">-->
+                <!--(TKR.receive_status ='RECEIVED'  or TKR.receive_status ='CRANEFINISHED')-->
+            <!--</if>-->
+            <if test="searchModel.IsTreate == 'fyc'">
+                (TKR.receive_status in (${searchModel.receiveStatus.replace("[", "").replace("]", "")}))
+            </if>
+            <if test="searchModel.IsTreate == 'yc'">
+                tkr.treat_reason is not null
+            </if>
+            <if test="searchModel.dept != null and searchModel.dept != ''">
+                and D.dept_name like concat(concat('%', #{searchModel.dept}), '%')
+            </if>
+            <if test="searchModel.user != null and searchModel.user != ''">
+                and U.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.regionName != null and searchModel.regionName != ''">
+                and reg.region_name like concat(concat('%', #{searchModel.regionName}), '%')
+            </if>
+            <if test="searchModel.jsr != null and searchModel.jsr != ''">
+                and RU.user_name like concat(concat('%', #{searchModel.jsr}), '%')
+            </if>
+            <if test="searchModel.checkGroupName != null and searchModel.checkGroupName != ''">
+                and CK.check_group_name like concat(concat('%', #{searchModel.checkGroupName}), '%')
+            </if>
+            <if test="searchModel.partAmount != null and searchModel.partAmount != ''">
+                and t.part_amount like concat(concat('%', #{searchModel.partAmount}), '%')
+            </if>
+            <if test="searchModel.projectName != null and searchModel.projectName != ''">
+                and T.project_name like concat(concat('%', #{searchModel.projectName}), '%')
+            </if>
+            <if test="searchModel.partName != null and searchModel.partName != ''">
+                and T.part_name like concat(concat('%', #{searchModel.partName}), '%')
+            </if>
+            <if test="searchModel.operation != null and searchModel.operation != ''">
+                and T.operation like concat(concat('%', #{searchModel.operation}), '%')
+            </if>
+            <if test="searchModel.treatReason != null and searchModel.treatReason != ''">
+                and tkr.treat_reason treatReason like concat(concat('%', #{searchModel.treatReason}), '%')
+            </if>
+            <if test="searchModel.taskDescription != null and searchModel.taskDescription != ''">
+                and T.task_description like concat(concat('%', #{searchModel.taskDescription}), '%')
+            </if>
+
+            <if test="searchModel.datelist != null">
+                and (T.call_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                 and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.orderTimelist != null">
+                and (TKR.order_time between STR_TO_DATE(CONCAT(#{searchModel.orderTimelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                    and STR_TO_DATE(CONCAT(#{searchModel.orderTimelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.FinishTimelist != null">
+                and (TKR.crane_finished_time between STR_TO_DATE(CONCAT(#{searchModel.FinishTimelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                             and STR_TO_DATE(CONCAT(#{searchModel.FinishTimelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.treateTimelist != null">
+                and (tkr.treate_time between STR_TO_DATE(CONCAT(#{searchModel.treateTimelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                     and STR_TO_DATE(CONCAT(#{searchModel.treateTimelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by T.call_time desc
+    </select>
+
+    <select id="getAlltoExcel" resultType="com.example.demo.inspectorjob.model.bjTaskModel">
+        SELECT  D.dept_name dept,U.user_name user,reg.region_name regionName,RU.user_name jsr, CK.check_group_name checkGroupName,T.call_time callTime, t.part_amount partAmount,TKR.order_time orderTime,
+        CASE when TKR.order_time is NULL THEN  TIME_TO_SEC(TIMEDIFF(SYSDATE(),TKR.receive_time))/3600
+        else  TKR.response_duration/3600000
+        end  xysj,(TKR.suspend_duration + IFNULL(recn.hissusduration,0))/3600000 ztsj,TKR.crane_duration/3600000 zjysj,
+        (TKR.crane_duration - TKR.suspend_duration - IFNULL(recn.hissusduration,0))/3600000 jysj,
+        TKR.crane_finished_time craneFinishedTime,TKR.receive_status receiveStatus,T.project_name projectName,T.part_name partName,T.operation operation,
+        tkr.treat_reason treatReason,tkr.treate_time treateTime,T.task_description
+        FROM spring_inspectorjob.t_task T
+        LEFT JOIN spring_base.t_user U ON U.user_id=T.user_id
+        LEFT JOIN spring_base.t_deptment D ON D.dept_id = U.dept_id
+        LEFT JOIN spring_inspectorjob.t_taskreceive  TKR ON TKR.task_id=T.task_id
+        LEFT JOIN spring_base.t_user RU ON RU.user_id= TKR.user_id
+        LEFT JOIN spring_base.t_user_checkgroup_rel UC ON UC.user_id = RU.user_id
+        LEFT JOIN spring_base.t_checkgroup CK ON CK.checkgroup_id=UC.checkgroup_id
+        left join spring_base.t_region reg on reg.region_id = t.start_region_region_id
+        left join (
+        select REC.receive_id,sum(REC.suspend_duration) hissusduration
+        from spring_inspectorjob.t_suspendrecord REC
+        group by REC.receive_id) RECN
+        on RECN.receive_id = tkr.receive_id
+        <where>
+            <!--<if test="searchModel.IsTreate == 'fyc'">-->
+                <!--(TKR.receive_status ='RECEIVED'  or TKR.receive_status ='CRANEFINISHED')-->
+            <!--</if>-->
+            <if test="searchModel.IsTreate == 'fyc'">
+                (TKR.receive_status in (${searchModel.receiveStatus.replace("[", "").replace("]", "")}))
+            </if>
+            <if test="searchModel.IsTreate == 'yc'">
+                tkr.treat_reason is not null
+            </if>
+            <if test="searchModel.dept != null and searchModel.dept != ''">
+                and D.dept_name like concat(concat('%', #{searchModel.dept}), '%')
+            </if>
+            <if test="searchModel.user != null and searchModel.user != ''">
+                and U.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.regionName != null and searchModel.regionName != ''">
+                and reg.region_name like concat(concat('%', #{searchModel.regionName}), '%')
+            </if>
+            <if test="searchModel.jsr != null and searchModel.jsr != ''">
+                and RU.user_name like concat(concat('%', #{searchModel.jsr}), '%')
+            </if>
+            <if test="searchModel.checkGroupName != null and searchModel.checkGroupName != ''">
+                and CK.check_group_name like concat(concat('%', #{searchModel.checkGroupName}), '%')
+            </if>
+            <if test="searchModel.partAmount != null and searchModel.partAmount != ''">
+                and t.part_amount like concat(concat('%', #{searchModel.partAmount}), '%')
+            </if>
+            <if test="searchModel.projectName != null and searchModel.projectName != ''">
+                and T.project_name like concat(concat('%', #{searchModel.projectName}), '%')
+            </if>
+            <if test="searchModel.partName != null and searchModel.partName != ''">
+                and T.part_name like concat(concat('%', #{searchModel.partName}), '%')
+            </if>
+            <if test="searchModel.operation != null and searchModel.operation != ''">
+                and T.operation like concat(concat('%', #{searchModel.operation}), '%')
+            </if>
+            <if test="searchModel.treatReason != null and searchModel.treatReason != ''">
+                and tkr.treat_reason treatReason like concat(concat('%', #{searchModel.treatReason}), '%')
+            </if>
+            <if test="searchModel.taskDescription != null and searchModel.taskDescription != ''">
+                and T.task_description like concat(concat('%', #{searchModel.taskDescription}), '%')
+            </if>
+
+            <if test="searchModel.datelist != null">
+                and (T.call_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.orderTimelist != null">
+                and (TKR.order_time between STR_TO_DATE(CONCAT(#{searchModel.orderTimelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                    and STR_TO_DATE(CONCAT(#{searchModel.orderTimelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.FinishTimelist != null">
+                and (TKR.crane_finished_time between STR_TO_DATE(CONCAT(#{searchModel.FinishTimelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                            and STR_TO_DATE(CONCAT(#{searchModel.FinishTimelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.treateTimelist != null">
+                and (tkr.treate_time between STR_TO_DATE(CONCAT(#{searchModel.treateTimelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                    and STR_TO_DATE(CONCAT(#{searchModel.treateTimelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by T.call_time desc
+    </select>
+
+</mapper>

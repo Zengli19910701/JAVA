@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ApsManuOrderMapper">
+
+    <select id="getManuOrderList" resultType="com.example.demo.aps.model.ApsManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname deptno,d.name deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno pbatchno,
+        p.arweight,p.bomnum,p.lanum,p.scnum
+        from aps_ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        left join znzz_szf.org_department d on d.code=p.deptname
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (p.projectno like concat(concat('%', #{search}), '%')
+                or p.projectname like concat(concat('%', #{search}), '%')
+                or p.scnum like concat(concat('%', #{search}), '%')
+                or p.rounter like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by m.ol_dtinprv
+    </select>
+
+    <select id="getManuOrderByID" resultType="com.example.demo.aps.model.ApsManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno,
+        p.arweight,p.bomnum,p.lanum
+        from aps_ws_manubatchs  m
+        left join sc_planorders p on p.id=m.rc_id
+        <where>
+            m.ol_id=#{id}
+        </where>
+    </select>
+    <select id="getManuOrderByBomseq" resultType="com.example.demo.aps.model.ApsManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno,
+        p.arweight,p.bomnum,p.lanum
+        from aps_ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        <where>
+            p.projectname=#{ProjectId} and
+            p.bomorder=#{bomseq}
+        </where>
+    </select>
+    <update id="updateQTY" >
+        UPDATE aps_ws_manubatchs SET ol_codice=concat(ol_codice,'_01'), ol_qta=#{qty}  where ol_id=#{id}
+    </update>
+
+    <insert id="insertSheet" useGeneratedKeys="true" keyColumn="id" keyProperty="id"
+            parameterType="com.example.demo.station.entity.QmsInspectionSheet">
+        INSERT INTO QMS_INSPECTION_SHEET (
+        ID,
+        TASK_ID,
+        INSPECTION_TIME,
+        INSPECTOR_ID,
+        INSPECTION_RESULT,
+        RECTIFICATION_ITEM)
+        VALUES (
+        #{id},
+        #{taskId} ,
+        #{inspectionTime},
+        #{inspectorId},
+        #{inspectorResult},
+        #{rectificationItem} )
+    </insert>
+
+    <select id="QueryDistProject"  resultType="String">
+        select DISTINCT p.projectname
+        from aps_ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+    </select>
+
+    <select id="queryBomTreeList" resultType="com.example.demo.aps.model.ApsManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname deptno,d.name deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno pbatchno,
+        p.arweight,p.bomnum,p.lanum,p.scnum
+        from aps_ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        left join znzz_szf.org_department d on d.code=p.deptname
+        <where>
+            p.projectname=#{fprojectid} and p.ctcodice in ('自制件','10030')
+        </where>
+        order by p.bomorder
+    </select>
+
+    <select id="getManuBOMChildList" resultType="com.example.demo.aps.model.ApsManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname deptno,d.name deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno pbatchno,
+        p.arweight,p.bomnum,p.lanum,p.scnum
+        from aps_ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        left join znzz_szf.org_department d on d.code=p.deptname
+        <where>
+            (p.bomorder=#{ChildBomorder} or SUBSTR(p.bomorder, 0,LENGTH( p.bomorder)-3)= #{ChildBomorder}) and  p.projectname=#{ProjectId}
+        </where>
+        order by p.bomorder
+    </select>
+    <!--<select id="getBOMChildList" resultType="com.example.demo.aps.model.ApsBomModel">-->
+        <!--select t.*,d.name  deptname,f.name pdmdeptname-->
+        <!--from APS_t_Bom t-->
+        <!--left join znzz_szf.org_department d on t.fdutydepartment=d.code-->
+        <!--left join znzz_szf.org_department f on t.fpdmdutydepartment=f.code-->
+        <!--<where>-->
+            <!--1=1-->
+            <!--<if test="fid != null and fid !=''">-->
+                <!--and (t.fparentid= #{fid} or t.fid= #{fid} )-->
+            <!--</if>-->
+            <!--<if test="search != null and search != ''">-->
+                <!--and (t.fname like concat(concat('%', #{search}), '%')-->
+                <!--or t.fnumber like concat(concat('%', #{search}), '%')-->
+                <!--or t.fmaterialattribute= #{search}-->
+                <!--)-->
+            <!--</if>-->
+            <!--and t.fmaterialattribute='10030'-->
+        <!--</where>-->
+        <!--order by fnumber-->
+    <!--</select>-->
+</mapper>

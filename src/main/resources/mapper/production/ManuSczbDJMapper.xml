@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuSczbDJMapper">
+
+    <select id="getManuPGList" resultType="com.example.demo.production.model.ManuSczbDJModel">
+        select * from sc_manusczbdj
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (scnum like concat(concat('%', #{search}), '%')
+                or singlenum like concat(concat('%', #{search}), '%')
+                or smnum like concat(concat('%', #{search}), '%')
+                or moveman like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by createtime desc
+    </select>
+
+    <select id="getManuDJQTList" resultType="com.example.demo.production.model.ManuSczbDJModel">
+        select p.ol_codice smnum,s.single_no singlenum,s.orderno,sc.ps_desc kw,
+        dj.moveman ,CASE WHEN (erp.qrer =''
+        OR erp.qrer IS NULL )
+        THEN N'否'
+        ELSE N'是'
+        END ischeck ,
+        '待呼叫' pssta,
+        sl.m_no,sl.m_name
+        from BAS_SINGLEINFO s
+        left join ws_orderjobs p on p.ol_codice=s.ol_codice
+        left join sc_manusczbdj dj on dj.singleid=s.id
+        left join st_materialqcode erp on erp.erp_code=s.single_no
+        left join st_lostocktotals sl on sl.erp_code=s.single_no  and sl.qty>0
+        left join st_locatorconfig sc on sc.ps_name=sl.ps_name
+        <where>
+            p.la_id=#{num}
+        </where>
+        order by s.orderno
+    </select>
+
+    <select id="getECardKWByERPcode" resultType="String">
+        select l.ps_desc kw from ST_LOSTOCKTOTALS s
+        left join ST_LOCATORCONFIG l on s.ps_name=l.ps_name
+        <where>
+            s.erp_code=#{erpcode}
+            and  rownum=1
+        </where>
+    </select>
+
+</mapper>

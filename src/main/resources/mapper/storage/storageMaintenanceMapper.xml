@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.storageMaintenanceMapper">
+    <select id="getKWList" parameterType="com.example.demo.storage.model.materialSerchModel" resultType="com.example.demo.storage.model.storageMaintenanceModel">
+        SELECT  distinct lt.*,sc.wh_name,sc.wh_user,od.name
+        FROM ST_LOCATORCONFIG lt
+        LEFT JOIN ST_STORECONFIG sc ON sc.WH_ID=lt.WH_ID
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT od ON od.CODE=lt.DEPARTMENT
+        <where>
+            lt.department=#{fsearchModel.DEPARTMENT}
+            <if test="fsearchModel.WHID != null and fsearchModel.WHID != ''">
+                AND lt.WH_ID = #{fsearchModel.WHID}
+            </if>
+            <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+                AND  lt.PS_NAME  LIKE concat(concat('%', #{fsearchModel.PSNAME}), '%')
+            </if>
+            <if test="fsearchModel.PSDESC != null and fsearchModel.PSDESC != ''">
+                AND lt.PS_DESC  LIKE concat(concat('%', #{fsearchModel.PSDESC}), '%')
+            </if>
+            <if test="fsearchModel.WHUSER != null and fsearchModel.WHUSER != ''">
+                AND sc.WH_USER  LIKE concat(concat('%', #{fsearchModel.WHUSER}), '%')
+            </if>
+        </where>
+    </select>
+
+</mapper>

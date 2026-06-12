@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.OutStorageDetailMapper">
+    <resultMap type="com.example.demo.storage.entity.OutStorageDetail" id="outStorageDetailMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryOutStorageDetailList" parameterType="map" resultType="com.example.demo.storage.model.OutStorageDetailListModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.id,a.out_num,a.submit_user_name,a.submit_time,a.remarks,a.order_no,
+        b.storage_code,b.batch_no,b.location_code,c.out_storage_no,
+        d.room_no||' '||room_name as room_name,
+        e.code||' '||e.inventory_name as inventory_name,e.is_self_made,e.main_unit,e.type,e.supplier_name,e.attribute_flag from st_outstorage_detail a
+        left join st_instorage_detail b on a.instorage_detail_id = b.id
+        left join st_instorage b1 on b.instorage_id = b1.id
+        left join st_outstorage c on a.outstorage_id = c.id
+        left join st_storageroom d on b1.room_id = d.id
+        left join bas_inventory e on b.inventory_id = e.id
+        <where>
+            <if test="search != null and search != ''">
+                and (e.code like concat(concat('%', #{search}), '%')
+                or e.inventory_name like concat(concat('%', #{search}), '%')
+                or b.batch_no like concat(concat('%', #{search}), '%')
+                or a.out_num like concat(concat('%', #{search}), '%')
+                or c.out_storage_category like concat(concat('%', #{search}), '%')
+                or c.out_storage_no like concat(concat('%', #{search}), '%')
+                )
+            </if>
+            and c.ensure_flag = 1
+        </where>
+        order by a.submit_time
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+    <select id="totalOutStorageDetail" parameterType="map" resultType="Integer">
+        select count(*) from st_outstorage_detail a
+        left join st_instorage_detail b on a.instorage_detail_id = b.id
+        left join st_instorage b1 on b.instorage_id = b1.id
+        left join st_outstorage c on a.outstorage_id = c.id
+        left join st_storageroom d on b1.room_id = d.id
+        left join bas_inventory e on b.inventory_id = e.id
+        <where>
+            <if test="search != null and search != ''">
+                and (e.code like concat(concat('%', #{search}), '%')
+                or e.inventory_name like concat(concat('%', #{search}), '%')
+                or b.batch_no like concat(concat('%', #{search}), '%')
+                or a.out_num like concat(concat('%', #{search}), '%')
+                or c.out_storage_category like concat(concat('%', #{search}), '%')
+                or c.out_storage_no like concat(concat('%', #{search}), '%')
+                )
+            </if>
+            and c.ensure_flag = 1
+        </where>
+    </select>
+
+    <select id="selectInstorageId" resultType="string">
+        select instorage_detail_id from st_outstorage_detail
+        <where>
+                id = #{id}
+        </where>
+    </select>
+
+    <select id="GetOutstorageDetail"  resultType="com.example.demo.storage.model.OutStorageDetailModel">
+    select a.id,a.out_num,a.submit_user_name,a.submit_time,a.remarks,a.order_no,
+        b.storage_code,b.batch_no,b.location_code,c.out_storage_no,
+        d.room_no||' '||room_name as room_name,
+        e.code||' '||e.inventory_name as inventory_name,e.is_self_made,e.main_unit,e.type,e.supplier_name,e.attribute_flag from st_outstorage_detail a
+        left join st_instorage_detail b on a.instorage_detail_id = b.id
+        left join st_instorage b1 on b.instorage_id = b1.id
+        left join st_outstorage c on a.outstorage_id = c.id
+        left join st_storageroom d on b1.room_id = d.id
+        left join bas_inventory e on b.inventory_id = e.id
+        <where>
+            a.flow_code_id = #{id}
+        </where>
+    </select>
+
+</mapper>

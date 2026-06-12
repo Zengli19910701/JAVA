@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.djgl.mapper.PublicityMapper">
+
+    <select id="queryFileList" resultType="com.example.demo.djgl.model.PublicityModel">
+        SELECT *
+        FROM spring_partyaffair.t_publicity p
+        <where>
+            1=1
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and (p.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+            </if>
+            <if test="searchModel.periodNum != null and searchModel.periodNum != ''">
+                and (p.period_num like concat(concat('%', #{searchModel.periodNum}), '%'))
+            </if>
+        </where>
+        order by p.period_num desc
+    </select>
+
+</mapper>

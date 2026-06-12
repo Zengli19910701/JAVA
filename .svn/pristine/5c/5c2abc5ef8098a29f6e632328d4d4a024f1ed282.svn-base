@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasSingleinfoMapper">
+
+    <select id="querySingleinfoList" resultType="com.example.demo.basic.model.BasSingleinfoModel">
+        select * from BAS_SINGLEINFO
+        <where>
+            <if test="search != null and search != ''">
+                and (ol_codice like concat(concat('%', #{search}), '%')
+                or single_no like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by single_no
+    </select>
+
+    <!--查询单件信息对应的报检数据-->
+    <select id="getCheckListByLaid" parameterType="String" resultType="map">
+        select bp.project_name,sp.ardesart,bs.id,
+        wo.la_id,bs.ol_codice,bs.single_no,
+        wp.fg_times,bs.orderno, sp.arcodice,
+        wo.la_status,bt.testgroupname,wm.ol_qta,
+        nvl(wp.ols_status,15) ols_status,bd.name selfer,
+        wp.selfresult,nvl(wp.inqty,0) inqty,sl.ps_name
+        from bas_singleinfo bs
+        left join ws_manubatchs wm on bs.ol_codice=wm.ol_codice
+        left join sc_planorders sp on sp.id=wm.rc_id
+        left join bd_project bp on bp.project_no=sp.projectno
+        left join ws_orderjobs wo on wo.ol_codice=bs.ol_codice
+        left join bas_testgroup bt on wo.check_group=bt.testgroupno
+        left join ws_processsingle wp on wp.la_id=wo.la_id and wp.os_id=bs.id
+        left join znzz_szf.bd_person_doc bd on bd.code=wp.selfchecker
+        left join st_lostocktotals sl on sl.erp_code=bs.single_no and sl.ol_codice=bs.ol_codice  and sl.qty>0
+        <where>
+            wo.la_id=#{laId}
+        </where>
+        order by bs.orderno
+    </select>
+
+    <!-- 查询工序单件报检数量-->
+    <select id="getSingleCheckedCount" parameterType="String" resultType="Integer">
+        select count(1)
+        from bas_singleinfo bs
+        left join ws_processsingle wp on wp.os_id=bs.id
+        <where>
+            wp.la_id = #{laId}
+        </where>
+    </select>
+</mapper>

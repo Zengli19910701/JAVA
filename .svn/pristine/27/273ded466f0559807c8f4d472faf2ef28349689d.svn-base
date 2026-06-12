@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuWXMapper">
+
+    <select id="getManuWXList" resultType="com.example.demo.production.model.ManuWXModel">
+        select * from sc_manuwx
+        <where>
+            deptcode= #{deptcode}
+            and 1=1
+            <if test="search != null and search != ''">
+                and (wxnum like concat(concat('%', #{search}), '%')
+                or xzdeptname like concat(concat('%', #{search}), '%')
+                or status = #{search}
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="getAllManuWXList" resultType="com.example.demo.production.model.ManuWXModel">
+        select * from sc_manuwx
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (wxnum like concat(concat('%', #{search}), '%')
+                or xzdeptname like concat(concat('%', #{search}), '%')
+                or status = #{search}
+                )
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.MMaintenanceMapper">
+
+    <select id="getList" parameterType="com.example.demo.storage.model.mmSerchModel" resultType="com.example.demo.storage.model.mmModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        SELECT DISTINCT  SM.ID ,
+        SM.ERP_CODE ,
+        SM.OL_CODICE ,
+        SM.CO_CODICE ,
+        SM.CO_DESCOM ,
+        SM.AR_CODICE ,
+        SM.ISDGJ,
+        SM.M_NUM ,
+        SM.M_NAME ,SM.GGXH,KT.WL_TOOL_GG,
+        CASE WHEN SM.GGXH IS NULL OR SM.GGXH = '' THEN KT.WL_TOOL_GG
+        ELSE SM.GGXH
+        END as GG ,
+        KT.WL_TOOL_XH ,
+        SM.CREATE_DATE ,
+        SM.CREATEMAN ,
+        FD.NAME,
+        LT.QTY,
+        KT.PARAM1 ,
+        KT.PARAM2 ,
+        KT.PARAM3
+        FROM    ZNZZ_SZF_A.ST_MATERIALQCODE SM
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON KT.MATERIAL_NUMBER = SM.M_NUM
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON SM.CREATEMAN = FD.CODE and FD.IS_DELETE=0
+        LEFT JOIN  ZNZZ_SZF_A.ST_LOSTOCKTOTALS LT ON LT.ERP_CODE = SM.ERP_CODE
+        WHERE SM.CO_DESCOM LIKE concat(concat('%', #{fsearchModel.CODESCOM}), '%')
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND SM.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.MNUM != null and fsearchModel.MNUM != ''">
+            AND  SM.M_NUM  LIKE concat(concat('%', #{fsearchModel.MNUM}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND (SM.GGXH  LIKE concat(concat('%', #{fsearchModel.GGXH}), '%')
+                  OR KT.WL_TOOL_GG LIKE concat(concat('%', #{fsearchModel.GGXH}), '%'))
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND SM.AR_CODICE  LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND SM.ERP_CODE  LIKE concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.OLCODICE != null and fsearchModel.OLCODICE != ''">
+            AND SM.OL_CODICE  LIKE concat(concat('%', #{fsearchModel.OLCODICE}), '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+    </select>
+
+    <select id="totalList" parameterType="com.example.demo.storage.model.mmSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        (SELECT DISTINCT SM.ID ,
+        SM.ERP_CODE ,
+        SM.OL_CODICE ,
+        SM.CO_CODICE ,
+        SM.CO_DESCOM ,
+        SM.AR_CODICE ,
+        SM.ISDGJ,
+        SM.M_NUM ,
+        SM.M_NAME ,SM.GGXH,KT.WL_TOOL_GG,
+        CASE WHEN SM.GGXH IS NULL OR SM.GGXH = '' THEN KT.WL_TOOL_GG
+        ELSE SM.GGXH
+        END as GG ,
+        KT.WL_TOOL_XH ,
+        SM.CREATE_DATE ,
+        SM.CREATEMAN ,
+        FD.NAME,
+        LT.QTY,
+        KT.PARAM1 ,
+        KT.PARAM2 ,
+        KT.PARAM3
+        FROM    ZNZZ_SZF_A.ST_MATERIALQCODE SM
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON KT.MATERIAL_NUMBER = SM.M_NUM
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON SM.CREATEMAN = FD.CODE and FD.IS_DELETE=0
+        LEFT JOIN  ZNZZ_SZF_A.ST_LOSTOCKTOTALS LT ON LT.ERP_CODE = SM.ERP_CODE
+        WHERE SM.CO_DESCOM LIKE concat(concat('%', #{fsearchModel.CODESCOM}), '%')
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND SM.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.MNUM != null and fsearchModel.MNUM != ''">
+            AND  SM.M_NUM  LIKE concat(concat('%', #{fsearchModel.MNUM}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND (SM.GGXH  LIKE concat(concat('%', #{fsearchModel.GGXH}), '%')
+            OR KT.WL_TOOL_GG LIKE concat(concat('%', #{fsearchModel.GGXH}), '%'))
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND SM.AR_CODICE  LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND SM.ERP_CODE  LIKE concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.OLCODICE != null and fsearchModel.OLCODICE != ''">
+            AND SM.OL_CODICE  LIKE concat(concat('%', #{fsearchModel.OLCODICE}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="selectone" parameterType="String" resultType="com.example.demo.storage.model.mmModel">
+        SELECT DISTINCT  SM.ID ,
+        CASE WHEN  NVL(KT.ID, 'NO')  = 'NO' THEN 0
+        ELSE 1
+        END AS ISDGJ,
+        NVL(KT.ID, 'NO') KID,
+        SM.ERP_CODE ,
+        SM.OL_CODICE ,
+        SM.CO_CODICE ,
+        SM.CO_DESCOM ,
+        SM.AR_CODICE ,
+        SM.ISDGJ,
+        SM.M_NUM ,
+        SM.M_NAME ,SM.GGXH,KT.WL_TOOL_GG,
+        CASE WHEN SM.GGXH IS NULL OR SM.GGXH = '' THEN KT.WL_TOOL_GG
+        ELSE SM.GGXH
+        END as GG ,
+        KT.WL_TOOL_XH ,
+        SM.CREATE_DATE ,
+        SM.CREATEMAN ,
+        FD.NAME,
+        LT.QTY,
+        KT.PARAM1 ,
+        KT.PARAM2 ,
+        KT.PARAM3
+        FROM    ZNZZ_SZF_A.ST_MATERIALQCODE SM
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON KT.MATERIAL_NUMBER = SM.M_NUM
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON SM.CREATEMAN = FD.CODE and FD.IS_DELETE=0
+        LEFT JOIN  ZNZZ_SZF_A.ST_LOSTOCKTOTALS LT ON LT.ERP_CODE = SM.ERP_CODE
+        WHERE SM.ID=#{Id}
+    </select>
+
+    <select id="getCODESCOM" parameterType="String" resultType="map">
+       SELECT distinct PROJECT_NAME AS CODESCOM FROM ZNZZ_SZF_A.BD_PROJECT WHERE PROJECT_STATE IN ('0','1')
+    </select>
+
+    <select id="selecterpcode" resultType="String">
+       SELECT ERP_CODE FROM
+       (SELECT  ERP_CODE FROM ZNZZ_SZF_A.ST_MATERIALQCODE WHERE ERP_CODE LIKE '%' || #{nowno} ||  '%' ORDER BY ERP_CODE DESC)
+       WHERE ROWNUM=1
+    </select>
+
+    <select id="selectmacodice" resultType="String">
+       SELECT MATERIAL_NUMBER FROM
+       (SELECT  MATERIAL_NUMBER FROM ZNZZ_SZF_A.BAS_KNIFTOOLS WHERE MATERIAL_NUMBER LIKE '0701' || #{nowno} ||  '___GJ' ORDER BY MATERIAL_NUMBER DESC)
+       WHERE ROWNUM=1
+    </select>
+   
+
+</mapper>

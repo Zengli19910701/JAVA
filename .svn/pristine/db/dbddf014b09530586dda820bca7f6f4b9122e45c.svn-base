@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.djgl.mapper.PartydayMapper">
+
+    <select id="queryFileList" resultType="com.example.demo.djgl.model.PartydayModel">
+        SELECT f.file_id fileId,f.file_name fileName,f.file_url fileUrl,p.year year,p.month month,
+                f.file_type fileType,f.file_size fileSize,f.create_time createTime，
+        FROM spring_partyaffair.t_file f
+        LEFT JOIN spring_partyaffair.t_partydaycontent c on c.file_id = f.file_id
+        LEFT JOIN spring_partyaffair.t_partyday p on p.partyday_id = c.partyday_id
+        <where>
+            c.partyday_id != null or c.partyday_id!=''
+            <if test="searchModel.remark != null and searchModel.remark != ''">
+                and (f.file_name like concat(concat('%', #{searchModel.remark}), '%')
+                      or f.file_type like concat(concat('%', #{searchModel.remark}), '%'))
+            </if>
+            <if test="searchModel.fileName != null and searchModel.fileName != ''">
+                and (f.file_name like concat(concat('%', #{searchModel.fileName}), '%'))
+            </if>
+        </where>
+        order by p.year desc,p.month desc
+    </select>
+
+    <insert id="insertPartyday">
+        insert into spring_partyaffair.t_partyday
+                    (year,month,remark)
+        values (#{year},#{month},#{remark})
+    </insert>
+    <insert id="insertPartydaycontent">
+        insert into spring_partyaffair.t_partydaycontent
+                    (partyday_id,file_id)
+        values (#{partydayId},#{fileId})
+    </insert>
+
+    <delete id="deletePartyday">
+        delete
+        from spring_partyaffair.t_partyday
+        where partyday_id = #{partydayId}
+    </delete>
+    <delete id="deletePartydaycontent">
+        delete
+        from spring_partyaffair.t_partydaycontent
+        where file_id = #{fileId}
+    </delete>
+
+    <select id="queryPartydayMonth" resultType="com.example.demo.djgl.entity.PartydayMonth">
+        SELECT *
+        FROM spring_partyaffair.t_partyday
+        WHERE partyday_id = #{partydayId}
+    </select>
+    <select id="queryPartydayContent" resultType="com.example.demo.djgl.entity.PartydayContent">
+        SELECT content_id,file_id,partyday_id
+        FROM spring_partyaffair.t_partydaycontent
+        WHERE file_id = #{fileId}
+    </select>
+    <select id="queryPartydayContentBypID" resultType="com.example.demo.djgl.entity.PartydayContent">
+        SELECT content_id,file_id,partyday_id
+        FROM spring_partyaffair.t_partydaycontent
+        WHERE partyday_id = #{partydayId}
+    </select>
+    <select id="queryPartydayMonthBymonth" resultType="com.example.demo.djgl.entity.PartydayMonth">
+        SELECT *
+        FROM spring_partyaffair.t_partyday
+        WHERE year = #{year} and month = #{month}
+    </select>
+
+    <select id="queryChildrenList" resultType="com.example.demo.djgl.model.PartydayModel">
+        SELECT file_id fileId,file_name fileName,file_url fileUrl,file_type fileType,file_parent fileParent
+        FROM spring_partyaffair.t_file_children
+        <where>
+            1=1
+            <if test="searchModel.fileId != null and searchModel.fileId != ''">
+                and file_id = #{searchModel.fileId}
+            </if>
+            <if test="searchModel.fileParent != null and searchModel.fileParent != ''">
+                and file_parent = #{searchModel.fileParent}
+            </if>
+            <if test="searchModel.fileName != null and searchModel.fileName != ''">
+                and (file_name like concat(concat('%', #{searchModel.fileName}), '%'))
+            </if>
+            <if test="searchModel.remark != null and searchModel.remark != ''">
+                and (file_name like concat(concat('%', #{searchModel.remark}), '%')
+                      or file_type like concat(concat('%', #{searchModel.remark}), '%'))
+            </if>
+        </where>
+    </select>
+    <insert id="insertPartydayChildren">
+        insert into spring_partyaffair.t_file_children
+                    (file_id,file_name,file_url,file_type,file_parent)
+        values (#{partydayModel.fileId},#{partydayModel.fileName},#{partydayModel.fileUrl},#{partydayModel.fileType},#{partydayModel.fileParent})
+    </insert>
+    <delete id="deletePartydayChildren">
+        delete
+        from spring_partyaffair.t_file_children
+        where file_id = #{fileId}
+    </delete>
+</mapper>

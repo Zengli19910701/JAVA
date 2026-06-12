@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.basic.mapper.EquipmentBoundMapper">
+
+    <select id="queryDeviceAndPersonList" resultType="com.example.demo.basic.model.EquipmentBoundModel">
+        select  a.id,a.ma_codice,b.ma_desmac,b.department,c.di_coddip,U.mu_idUser,c.di_nomina,d.re_codrep,d.re_desrep,
+         R.re_desrep as re_desrep2 from EquipmentBound a
+         left join FMacchine b on a.ma_codice = b.ma_codice
+         left join FDipendenti c on a.di_coddip = c.di_matrico
+         left join MntrUsers u on u.di_matrico = c.di_matrico
+         left join Reparti d on c.re_codice = d.re_codice
+         left join CentriDiCosto CC on CC.cc_codice = b.cc_codice
+         left join Reparti R on R.re_codice = CC.re_codice
+         left join Stabilimenti S on S.st_codice = R.st_codice
+         <where>
+             a.ma_codice is not null
+             <if test="search != null and search != ''">
+                 and (a.ma_codice like concat(concat('%', #{search}), '%')
+                 or b.ma_desmac like concat(concat(N'%', #{search}), '%'))
+             </if>
+         </where>
+    </select>
+
+    <select id="queryDeviceAndPersonByid" resultType="com.example.demo.basic.model.EquipmentBoundModel">
+        select  a.id,a.ma_codice,b.ma_desmac,b.department,c.di_coddip,U.mu_idUser,c.di_nomina,d.re_codrep,d.re_desrep,
+        R.re_desrep as re_desrep2 from EquipmentBound a
+        left join FMacchine b on a.ma_codice = b.ma_codice
+        left join FDipendenti c on a.di_coddip = c.di_matrico
+        left join MntrUsers u on u.di_matrico = c.di_matrico
+        left join Reparti d on c.re_codice = d.re_codice
+        left join CentriDiCosto CC on CC.cc_codice = b.cc_codice
+        left join Reparti R on R.re_codice = CC.re_codice
+        left join Stabilimenti S on S.st_codice = R.st_codice
+        <where>
+            a.id=#{id}
+        </where>
+    </select>
+
+    <select id="queryMaCodiceAndMaDesmac" parameterType="map" resultType="com.example.demo.basic.model.EquipmentBoundModel">
+        select distinct a.ma_codice,a.ma_codice + b.ma_desmac as ma_desmac1 from EquipmentBound a
+        left join FMacchine b on a.ma_codice = b.ma_codice
+        <where>
+            1=1 and a.ma_codice is not null
+        </where>
+    </select>
+
+    <select id="queryDiCoddipAndDiNomina" parameterType="map" resultType="com.example.demo.basic.model.EquipmentBoundModel">
+        select distinct b.di_coddip,b.di_matrico,b.di_coddip + b.di_nomina as di_nomina1 from EquipmentBound a
+        left join FDipendenti b on a.di_coddip = b.di_matrico
+        <where>
+            1=1 and b.di_coddip is not NULL
+        </where>
+    </select>
+
+    <insert id="insertNew">
+        INSERT INTO EquipmentBound
+        ( ma_codice ,di_coddip ,creat_by ,creat_time)
+        VALUES  ( #{maCodice} , #{diCoddip} , #{creatBy} ,#{creatTime} )
+    </insert>
+
+    <select id="queryInformationBymaCodice" parameterType="map" resultType="com.example.demo.basic.model.EquipmentBoundModel">
+        SELECT DISTINCT b.ma_desmac,b.department ,R.re_desrep as re_desrep2 from FMacchine b
+        left join CentriDiCosto CC on CC.cc_codice = b.cc_codice
+        left join Reparti R on R.re_codice = CC.re_codice
+        left join Stabilimenti S on S.st_codice = R.st_codice
+         <where>
+             b.ma_codice= #{maCodice}
+         </where>
+    </select>
+
+    <select id="queryInformationByDiCoddip" parameterType="map" resultType="com.example.demo.basic.model.EquipmentBoundModel">
+        SELECT DISTINCT U.mu_idUser,c.di_nomina,d.re_codrep,d.re_desrep
+        from  FDipendenti c
+        left join MntrUsers u on u.di_matrico = c.di_matrico
+        left join Reparti d on c.re_codice = d.re_codice
+        <where>
+            c.di_matrico = #{diCoddip}
+        </where>
+    </select>
+
+    <select id="getNextid" parameterType="map" resultType="com.example.demo.basic.entity.EquipmentBound">
+        select ( max(id)+ 1 )  as id from  EquipmentBound
+    </select>
+</mapper>

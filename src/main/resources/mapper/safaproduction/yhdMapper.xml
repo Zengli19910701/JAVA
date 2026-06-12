@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.safaproduction.mapper.yhdMapper">
+
+    <select id="queryYhdList(弃用)" resultType="com.example.demo.safaproduction.model.yhdModel">
+        select yhd.*,dept.dept_name as dept,yhfl.yhlx as yhfl,user.user_name as fqr from spring_safeproduction.t_zm_yhd yhd
+        left join spring_base.t_deptment dept on yhd.dept_id=dept.dept_id
+        left join spring_safeproduction.t_zm_yhfl yhfl on yhd.yhfl_id=yhfl.yhfl_id
+        left join spring_base.t_user user on yhd.fqr_id=user.user_id
+        <where>
+            1=1
+            <if test="searchModel.yhdlx != null and searchModel.yhdlx != ''">
+                and (yhd.yhdlx like concat(concat('%', #{searchModel.yhdlx}), '%')
+                or yhd.zrbm like concat(concat('%', #{searchModel.yhdlx}), '%')
+                or yhd.zrr like concat(concat('%', #{searchModel}.yhdlx), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (yhd.fssj between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by yhd.yh_id desc
+    </select>
+    <select id="queryYhdList" resultType="com.example.demo.safaproduction.model.yhdModel">
+        SELECT yhd.yh_id,yhd.yhdms,yhd.yhdlx,yhd.fsbw,'' yhzp1,'' yhzp2,'' yhzp3,
+                yhd.zrbm,yhd.fssj,yhd.zgcs,'' zgzp1,'' zgzp2,'' zgzp3,
+                yhd.zgwcsj,yhd.status,yhd.qrsj,yhd.sjwcsj,yhd.zgjg,yhd.zrld,yhd.zrr,
+                user.user_name as fqr,yhfl.yhlx as yhfl,yhd.bfhx
+        from spring_safeproduction.t_zm_yhd yhd
+        left join spring_safeproduction.t_zm_yhfl yhfl on yhd.yhfl_id=yhfl.yhfl_id
+        left join spring_base.t_user user on yhd.fqr_id=user.user_id
+        <where>
+            yhd.status != '撤销'
+            <if test="searchModel.yhdlx != null and searchModel.yhdlx != ''">
+                and yhd.yhdlx like concat(concat('%', #{searchModel.yhdlx}), '%')
+            </if>
+            <if test="searchModel.zrbm != null and searchModel.zrbm != ''">
+                and  yhd.zrbm like concat(concat('%', #{searchModel.zrbm}), '%')
+            </if>
+            <if test="searchModel.zrr != null and searchModel.zrr != ''">
+                and yhd.zrr like concat(concat('%', #{searchModel.zrr}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (yhd.fssj between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                              and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by yhd.yh_id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.safaproduction.model.yhdModel">
+        SELECT yhd.yh_id,yhd.yhdms,yhd.yhdlx,yhd.fsbw,yhd.yhzp1,yhd.yhzp2,yhd.yhzp3,
+                yhd.zrbm,yhd.fssj,yhd.zgcs,yhd.zgzp1,yhd.zgzp2,yhd.zgzp3,
+                yhd.zgwcsj,yhd.status,yhd.qrsj,yhd.sjwcsj,yhd.zgjg,yhd.zrld,yhd.zrr,
+                user.user_name as fqr,yhfl.yhlx as yhfl,yhd.bfhx
+        from spring_safeproduction.t_zm_yhd yhd
+        left join spring_safeproduction.t_zm_yhfl yhfl on yhd.yhfl_id=yhfl.yhfl_id
+        left join spring_base.t_user user on yhd.fqr_id=user.user_id
+        <where>
+            yhd.status != '撤销'
+            <if test="searchModel.yhdlx != null and searchModel.yhdlx != ''">
+                and yhd.yhdlx like concat(concat('%', #{searchModel.yhdlx}), '%')
+            </if>
+            <if test="searchModel.zrbm != null and searchModel.zrbm != ''">
+                and  yhd.zrbm like concat(concat('%', #{searchModel.zrbm}), '%')
+            </if>
+            <if test="searchModel.zrr != null and searchModel.zrr != ''">
+                and yhd.zrr like concat(concat('%', #{searchModel.zrr}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (yhd.fssj between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by yhd.yh_id desc
+    </select>
+    <select id="getWZPtoExcel" resultType="com.example.demo.safaproduction.model.yhdModel">
+        SELECT yhd.yh_id,yhd.yhdms,yhd.yhdlx,yhd.fsbw,'' yhzp1,'' yhzp2,'' yhzp3,
+                yhd.zrbm,yhd.fssj,yhd.zgcs,'' zgzp1,'' zgzp2,'' zgzp3,
+                yhd.zgwcsj,yhd.status,yhd.qrsj,yhd.sjwcsj,yhd.zgjg,yhd.zrld,yhd.zrr,
+                user.user_name as fqr,yhfl.yhlx as yhfl,yhd.bfhx
+        from spring_safeproduction.t_zm_yhd yhd
+        left join spring_safeproduction.t_zm_yhfl yhfl on yhd.yhfl_id=yhfl.yhfl_id
+        left join spring_base.t_user user on yhd.fqr_id=user.user_id
+        <where>
+            yhd.status != '撤销'
+            <if test="searchModel.yhdlx != null and searchModel.yhdlx != ''">
+                and yhd.yhdlx like concat(concat('%', #{searchModel.yhdlx}), '%')
+            </if>
+            <if test="searchModel.zrbm != null and searchModel.zrbm != ''">
+                and  yhd.zrbm like concat(concat('%', #{searchModel.zrbm}), '%')
+            </if>
+            <if test="searchModel.zrr != null and searchModel.zrr != ''">
+                and yhd.zrr like concat(concat('%', #{searchModel.zrr}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (yhd.fssj between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by yhd.yh_id desc
+    </select>
+
+</mapper>

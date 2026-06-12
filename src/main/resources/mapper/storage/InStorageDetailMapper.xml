@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.InStorageDetailMapper">
+    <resultMap type="com.example.demo.storage.entity.InStorageDetail" id="InStorageDetailMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryInStorageDetailList" parameterType="map" resultType="com.example.demo.storage.model.InStorageDetailListModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.id,a.batch_no,a.storage_code,a.order_no,a.quantity,a.location_code,a.remarks,a.submit_user_name,a.submit_time,b.in_storage_no,c.room_no || ' '||c.room_name as room_name,
+        d.inventory_name,d.supplier_name,d.main_unit,d.type,d.attribute_flag,d.is_self_made from st_instorage_detail a
+        left join st_instorage b on a.instorage_id = b.id
+        left join st_storageroom c on b.room_id = c.id
+        left join bas_inventory d on a.inventory_id = d.id
+        <where>
+            <if test="search != null and search != ''">
+                and (d.code like concat(concat('%', #{search}), '%')
+                or d.name like concat(concat('%', #{search}), '%')
+                or a.batch_no like concat(concat('%', #{search}), '%')
+                or a.quantity like concat(concat('%', #{search}), '%')
+                or b.source like concat(concat('%', #{search}), '%')
+                or b.in_storage_no like concat(concat('%', #{search}), '%'))
+            </if>
+            and b.ensure_flag = 1
+        </where>
+
+        order by a.submit_time
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+    <select id="totalInStorageDetail" parameterType="map" resultType="Integer">
+        select count (*) from st_instorage_detail a
+        left join st_instorage b on a.instorage_id = b.id
+        left join st_storageroom c on b.room_id = c.id
+        left join bas_inventory d on a.inventory_id = d.id
+        <where>
+            <if test="search != null and search != ''">
+                and (d.code like concat(concat('%', #{search}), '%')
+                or d.name like concat(concat('%', #{search}), '%')
+                or a.batch_no like concat(concat('%', #{search}), '%')
+                or a.quantity like concat(concat('%', #{search}), '%')
+                or b.source like concat(concat('%', #{search}), '%')
+                or b.in_storage_no like concat(concat('%', #{search}), '%'))
+
+            </if>
+            and b.ensure_flag = 1
+        </where>
+    </select>
+
+    <select id="GetInstorageDetail" resultType="com.example.demo.storage.model.InStorageDetailModel">
+        select a.id,a.batch_no,a.storage_code,a.order_no,a.quantity,a.location_code,a.remarks,a.opinion,a.submit_user_name,a.submit_time,b.in_storage_no,c.room_no || ' '||c.room_name as room_name,
+        d.inventory_name,d.supplier_name,d.main_unit,d.supplier_name,d.type,d.attribute_flag,d.is_self_made from st_instorage_detail a
+        left join st_instorage b on a.instorage_id = b.id
+        left join st_storageroom c on b.room_id = c.id
+        left join bas_inventory d on a.inventory_id = d.id
+        <where>
+                a.flow_code_id = #{id}
+        </where>
+    </select>
+
+</mapper>

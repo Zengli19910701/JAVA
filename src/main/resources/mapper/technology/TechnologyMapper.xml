@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.TechnologyMapper">
+
+    <select id="queryRouteListByCategoryId" parameterType="map" resultType="com.example.demo.basic.model.BasRouteModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.id,a.route_name,a.remark,b.sort_path || ' '||b.category_name as name from bas_route a
+        left join bas_inventory_category b on b.id = a.category_id
+        <where>
+            <if test="firstDataId != null and firstDataId != ''">
+                a.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and (a.route_name like concat(concat('%', #{search}), '%') or a.remark like concat(concat('%',
+                #{search}), '%'))
+            </if>
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+    <select id="totalRoute" parameterType="map" resultType="Integer">
+        select count(*) from bas_route a
+        left join bas_inventory_category b on b.id = a.category_id
+        <where>
+            <if test="firstDataId != null and firstDataId != ''">
+                a.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and (a.route_name like concat(concat('%', #{search}), '%') or a.remark like concat(concat('%',
+                #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="queryProcessIdsByBasRouteId" parameterType="String"
+            resultType="com.example.demo.basic.entity.BasRouteDetail">
+        select process_id, sequence
+        from bas_route_detail
+        where bas_route_id = #{basRouteId}
+        order by sequence asc
+    </select>
+
+    <select id="findMaxSequenceByBomNodeId" parameterType="String" resultType="Integer">
+        select nvl(max(sequence),0) from tec_route
+        <where>
+            bom_node_id = #{bomNodeId,jdbcType=VARCHAR}
+        </where>
+    </select>
+
+    <select id="findMaxSequenceByTecVersionId" parameterType="String" resultType="Integer">
+        select nvl(max(sequence),0) from tec_route
+        <where>
+            tec_version_id = #{versionId,jdbcType=VARCHAR}
+        </where>
+    </select>
+
+    <update id="largeProcessSequenceReduceOne" parameterType="String">
+        update tec_route
+        set sequence = sequence - 1
+        where sequence > to_number(#{sequence})
+          and tec_version_id = #{versionId}
+    </update>
+
+    <update id="largeProcessSequencePlusN" parameterType="String">
+        update tec_route
+        set sequence = sequence + to_number(#{num})
+        where sequence > to_number(#{sequence})
+          and tec_version_id = #{versionId}
+    </update>
+
+    <update id="nowProcessSequencePlusOne" parameterType="String">
+        update tec_route
+        set sequence = sequence + 1
+        where id = #{id}
+    </update>
+
+    <update id="sideProcessSequenceReduceOne" parameterType="String">
+        update tec_route
+        set sequence = sequence - 1
+        where sequence = to_number(#{sequence}) + 1
+          and tec_version_id = #{versionId}
+    </update>
+
+    <update id="nowProcessSequenceReduceOne" parameterType="String">
+        update tec_route
+        set sequence = sequence - 1
+        where id = #{id}
+    </update>
+
+    <update id="sideProcessSequencePlusOne" parameterType="String">
+        update tec_route
+        set sequence = sequence + 1
+        where sequence = to_number(#{sequence}) - 1
+          and tec_version_id = #{versionId}
+    </update>
+
+    <select id="queryRouteMaterialList" parameterType="string"
+            resultType="com.example.demo.technology.model.RouteMaterialModel">
+        select a.*,b.code as inventory_no,b.inventory_name,b.type,b.is_self_made,b.main_unit from tec_material_bind a
+        left join bas_inventory b on a.inventory_id = b.id
+        <where>
+            a.tec_route_id = #{tecRouteId}
+        </where>
+    </select>
+
+    <select id="queryTecRoutePage" parameterType="string" resultType="com.example.demo.technology.model.TecRouteModel">
+        select
+        a.id,a.process_id,a.process_no,a.process_content,a.process_name,a.rated_hour,a.remarks,a.bom_node_id,
+        a.sequence,a.hide_flag,a.inspection_flag,a.production_mode,a.tec_version_id,
+        c.section_no,c.section_name,c.section_no ||' '||c.section_name as
+        section_combine,d.workshop_no,d.workshop_name,d.workshop_no||' '||d.workshop_name as workshop_combine from
+        tec_route a
+        left join bas_process b on a.process_id = b.id
+        left join bas_section c on b.section_id = c.id
+        left join bas_workshop d on c.workshop_id = d.id
+        <where>
+            a.tec_version_id = #{versionId}
+        </where>
+        order by a.sequence asc
+    </select>
+
+    <select id="queryTecRouteList" parameterType="string" resultType="com.example.demo.technology.model.TecRouteModel">
+        select a.id,a.process_id,a.process_no,a.process_content,a.process_name,a.rated_hour,
+        a.remarks,a.bom_node_id,a.sequence,a.hide_flag,a.inspection_flag,a.production_mode,a.tec_version_id,
+        c.section_no,c.section_name,c.section_no ||' '||c.section_name as
+        section_combine,d.workshop_no,d.workshop_name,d.workshop_no||' '||d.workshop_name as workshop_combine from
+        tec_route a
+        left join bas_process b on a.process_id = b.id
+        left join bas_section c on b.section_id = c.id
+        left join bas_workshop d on c.workshop_id = d.id
+        <where>
+            a.tec_version_id = #{versionId}
+        </where>
+        order by a.sequence asc
+    </select>
+
+    <select id="queryMaterialList" parameterType="String" resultType="map">
+        select * from(
+        select e.*,f.*,e.total_num-nvl(f.used_num,0) as remain_num from (
+        select
+        sum(a.num) as total_num,b.id,b.code as
+        inventory_no,b.inventory_name,b.type,b.is_self_made,b.main_unit,b.supplier_name from tec_bom a
+        left join bas_inventory b on a.inventory_id = b.id
+        where a.tec_version_id = #{versionId} group by
+        b.id,b.code,b.inventory_name,b.type,b.is_self_made,b.main_unit,b.supplier_name) e
+        left join (select nvl(sum(a.num),0) as used_num,a.inventory_id from tec_material_bind a where a.tec_route_id in
+        (select id from tec_route where tec_version_id = #{versionId}) group by a.inventory_id) f
+        on e.id = f.inventory_id
+        ) k
+        where
+        remain_num > 0
+        <if test="search != null and search != ''">
+            and (k.inventory_no like concat(concat('%', #{search}), '%')
+            or k.inventory_name like concat(concat('%', #{search}), '%')
+            or k.type like concat(concat('%', #{search}), '%'))
+        </if>
+    </select>
+</mapper>

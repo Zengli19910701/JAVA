@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.abnormal.mapper.AbnManagementMapper">
+
+
+    <select id="queryAbnManagementList" resultType="com.example.demo.abnormal.model.AbnManagementModel">
+       select * from UN_EXCEPTIONS
+
+        <where>
+            1=1
+            <if test="search.aStatus != null and search.aStatus != ''">
+                and (a_status like concat(concat('%', #{search.aStatus}), '%'))
+            </if>
+            <if test="search.aType != null and search.aType != ''">
+                and (a_type like concat(concat('%', #{search.aType}), '%'))
+            </if>
+            <if test="search.emDegree != null and search.emDegree != ''">
+                and (em_degree like concat(concat('%', #{search.emDegree}), '%'))
+            </if>
+            <if test="search.createUser != null and search.createUser != ''">
+                and (create_user like concat(concat('%', #{search.createUser}), '%'))
+            </if>
+            <if test="search.createTime != null and search.createTime != ''">
+                and (create_time like concat(concat('%', #{search.createTime}), '%'))
+            </if>
+            <if test="search.aNote != null and search.aNote != ''">
+                and (a_note like concat(concat('%', #{search.aNote}), '%'))
+            </if>
+            <if test="search.maCodice != null and search.maCodice != ''">
+                and (ma_codice like concat(concat('%', #{search.maCodice}), '%'))
+            </if>
+            <if test="search.laId != null and search.laId != ''">
+                and (la_id like concat(concat('%', #{search.laId}), '%'))
+            </if>
+            <if test="search.acceptUser != null and search.acceptUser != ''">
+                and (accept_user like concat(concat('%', #{search.acceptUser}), '%'))
+            </if>
+            <if test="search.acceptTime != null and search.acceptTime != ''">
+                and (accept_time like concat(concat('%', #{search.acceptTime}), '%'))
+            </if>
+            <if test="search.closeTime != null and search.closeTime != ''">
+                and (close_time like concat(concat('%', #{search.closeTime}), '%'))
+            </if>
+            <if test="search.stop != null and search.stop != ''">
+                and (stop like concat(concat('%', #{search.stop}), '%'))
+            </if>
+            <if test="search.dealNote != null and search.dealNote != ''">
+                and (deal_note like concat(concat('%', #{search.dealNote}), '%'))
+            </if>
+            <if test="search.orderno != null and search.orderno != ''">
+                and (orderno like concat(concat('%', #{search.orderno}), '%'))
+            </if>
+            <!--<if test="search.department != null and search.department != ''">-->
+                <!--and (department like concat(concat('%', #{search.department}), '%'))-->
+            <!--</if>-->
+        </where>
+        order by create_time
+    </select>
+
+    <update id="updateExceById" parameterType="map">
+        UPDATE UN_EXCEPTIONS
+        SET  A_STATUS = '已撤销'
+        where id = #{id}
+    </update>
+    <select id="getaTypedata" resultType="Map" parameterType="String">
+        SELECT DISTINCT a.A_TYPE as "aType",a.ACCEPT_USER as "acceptUser"
+        FROM UN_EXCEPTIONS  a
+        where  a.A_TYPE = #{aType}
+    </select>
+
+    <select id="querygetfname" resultType="com.example.demo.abnormal.model.AbnManagementModel">
+    SELECT fname FROM ZNZZ_SZF_A.BAS_DEVICE dev
+    left join  ZNZZ_SZF.ORG_DEPARTMENT dep on dep.code = dev.department
+    left join  ZNZZ_SZF.BD_PERSON_JOB job on job.department_id = dep.id
+    left join  ZNZZ_SZF.BD_PERSON_DOC doc on doc.id = job.person_doc_id
+    where doc.name = #{department}
+    </select>
+
+    <select id="getmap" parameterType="String" resultType="map">
+    SELECT
+	*
+    FROM
+	(
+	SELECT
+		fc.PROJECT_NAME AS PRONAME,
+		rc.ARCODICE,
+		rc.ARDESART,
+		la.LA_CODSEQ || '-' || op.FNAME AS GX,
+		la.PAIGONGREN
+	FROM
+		BAS_DEVICE fm
+		INNER JOIN WS_ORDERJOBS la ON fm.LAID = la.LA_ID
+		INNER JOIN WS_MANUBATCHS ol ON la.OL_CODICE = ol.OL_CODICE
+		INNER JOIN SC_PLANORDERS rc ON ol.RC_ID = rc.ID
+		INNER JOIN BD_PROJECT fc ON rc.PROJECTNO = fc.PROJECT_NO
+		LEFT JOIN BAS_PROCESSES op ON la.OP_CODICE = op.FNUMBER
+	WHERE
+		fm.DEVICEID = #{sbbm}
+	)
+    WHERE
+	ROWNUM =1
+    </select>
+
+</mapper>

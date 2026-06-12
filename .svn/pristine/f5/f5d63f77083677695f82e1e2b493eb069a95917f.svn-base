@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.djgl.mapper.AssessmentMapper">
+
+    <select id="queryFileList" resultType="com.example.demo.djgl.model.AssessmentModel">
+        SELECT a.*
+        FROM spring_partyaffair.t_assessment a
+        LEFT JOIN spring_partyaffair.t_organization org on org.organization_id = a.organization_id
+        <where>
+            1=1
+            <if test="searchModel.remark != null and searchModel.remark != ''">
+                and (a.assess_name like concat(concat('%', #{searchModel.remark}), '%'))
+            </if>
+            <if test="searchModel.assessName != null and searchModel.assessName != ''">
+                and (org.organization_category = #{searchModel.assessName})
+            </if>
+            <if test="searchModel.quarterNum != null and searchModel.quarterNum != 0">
+                and (a.quarter_num = #{searchModel.quarterNum})
+            </if>
+            <if test="searchModel.periodNum != null and searchModel.periodNum != 0">
+                and (a.period_num = #{searchModel.periodNum})
+            </if>
+        </where>
+        order by a.period_num desc,a.quarter_num desc,org.organization_id
+    </select>
+
+    <select id="getOrgId" resultType="Long">
+        SELECT organization_id
+        FROM spring_partyaffair.t_organization
+        where organization_name = #{orgName}
+              and organization_category = #{orgCategory}
+    </select>
+
+</mapper>

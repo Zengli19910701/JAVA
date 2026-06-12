@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.machineDataAnalysis.mapper.DeviCurrentStatusMapper">
+
+    <update id="updateDeviceCurrentStatus" parameterType="com.example.demo.machineDataAnalysis.entity.DeviHistoryStatus">
+        update DEVICE_CURRENT_STATUS
+        <set>
+            m_status=#{mStatus,jdbcType=VARCHAR},
+            ACT_SPEED=#{actSpeed,jdbcType=VARCHAR},
+            ACT_FEEDRATE=#{actFeedrate,jdbcType=VARCHAR},
+            DEVICE_MODE=#{deviceMode,jdbcType=VARCHAR},
+            RUN_STATUS=#{runStatus,jdbcType=VARCHAR},
+            CMD_SPEED=#{cmdSpeed,jdbcType=VARCHAR},
+            CYCLE_TIME=#{cycleTime,jdbcType=VARCHAR},
+            PROG_NAME=#{progName,jdbcType=VARCHAR},
+            DRIVER_LOAD=#{driverLoad,jdbcType=VARCHAR},
+            ALARM_NUMBER=#{alarmNumber,jdbcType=VARCHAR},
+            AA_CUR=#{aaCur,jdbcType=VARCHAR},
+            ACT_SPEED2=#{actSpeed2,jdbcType=VARCHAR},
+            ACT_FEEDRATE2=#{actFeedrate2,jdbcType=VARCHAR},
+            DEVICE_MODE2=#{deviceMode2,jdbcType=VARCHAR},
+            RUN_STATUS2=#{runStatus2,jdbcType=VARCHAR},
+            CYCLE_TIME2=#{cycleTime2,jdbcType=VARCHAR},
+            PROG_NAME2=#{progName2,jdbcType=VARCHAR},
+            UPDATED_TIME = sysdate
+        </set>
+        where equi_id = #{equiId,jdbcType=VARCHAR}
+    </update>
+
+</mapper>

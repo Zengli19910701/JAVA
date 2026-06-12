@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasDevPeopleMapper">
+
+    <select id="getPeopleByDevnum" resultType="com.example.demo.basic.model.BasDevPeopleModel">
+        select d.id,d.personid,d.personname
+        from BAS_DEVPERSON d
+        <where>
+            d.devnum=#{devnum}
+        </where>
+        order by  d.personid
+    </select>
+
+</mapper>

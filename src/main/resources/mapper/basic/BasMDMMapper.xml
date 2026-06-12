@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.basic.mapper.BasMDMMapper">
+    <select id="getPostId" resultType="string">
+        select id
+        from ZNZZ_SZF.BD_POST
+        where name = #{name} and DEPARTMENT_ID = #{deptid}
+    </select>
+    <select id="getJobId" resultType="string">
+        select id
+        from ZNZZ_SZF.BD_JOB
+        where name = #{name}
+    </select>
+    <select id="getDeptId" resultType="string">
+        select id
+        from ZNZZ_SZF.ORG_DEPARTMENT
+        where code = #{code}
+    </select>
+    <select id="getDocId" resultType="string">
+        select id
+        from ZNZZ_SZF.BD_PERSON_DOC
+        where code = #{code}
+    </select>
+    <select id="getPerJobId" resultType="string">
+        select id
+        from ZNZZ_SZF.BD_PERSON_JOB
+        where PERSON_DOC_ID = #{PdocId} and IS_MAIN_JOB = 1
+    </select>
+    <select id="getDocName" resultType="string">
+        select NAME
+        from ZNZZ_SZF.BD_PERSON_DOC
+        where code = #{code}
+    </select>
+    <select id="getDeptName" resultType="string">
+        select NAME
+        from ZNZZ_SZF.ORG_DEPARTMENT
+        where code = #{code}
+    </select>
+
+    <select id="selectPersonbyCode" resultType="int">
+        select count(CODE)
+        from ZNZZ_SZF.BD_PERSON_DOC
+        where CODE = #{code}
+    </select>
+    <insert id="insertPerson" >
+        INSERT INTO ZNZZ_SZF.BD_PERSON_DOC
+                (ID,IS_DELETE,GROUP_ID,ORGANIZATION_ID,NAME,CODE,PIN_YIN,CREATE_USER,CREATE_TIME,UPDATE_TIME,DATA_VERSION,SORT_INDEX)
+        VALUES  (#{PdocId},0,#{groupId},#{organzationId},#{name},#{code},#{pinYin},#{createUser},SYSDATE,SYSDATE,0,(SELECT MAX(SORT_INDEX)+1 FROM ZNZZ_SZF.BD_PERSON_DOC))
+    </insert>
+    <insert id="insertJob" >
+        INSERT INTO ZNZZ_SZF.BD_PERSON_JOB
+				(ID,GROUP_ID,ORGANIZATION_ID,PERSON_CODE,SORT_INDEX,POST_ID,JOB_ID,DEPARTMENT_ID,
+				JOB_NAME,IS_MAIN_JOB,PERSON_DOC_ID,CREATE_USER,CREATE_TIME,UPDATE_TIME,DATA_VERSION)
+        VALUES  (#{PjobId},#{groupId},#{organzationId},#{code},(SELECT MAX(SORT_INDEX)+1 FROM ZNZZ_SZF.BD_PERSON_JOB),#{postId},#{jobId},#{deptId},#{jobName},1,#{PdocId},#{createUser},SYSDATE,SYSDATE,0)
+    </insert>
+    <update id="updatePerson" >
+        update ZNZZ_SZF.BD_PERSON_DOC
+        set UPDATE_TIME=SYSDATE
+        where code = #{userno}
+    </update>
+    <update id="updateJob" >
+        update ZNZZ_SZF.BD_PERSON_JOB
+        set POST_ID=#{postId},JOB_ID=#{jobId},DEPARTMENT_ID=#{deptId},JOB_NAME=#{jobName},PERSON_CODE = #{code},UPDATE_TIME=SYSDATE
+        where PERSON_DOC_ID=#{PdocId} and IS_MAIN_JOB=1
+    </update>
+
+    <insert id="insertPosts" >
+        INSERT INTO ZNZZ_SZF.BD_POST
+                (ID,NAME,GROUP_ID,ORGANIZATION_ID,DEPARTMENT_ID,DATA_VERSION,SORT_INDEX,TYPE_ID)
+        VALUES  (#{id},#{name},#{groupId},#{organzationId},#{deptId},0,(SELECT MAX(SORT_INDEX)+1 FROM ZNZZ_SZF.BD_POST),#{typeId})
+    </insert>
+    <update id="updatePosts">
+        UPDATE ZNZZ_SZF.BD_POST
+        SET name = #{name},department_id = #{deptId}
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertZW" >
+        INSERT INTO ZNZZ_SZF.BD_JOB
+                (ID,NAME,SORT_INDEX,DATA_VERSION,GROUP_ID)
+        VALUES  (#{id},#{name},(SELECT MAX(SORT_INDEX)+1 FROM ZNZZ_SZF.BD_POST),0,#{groupId})
+    </insert>
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.LocationFileMapper">
+    <resultMap type="com.example.demo.storage.entity.LocationFile" id="LocationFileMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryLocationFile" resultType="com.example.demo.storage.model.LocationFileModel" parameterType="map">
+
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.id,a.location_no,a.location_name,a.remarks,a.rge_name,a.rge_date,b.room_name
+            from st_location_file a
+            left join st_storageroom b on a.st_storage_id = b.id
+        <where>
+            1=1
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+
+    <select id="totalLocationFile" parameterType="map" resultType="Integer">
+         select count (*) from st_location_file
+    </select>
+
+    <select id="queryLocation" parameterType="map" resultType="com.example.demo.storage.entity.LocationFile">
+            select id,location_no from st_location_file where st_storage_id=#{id}
+    </select>
+
+    <select id="roomShelves" parameterType="map" resultType="com.example.demo.storage.entity.StorageRoom">
+        select id,room_no || ' '|| room_name as room_name,is_shelves from st_storageroom where is_shelves=1
+    </select>
+
+</mapper>

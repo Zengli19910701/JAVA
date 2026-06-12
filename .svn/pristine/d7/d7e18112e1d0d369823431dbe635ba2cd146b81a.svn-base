@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.station.mapper.WsCheckModMapper">
+
+    <select id="getCheckModList" resultType="com.example.demo.station.model.WsCheckModModel">
+        select *
+        from WS_CHECKMODEL
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+            and    modelcode  like concat(concat('%', #{search}), '%')
+            </if>
+        </where>
+        order by createtime
+    </select>
+
+
+</mapper>

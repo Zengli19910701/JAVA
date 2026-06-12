@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.trainmanage.mapper.StudentRoleMapper">
+
+    <select id="queryRoleList" resultType="com.example.demo.trainmanage.model.StudentRoleModel">
+        select ur.*
+        from spring_trainmanage.t_trainrole_user_rel ur
+        <where>
+            1=1
+            <if test="searchModel.userId != null and searchModel.userId != ''">
+                and (ur.user_id like concat(concat('%', #{searchModel.userId}), '%'))
+            </if>
+        </where>
+        order by r.trainrole_id desc
+    </select>
+
+</mapper>

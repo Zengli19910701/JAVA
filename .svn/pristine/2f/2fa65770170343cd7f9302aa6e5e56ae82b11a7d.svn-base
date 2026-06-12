@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.equipmentmanage.mapper.faultTaskMapper">
+
+    <select id="queryfaultTaskList" resultType="com.example.demo.equipmentmanage.model.faultTaskModel">
+        select f.*,w.workstation_id,w.workstation_name,SUBSTRING_INDEX(SUBSTRING_INDEX(f.shutdown_status_datetime, '#', -2), '[', 1) AS repairendtime
+        from spring_equipmentmanage.t_zm_fault f
+        left join spring_base.t_user u on f.maintenance_team_leader_id=u.user_number
+        left join spring_base.t_workstation w on u.workstation_id=w.workstation_id
+        <where>
+            1=1
+            <if test="searchModel.deviceId != null and searchModel.deviceId != ''">
+                and (f.device_name like concat(concat('%', #{searchModel.deviceId}), '%')
+                    or f.name like concat(concat('%', #{searchModel.deviceId}), '%')
+                    or f.device_department like concat(concat('%', #{searchModel.deviceId}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (f.report_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by f.report_date desc
+    </select>
+
+    <select id="getAlltoExcel" resultType="com.example.demo.equipmentmanage.model.faultTaskModel">
+        select f.*,w.workstation_id,w.workstation_name,SUBSTRING_INDEX(SUBSTRING_INDEX(f.shutdown_status_datetime, '#', -2), '[', 1) AS repairendtime
+        from spring_equipmentmanage.t_zm_fault f
+        left join spring_base.t_user u on f.maintenance_team_leader_id=u.user_number
+        left join spring_base.t_workstation w on u.workstation_id=w.workstation_id
+        <where>
+            1=1
+            <if test="searchModel.deviceId != null and searchModel.deviceId != ''">
+                and (f.device_name like concat(concat('%', #{searchModel.deviceId}), '%')
+                    or f.name like concat(concat('%', #{searchModel.deviceId}), '%')
+                    or f.device_department like concat(concat('%', #{searchModel.deviceId}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (f.report_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by f.report_date desc
+    </select>
+
+</mapper>

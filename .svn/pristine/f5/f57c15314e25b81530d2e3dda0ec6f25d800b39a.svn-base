@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.basic.mapper.BasDOORMapper">
+
+    <select id="querydeptByid" resultType="int">
+        select count(id）
+        from ZNZZ_SZF.ORG_DEPARTMENT
+        where id = #{id}
+    </select>
+    <select id="queryDeptidBycode" resultType="string">
+        select id
+        from ZNZZ_SZF.ORG_DEPARTMENT
+        where code = #{code}
+    </select>
+    <select id="queryUseridBycode" resultType="string">
+        select id from ZNZZ_SZF.SYS_USER where USER_NAME = #{code}
+    </select>
+    <select id="queryPersonDocId" resultType="string">
+        select id from ZNZZ_SZF.BD_PERSON_DOC where code = #{code}
+    </select>
+
+    <insert id="insertDepartV" >
+        INSERT INTO ZNZZ_SZF.ORG_DEPARTMENT_V
+                (ID,PARENT_ID,GROUP_ID,ORGANIZATION_ID,NAME,DEPARTMENT_ID,VERSION_BEGIN_DATE,CODE,IS_LAST_VERSION,
+                  CREATE_USER,CREATE_TIME,UPDATE_TIME,VERSION_BEGIN_USER_ID,DATA_VERSION,SORT_INDEX)
+        VALUES  (#{id},#{parentId},#{groupId},#{organzationId},#{name},#{code},SYSDATE,#{code},1,
+                  #{createUser},SYSDATE,SYSDATE,#{createUser},0,#{sortIndex})
+    </insert>
+    <insert id="insertDepart" >
+        INSERT INTO ZNZZ_SZF.ORG_DEPARTMENT
+                (ID,IS_DELETE,PARENT_ID,GROUP_ID,VERSION_ID,ORGANIZATION_ID,NAME,CODE,CREATE_USER,CREATE_TIME,UPDATE_TIME,SORT_INDEX,SORT_PATH,IS_ENTITY)
+        VALUES  (#{id},#{status},#{parentId},#{groupId},#{versionId},#{organzationId},#{name},#{code},#{createUser},SYSDATE,SYSDATE,#{sortIndex},#{sortPath},1)
+    </insert>
+
+    <update id="updateDepartV" >
+        UPDATE ZNZZ_SZF.ORG_DEPARTMENT_V
+        SET PARENT_ID =#{parentId},UPDATE_TIME =SYSDATE
+        WHERE DEPARTMENT_ID =#{id}
+    </update>
+    <update id="updateDepart" >
+        UPDATE ZNZZ_SZF.ORG_DEPARTMENT
+        SET NAME=#{name},IS_DELETE=#{deptstatus},PARENT_ID =#{parentId},UPDATE_TIME =SYSDATE
+        WHERE ID =#{id}
+    </update>
+
+    <insert id="insertUser" >
+        INSERT INTO ZNZZ_SZF.SYS_USER
+                (ID,STAFF_NO,USER_NAME,REAL_NAME,PHONE_NUMBER,USER_TYPE,START_FLAG,SECRET_LEVEL,SORT_INDEX,
+                CREATE_TIME,UPDATE_TIME,PASSWORD,PASSWORD_UPDATE_TIME,PERSON_DOC_ID,PINYIN,
+                CREATE_USER,UNLOCK_TIME,IS_FIRST_LOGIN,IS_DELETE,DATA_VERSION,ORGANIZATION_ID,GROUP_ID,IS_IP_BIND)
+        VALUES  (#{id},#{code},#{code},#{name},#{phoneNumber},3,#{userstatus},5,(SELECT MAX(SORT_INDEX)+1 FROM ZNZZ_SZF.SYS_USER),
+                  SYSDATE,SYSDATE,#{password},SYSDATE,#{personDocId},#{pinYin},
+                  #{createUser},SYSDATE,1,0,0,#{organzationId},#{groupId},0)
+    </insert>
+    <update id="updateUser" >
+        UPDATE ZNZZ_SZF.SYS_USER
+        SET STAFF_NO =#{code},USER_NAME=#{code},PHONE_NUMBER=#{phoneNumber},START_FLAG=#{userstatus},UPDATE_TIME=SYSDATE
+        WHERE REAL_NAME=#{name}
+    </update>
+    <update id="updatePerson" >
+        update ZNZZ_SZF.BD_PERSON_DOC
+        set NAME=#{username},CODE=#{useraccount},CELL_PHONE=#{mobile},GENDER=#{gender},PIN_YIN=#{pinYin},UPDATE_TIME=SYSDATE
+        where id = #{PdocId}
+    </update>
+    <update id="updateJob" >
+        update ZNZZ_SZF.BD_PERSON_JOB
+        set DEPARTMENT_ID=#{deptId},PERSON_CODE = #{code},UPDATE_TIME=SYSDATE
+        where PERSON_DOC_ID=#{PdocId} and IS_MAIN_JOB=1
+    </update>
+
+</mapper>

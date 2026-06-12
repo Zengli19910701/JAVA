@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.WipPurchaseMapper">
+    <resultMap id="wipPurchaseVo" type="com.example.demo.station.entity.WipPurchase">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="inventoryId" column="inventory_id"/>
+        <result property="inventory.inventoryName" column="inventory_name"/>
+        <result property="qty" column="qty"/>
+        <result property="applyTime" column="apply_time"/>
+        <result property="remark" column="remark"/>
+        <result property="flowCode" column="flow_code"/>
+        <result property="nodeName" column="node_name"/>
+    </resultMap>
+    <select id="getWipPurchases" resultMap="wipPurchaseVo">
+        select a.id,
+        a.user_id,
+        b.id as inventory_id,
+        b.INVENTORY_NAME,
+        a.qty,
+        a.apply_time,
+        a.REMARK,
+        a.FLOW_CODE,
+        a.NODE_NAME
+        from wip_purchase a
+        left join bas_inventory b on a.inventory_id=b.ID
+<!--        <if test="userId!=null and userId!=''">-->
+<!--            where a.user_id=#{userId}-->
+<!--        </if>-->
+    </select>
+
+</mapper>

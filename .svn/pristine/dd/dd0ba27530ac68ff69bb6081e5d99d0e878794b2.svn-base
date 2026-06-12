@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.trainmanage.mapper.CourseMapper">
+
+    <select id="queryCourseList" resultType="com.example.demo.trainmanage.model.CourseModel">
+        select c.*,t.teacher_name teacherName
+        from spring_trainmanage.t_course c
+        left join spring_trainmanage.t_teacher t on t.teacher_id=c.teacher_id
+        <where>
+            1=1
+            <if test="searchModel.courseNumber != null and searchModel.courseNumber != ''">
+                and (c.course_number like concat(concat('%', #{searchModel.courseNumber}), '%')
+                    or c.course_name like concat(concat('%', #{searchModel.courseNumber}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (c.close_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                 and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by c.course_id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.trainmanage.model.CourseModel">
+        select c.*,t.teacher_name teacherName
+        from spring_trainmanage.t_course c
+        left join spring_trainmanage.t_teacher t on t.teacher_id=c.teacher_id
+        <where>
+            1=q1
+            <if test="searchModel.courseNumber != null and searchModel.courseNumber != ''">
+                and (c.course_number like concat(concat('%', #{searchModel.courseNumber}), '%')
+                    or c.course_name like concat(concat('%', #{searchModel.courseNumber}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (c.close_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by c.course_id desc
+    </select>
+
+    <select id="querysignInList" resultType="com.example.demo.trainmanage.model.CourseModel">
+        select u.user_name signinname,d.dept_name signindept
+        from spring_trainmanage.t_course c
+        left join spring_trainmanage.t_trainer t on t.course_id=c.course_id
+        left join spring_base.t_user u on t.trainuser_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        where c.course_number = #{courseNumber} and t.sign_flag='1'
+    </select>
+    <select id="queryscoreList" resultType="com.example.demo.trainmanage.model.CourseModel">
+        (select d.dept_name scoredept,u.user_name scorename,CONVERT(FLOOR(s.marks), CHAR) score,s.score_id scoreid
+        from spring_trainmanage.t_score s left join spring_base.t_user u on s.userid=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_trainmanage.t_papers paper on paper.p_id=s.pid
+        left join spring_trainmanage.t_course c on c.paper_id=paper.id
+        where s.state='已考' and c.course_number = #{courseNumber}
+        -- and u.user_name like ?2
+        order by d.dept_name)
+
+        UNION ALL
+
+        (SELECT '' AS dept_name, '平均分' AS user_name, IFNULL(ROUND(AVG(marks), 2), 0) AS marks, '' AS scoreid
+        FROM spring_trainmanage.t_score s
+        LEFT JOIN spring_trainmanage.t_papers paper ON paper.p_id = s.pid
+        LEFT JOIN spring_trainmanage.t_course c ON c.paper_id = paper.id
+        WHERE s.state = '已考' AND c.course_number = #{courseNumber})
+    </select>
+    <update id="setScoreByid">
+        update spring_trainmanage.t_score
+        set marks = #{score}
+        where score_id = #{scoreid}
+    </update>
+    <select id="queryevaluateList" resultType="com.example.demo.trainmanage.model.CourseModel">
+        select IFNULL(round(avg(m.comment_item1),2),'') item1,IFNULL(round(avg(m.comment_item2),2),'') item2,
+             IFNULL(round(avg(m.comment_item3),2),'') item3,IFNULL(round(avg(m.comment_item4),2),'') item4,
+             IFNULL(round(avg(m.comment_item5),2),'') item5,IFNULL(round(avg(m.comment_item6),2),'') item6,
+             IFNULL(round(avg(m.comment_item7),2),'') item7,IFNULL(round(avg(m.comment_item1)+avg(m.comment_item2),2),'') item8,
+             IFNULL(round(avg(m.comment_item3)+avg(m.comment_item4)+avg(m.comment_item5)+avg(m.comment_item6),2),'') item9,
+             IFNULL(round(avg(m.comment_item1)+avg(m.comment_item2)+avg(m.comment_item3)+avg(m.comment_item4)+avg(m.comment_item5)+avg(m.comment_item6)+avg(m.comment_item7),2),'') item10,count(m.comment_item1) item11
+        from spring_trainmanage.t_coursecomment m
+        left join spring_trainmanage.t_course c on m.course_number=c.course_number
+        where c.course_number = #{courseNumber}
+    </select>
+
+    <select id="queryTeacher" resultType="com.example.demo.trainmanage.model.TeacherModel">
+        select t.*
+        from spring_trainmanage.t_teacher t
+    </select>
+    <select id="queryPlate" resultType="com.example.demo.trainmanage.model.PlateModel">
+        select p.*
+        from spring_trainmanage.t_plate p
+        where p.parent_id is null
+    </select>
+
+    <select id="getUserNumByUserId" resultType="String">
+        select user_number from spring_base.t_user where user_id=#{userId}
+    </select>
+</mapper>

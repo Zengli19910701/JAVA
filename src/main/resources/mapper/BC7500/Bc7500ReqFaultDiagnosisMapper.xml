@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.BC7500.mapper.Bc7500ReqFaultDiagnosisMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.BC7500.entity.Bc7500ReqFaultDiagnosis">
+            <id property="requestId" column="REQUEST_ID" jdbcType="VARCHAR"/>
+            <result property="requestType" column="REQUEST_TYPE" jdbcType="VARCHAR"/>
+            <result property="ts" column="TS" jdbcType="DECIMAL"/>
+            <result property="timeout" column="TIMEOUT" jdbcType="DECIMAL"/>
+            <result property="devId" column="DEV_ID" jdbcType="VARCHAR"/>
+            <result property="devModelId" column="DEV_MODEL_ID" jdbcType="VARCHAR"/>
+            <result property="devType" column="DEV_TYPE" jdbcType="VARCHAR"/>
+            <result property="productModel" column="PRODUCT_MODEL" jdbcType="VARCHAR"/>
+            <result property="personInChargeId" column="PERSON_IN_CHARGE_ID" jdbcType="VARCHAR"/>
+            <result property="applicantId" column="APPLICANT_ID" jdbcType="VARCHAR"/>
+            <result property="description" column="DESCRIPTION" jdbcType="VARCHAR"/>
+            <result property="modified" column="MODIFIED" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        REQUEST_ID,REQUEST_TYPE,TS,
+        TIMEOUT,DEV_ID,DEV_MODEL_ID,
+        DEV_TYPE,PRODUCT_MODEL,PERSON_IN_CHARGE_ID,
+        APPLICANT_ID,DESCRIPTION,MODIFIED,
+        DEV_DATA,EVENTS
+    </sql>
+
+    <select id="getList" resultType="com.example.demo.BC7500.model.Bc7500ReqFaultDiagnosisModel">
+        select * from BC7500_REQ_FAULT_DIAGNOSIS
+        <where>
+            1=1
+            <if test="stime != etime">
+                and ts &gt; #{stime}
+                and ts &lt; #{etime}
+            </if>
+            <if test="devtype != null and devtype != ''">
+                and dev_type = #{devtype}
+            </if>
+        </where>
+        order by ts desc
+    </select>
+</mapper>

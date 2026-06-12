@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.LPG3300.mapper.Lpg3300djzt01Mapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.LPG3300.entity.Lpg3300djzt01">
+            <id property="ts" column="TS" jdbcType="VARCHAR"/>
+            <result property="zdjzt003" column="ZDJZT003" jdbcType="DECIMAL"/>
+            <result property="zdjzt004" column="ZDJZT004" jdbcType="DECIMAL"/>
+            <result property="zdjzt006" column="ZDJZT006" jdbcType="DECIMAL"/>
+            <result property="zdjzt017" column="ZDJZT017" jdbcType="DECIMAL"/>
+            <result property="zdjzt009" column="ZDJZT009" jdbcType="DECIMAL"/>
+            <result property="zdjzt020" column="ZDJZT020" jdbcType="DECIMAL"/>
+            <result property="zdjzt010" column="ZDJZT010" jdbcType="DECIMAL"/>
+            <result property="zdjzt021" column="ZDJZT021" jdbcType="DECIMAL"/>
+            <result property="zdjzt048" column="ZDJZT048" jdbcType="DECIMAL"/>
+            <result property="zdjzt060" column="ZDJZT060" jdbcType="DECIMAL"/>
+            <result property="zdjzt047" column="ZDJZT047" jdbcType="DECIMAL"/>
+            <result property="zdjzt059" column="ZDJZT059" jdbcType="DECIMAL"/>
+            <result property="zdjzt070" column="ZDJZT070" jdbcType="DECIMAL"/>
+            <result property="zdjzt027" column="ZDJZT027" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ZDJZT003,ZDJZT004,ZDJZT006,
+        ZDJZT017,ZDJZT009,ZDJZT020,
+        ZDJZT010,ZDJZT021,ZDJZT048,
+        ZDJZT060,ZDJZT047,ZDJZT059,
+        ZDJZT070,ZDJZT027,TS
+    </sql>
+
+    <select id="getHistoryList" resultType="com.example.demo.LPG3300.model.Lpg3300djzt01Model">
+        select * from LPG3300DJZT01
+        <where>
+            1=1
+            and ts &gt; #{stime}
+            and ts &lt; #{etime}
+        </where>
+        order by ts desc
+    </select>
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.cargoDataAnalysis.mapper.CargoStatusMapper">
+
+    <update id="updateCargoStatus" parameterType="com.example.demo.cargoDataAnalysis.entity.CargoAlarmInfo">
+        update DEVICE_STATUS
+        <set>
+            m_status=#{mStatus,jdbcType=VARCHAR},
+            status_end_time=#{statusEndTime,jdbcType=VARCHAR},
+            UPDATED_TIME = sysdate
+        </set>
+        where id = #{id,jdbcType=VARCHAR}
+    </update>
+
+</mapper>

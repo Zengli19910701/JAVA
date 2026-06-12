@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasInventoryCategoryMapper">
+
+    <select id="queryCategoryList" resultType="com.example.demo.basic.entity.BasInventoryCategory">
+        select * from bas_inventory_category a
+        <where>
+         1=1
+        </where>
+        order by cast(REGEXP_SUBSTR(a.sort_path, '[0-9]+') as int) asc
+    </select>
+
+</mapper>

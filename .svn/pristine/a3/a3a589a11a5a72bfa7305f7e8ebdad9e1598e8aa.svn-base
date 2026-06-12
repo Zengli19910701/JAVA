@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.cargoDataAnalysis.mapper.AlarmShipsMapper">
+    <select id="getAlarmList" resultType="com.example.demo.cargoDataAnalysis.model.AlarmShipsModel">
+        select * from ALARMSHIPS
+        where SHIPNAME=#{shipname}
+        and startts BETWEEN  #{stime} and  #{etime}
+        order by qrflag,startts
+    </select>
+</mapper>

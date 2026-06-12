@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.TecTempChangedMapper">
+
+    <select id="getFirstDeptname" resultType="Map">
+        select  a.name,
+        a.code,
+        nvl(d.name,c.name) as "dept",
+        c.code as "deptCode"
+        from  znzz_szf.bd_person_doc  a
+        left join znzz_szf.bd_person_job b on a.id = b.person_doc_id
+        left join znzz_szf.org_department c on b.department_id = c.id
+        left join znzz_szf.org_department d on c.parent_id = d.id
+        <where>
+            <if test="userId != null and userId != ''">
+                a.code = #{userId}
+            </if>
+        </where>
+    </select>
+
+</mapper>

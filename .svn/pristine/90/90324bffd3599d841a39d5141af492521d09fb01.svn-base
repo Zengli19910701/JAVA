@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.station.mapper.WsWorkChangeLLMapper">
+
+    <select id="getWorkChangeList" resultType="com.example.demo.station.model.WsWorkChangeLLModel">
+        select *
+        from WS_WORKCHANGE_LL
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+             and   la_id  like concat(concat('%', #{search}), '%')
+            </if>
+        </where>
+        order by gl_id
+    </select>
+
+    <select id="getDevOkNUM" parameterType="String" resultType="String">
+        SELECT COUNT(1)
+             FROM   WS_WORKCHANGE_LL
+             WHERE  time_begin IS NOT NULL
+                    AND time_end IS NULL
+                    AND gf_id = #{gfid}
+    </select>
+
+    <update id="upWorkChangeLs" parameterType="String">
+        UPDATE  WS_WORKCHANGE_LL
+        SET  time_end_la = sysdate,time_end = sysdate,TYPE = 0
+        <where>
+            la_id = #{laId} AND time_end IS NULL AND time_begin IS NOT NULL
+        </where>
+    </update>
+
+    <update id="upWorkChangeLTypeBylaid" parameterType="String">
+        UPDATE  WS_WORKCHANGE_LL
+        SET  TYPE = 1
+        <where>
+            la_id = #{laId}
+        </where>
+    </update>
+
+</mapper>

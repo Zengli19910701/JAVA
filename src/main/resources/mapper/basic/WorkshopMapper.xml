@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.WorkshopMapper">
+
+    <select id="queryWorkshopList" parameterType="map" resultType="com.example.demo.basic.entity.Workshop">
+          select * from bas_workshop a
+          <where>
+              <if test="search!=null and search!=''">
+                a.workshop_name like concat(concat('%', #{search}), '%')
+              </if>
+          </where>
+    </select>
+
+
+    <select id="SelectRealWorkShopList" resultType="map">
+        SELECT  A.ID AS "id",A.WORKSHOP_NAME AS "workshopName",to_number(A.length) AS "workplaceLength",to_number(A.width) AS "workplaceWidth",
+                to_number(A.height) AS "workplaceHeight"
+
+        FROM BAS_WORKSHOP A
+
+
+    </select>
+
+
+
+
+    <select id="queryWorkshopNoAndName" parameterType="map" resultType="com.example.demo.basic.model.WorkshopNoAndNameModel">
+
+        select a.id,a.workshop_no,a.workshop_name,a.workshop_no ||''||workshop_name as workshop_no_name from bas_workshop a
+        <where>
+            a.hide_flag = 0
+        </where>
+    </select>
+
+
+</mapper>

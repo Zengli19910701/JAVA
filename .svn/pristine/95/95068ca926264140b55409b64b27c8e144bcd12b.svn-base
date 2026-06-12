@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ApsManuProcessMapper">
+
+    <select id="getManuProcessList" resultType="com.example.demo.aps.model.ApsManuProcessModel">
+        select sm.*, sp.projectname,sp.arcodice
+        from APS_WS_ORDERJOBS sm
+        left join sc_planorders sp on CONCAT(sp.scnum, '_01')=sm.ol_codice
+        <where>
+            to_number(sm.la_status,'999') &lt; 45
+            and (sm.cp_synergic = '自制' or sm.cp_synergic is null or sm.cp_synergic='无' or sm.cp_synergic='')
+            and (sp.projectname like concat(concat('%', #{search}), '%')
+            or sm.ol_codice like concat(concat('%', #{search}), '%')
+            or sm.la_status=#{search} )
+        </where>
+    </select>
+
+    <select id="getManuProcessByID" resultType="com.example.demo.aps.model.ApsManuProcessModel">
+        select *  from APS_WS_ORDERJOBS
+        <where>
+            la_id=#{id}
+        </where>
+    </select>
+
+    <select id="getManuProcListByNum" resultType="com.example.demo.aps.model.ApsManuProcessModel">
+        select sm.*,sp.projectname,sp.arcodice ,w.wcname,t.testgroupname ckname
+        from APS_WS_ORDERJOBS sm
+        left join bas_devperson dp on dp.devnum=sm.ma_codice
+        left join sc_planorders sp on CONCAT(sp.scnum, '_01')=sm.ol_codice
+        left join bas_workcenter w on w.wcno=sm.cl_codice
+        left join bas_testgroup t on t.testgroupno=sm.check_group
+        <where>
+            sm.la_status='15' and dp.personid=#{usernum}
+        </where>
+    </select>
+
+    <select id="getManuBomProcessList" resultType="com.example.demo.aps.model.ApsManuProcessModel">
+        select sm.*, sp.projectname,sp.arcodice
+        from APS_WS_ORDERJOBS sm
+--         left join sc_planorders sp on sp.id=sm.rc_id
+        left join sc_planorders sp on CONCAT(sp.scnum, '_01')=sm.ol_codice
+        <where>
+            sm.OL_CODICE=#{olCodice}
+            and to_number(sm.la_status,'999') &lt; 45
+            and (sm.cp_synergic = '自制' or sm.cp_synergic is null or sm.cp_synergic='无' or sm.cp_synergic='')
+            and (sp.projectname like concat(concat('%', #{search}), '%')
+            or sm.ol_codice like concat(concat('%', #{search}), '%')
+            or sm.la_status=#{search} )
+        </where>
+        order by sm.LA_CODSEQ
+    </select>
+</mapper>

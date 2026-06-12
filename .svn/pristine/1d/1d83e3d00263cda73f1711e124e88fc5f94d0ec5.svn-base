@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.station.mapper.WsProCheckMapper">
+
+    <select id="getProCheckList" resultType="com.example.demo.station.model.WsProCheckModel">
+        select *
+        from WS_PROCESSCHECK
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+              and  la_id  like concat(concat('%', #{search}), '%')
+            </if>
+        </where>
+    </select>
+
+    <!--获取该单件该工序的自检合格数-->
+    <select id="getHGCountByBsId" parameterType="String" resultType="Integer">
+        select count(1)
+        from ws_processcheck wp
+        left join ws_firstcheck wf on wf.pc_id=wp.id
+        left join ws_orderjobs wo on wo.la_id=wp.la_id
+        left join bas_singleinfo bs on bs.ol_codice=wo.ol_codice
+        <where>
+            bs.id=#{bsid}
+            and wf.selfstatus='合格'
+        </where>
+    </select>
+
+    <!--获取该单件该工序的未检数-->
+    <select id="getUnCheckCountByBsId" parameterType="String" resultType="Integer">
+        select count(1)
+        from ws_processcheck wp
+        left join ws_firstcheck wf on wf.pc_id=wp.id
+        left join bas_singleinfo bs on bs.la_id=wp.la_id
+        <where>
+            bs.id=#{bsid}
+            and wf.selfstatus IS NULL
+        </where>
+    </select>
+
+    <!--首检界面数据-->
+    <select id="getFirstCheckList" parameterType="String" resultType="map">
+        select wp.id wpid,wp.requires,wo.cp_flag || ':' || nvl(wo.la_codseq,'') codseq,
+        wp.minval,wp.maxval,wp.ty,wp.seq,
+        wf.id wfid,wf.os_id osid,wf.selfsymbol,
+        wf.selfval,wf.selfrst,wf.selfstatus,wp.lx
+        from ws_processcheck wp
+        left join ws_orderjobs wo on wp.la_id=wo.la_id
+        left join ws_firstcheck wf on wf.pc_id=wp.id and wf.os_id= #{osid}
+        <where>
+            wf.pc_id is not null and wf.os_id is not null
+            and (wo.la_id= #{laid} or wo.parent_la_codseq= #{laid})
+        </where>
+        order by wo.cp_flag, wo.la_codseq,wp.seq
+    </select>
+
+</mapper>

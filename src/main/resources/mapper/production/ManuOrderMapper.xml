@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuOrderMapper">
+
+    <select id="getManuOrderList" resultType="com.example.demo.production.model.ManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname deptno,d.name deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno pbatchno,
+        p.arweight,p.bomnum,p.lanum
+        from ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        left join znzz_szf.org_department d on d.code=p.deptname
+        <where>
+            p.deptname=#{deptcode}
+            <if test="search.proname != null and search.proname != ''">
+                and p.projectname like concat(concat('%', #{search.proname}), '%')
+            </if>
+            <if test="search.olcodice != null and search.olcodice != ''">
+                and m.ol_codice like concat(concat('%', #{search.olcodice}), '%')
+            </if>
+            <if test="search.arcodiec != null and search.arcodiec != ''">
+                and p.arcodice like concat(concat('%', #{search.arcodiec}), '%')
+            </if>
+            <if test="search.ardesc != null and search.ardesc != ''">
+                and p.ardesart like concat(concat('%', #{search.ardesc}), '%')
+            </if>
+            <if test="search.ardnum != null and search.ardnum != ''">
+                and p.arudm like concat(concat('%', #{search.ardnum}), '%')
+            </if>
+            <if test="search.sta != null and search.sta != ''">
+                and m.ol_status=#{search.sta}
+            </if>
+        </where>
+        order by m.ol_dtinprv
+    </select>
+
+    <select id="getManuOrderListadmin" resultType="com.example.demo.production.model.ManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname deptno,d.name deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno pbatchno,
+        p.arweight,p.bomnum,p.lanum
+        from ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        left join znzz_szf.org_department d on d.code=p.deptname
+        <where>
+            m.rc_id is not null
+            <if test="search.proname != null and search.proname != ''">
+                and p.projectname like concat(concat('%', #{search.proname}), '%')
+            </if>
+            <if test="search.olcodice != null and search.olcodice != ''">
+                and p.scnum like concat(concat('%', #{search.olcodice}), '%')
+            </if>
+            <if test="search.arcodiec != null and search.arcodiec != ''">
+                and p.arcodice like concat(concat('%', #{search.arcodiec}), '%')
+            </if>
+            <if test="search.ardesc != null and search.ardesc != ''">
+                and p.ardesart like concat(concat('%', #{search.ardesc}), '%')
+            </if>
+            <if test="search.ardnum != null and search.ardnum != ''">
+                and p.arudm like concat(concat('%', #{search.ardnum}), '%')
+            </if>
+            <if test="search.sta != null and search.sta != ''">
+                and m.ol_status=#{search.sta}
+            </if>
+        </where>
+        order by m.ol_dtinprv
+    </select>
+
+    <select id="getManuOrderByID" resultType="com.example.demo.production.model.ManuOrderModel">
+        select m.*,p.projectno,p.projectname,p.partnum,
+        p.rounter,p.arcodice,p.arudm,p.ardesart,
+        p.ctcodice,p.bomurl,p.objectcode,
+        p.weights,p.lotno,p.boatcheck,p.deptname,
+        p.ciclicodice,p.yxj,p.bomorder,p.batchno,
+        p.arweight,p.bomnum,p.lanum
+        from ws_manubatchs m
+        left join sc_planorders p on p.id=m.rc_id
+        <where>
+            m.ol_id=#{id}
+        </where>
+    </select>
+
+    <!--/设备任务状态信息-->
+    <select id="getInfo" parameterType="String" resultType="Map">
+        select p.scnum Rc_Codice ,  --订单号
+                r.la_codseq La_Codseq ,--工序号
+                sysdate State_Time ,--系统时间戳
+                r.receive_man Get_Number , --领工人工号
+                r.la_id La_id ,    --工序任务id
+                w.ol_codice Ol_codice , --批次号
+                r.ma_codice , --设备编码
+                r.checkbef_startdate  checkBef_startDate , --自检开始时间
+                r.checkzj_jyy_startdate checkZJ_jyy_startDate ,--检验员点击专检时间
+                r.good_qty , --合格数量
+                r.check_man --专检人工号
+        from ws_manubatchs w
+        left join sc_planorders p on w.rc_id=p.id
+        left join ws_orderjobs r on w.ol_codice=r.ol_codice
+        left join bas_device d on r.ma_codice=d.deviceid
+        WHERE   r.la_id = #{laId}
+    </select>
+
+    <select id="getApartByProject" resultType="com.example.demo.production.model.ManuApartsModel">
+        select sp.arudm,sp.ardesart,nvl(sp.arcodice,'-') arcodice,sp.deptname deptno,
+        sum(sp.qty) qty, 0 isnew,sp.codtconfprv,od.name deptname,wm.ol_codice olcodice
+        from ws_manubatchs wm
+        left join sc_planorders sp on sp.id=wm.rc_id
+        left join znzz_szf.org_department od on od.code=sp.deptname
+        WHERE sp.projectno=#{pronum}
+        group by sp.arudm,sp.ardesart,nvl(sp.arcodice,'-'),sp.deptname,od.name,sp.codtconfprv,wm.ol_codice
+        order by sp.ardesart
+    </select>
+    
+    <insert id="insOrderJobs">
+          INSERT  INTO WS_ORDERJOBS
+                ( ol_codice , la_codseq , op_codice , tb_codice , cicli_codice , ma_codice , cl_codice , la_qntprv ,
+                  la_orelprv ,  la_oreaprv , la_oremprv , la_addprv , la_note , la_tipolav , la_qntcnf , la_priorita ,
+                  la_qntbch , la_dtinprv , la_dtfiprv , cp_attribute , cp_Is_key , cp_ra_re_time ,
+                  cp_ra_time , cp_pc_re_time , cp_pc_time , cp_flag , cp_synergic , NC , la_status , La_content ,
+                  departmentNo , dataNum , stage , prepare_status , Stop_Status , LA_Image , XJ_Status , parent_la_codseq ,
+                  fm_status , m_status , Allow_Flag , Check_feed , Check_Man , move_Men , SNODEID , check_group ,
+                  FG_times , RepairList_No , la_changeNote )
+                SELECT   #{newolcodice} , la.la_codseq , la.op_codice , la.tb_codice , la.cicli_codice , la.ma_codice , la.cl_codice ,
+                          la.la_qntprv , la.la_orelprv , la.la_oreaprv , la.la_oremprv , la.la_addprv , la.la_note , la.la_tipolav , #{badqty},
+                          la.la_priorita , la.la_qntbch ,  la.la_dtinprv , la.la_dtfiprv , la.cp_attribute , la.cp_Is_key ,
+                        la.cp_ra_re_time , la.cp_ra_time , la.cp_pc_re_time , la.cp_pc_time , la.cp_flag , la.cp_synergic , la.NC , '05' ,
+                        la.La_content , la.departmentNo , la.dataNum , la.stage , la.prepare_status , la.Stop_Status , la.LA_Image , la.XJ_Status ,
+                        la.parent_la_codseq , la.fm_status , la.m_status ,la.Allow_Flag , la.Check_feed , la.Check_Man , la.move_Men ,
+                        la.SNODEID , la.check_group , la.FG_times , la.RepairList_No , '报废补投'
+                FROM    WS_ORDERJOBS la
+                INNER JOIN ws_manubatchs ol ON la.OL_CODICE = ol.OL_CODICE
+                WHERE   ol.OL_CODICE = #{oldolcodice}
+    </insert>
+
+    <insert id="insBom">
+        INSERT  INTO TEC_BOM
+                ( ARFIGLIO , PARENTID , DBQTANEC , DBJNUM , ERPWAR , ISFLAG , BOMCODE , ARUDM , ARDESART , TECVERSIONID ,
+                  JLDW , ISVIRTUAL , MATERIALSIZE , MATERIALQTY , ISREPAIR , CLPH , ISGENERAL , ISCHECK , APPLYDEPTMENT ,
+                  BTTYPE,BOMORDER )
+                SELECT  ld.ARFIGLIO , la2.la_id , ld.DBJNUM * #{badqty}, ld.DBJNUM , ld.ERPWAR , ld.ISFLAG , ld.BOMCODE , ld.ARUDM , ld.ARDESART ,
+                        ld.TECVERSIONID , ld.JLDW , ld.ISVIRTUAL , ld.MATERIALSIZE , ld.MATERIALQTY , '1' , ld.CLPH , ld.ISGENERAL , ld.ISCHECK ,
+                        ld.APPLYDEPTMENT , '10',ld.BOMORDER
+                FROM    TEC_BOM ld
+                INNER JOIN WS_ORDERJOBS la ON ld.LAID = la.LA_ID
+                INNER JOIN WS_MANUBATCHS ol ON la.OL_CODICE = ol.OL_CODICE
+                INNER JOIN WS_ORDERJOBS la2 ON la2.LA_CODSEQ = la.la_codseq AND la2.OL_CODICE = #{newolcodice}
+                WHERE  ol.ol_codice = #{oldolcodice} AND ld.ISFLAG = '0' AND la.cp_flag = '工序'
+    </insert>
+
+    <insert id="insLafafm">
+        INSERT  INTO WS_PROCESSTOOLS
+                ( SMID , TOOLID ,  QTY , ERPCODE , STATUS , TYPE ,
+                  CREATER, CREATETIME, REMARKS )
+                SELECT la2.la_id , ld.TOOLID,ld.QTY , ld.ERPCODE,
+                        ld.STATUS, ld.TYPE, #{userId}, SYSDATE, ld.REMARKS
+                FROM    WS_PROCESSTOOLS ld
+                        INNER JOIN WS_ORDERJOBS la ON ld.SMID = la.LA_ID
+                        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+                        INNER JOIN WS_ORDERJOBS la2 ON la2.la_codseq = la.la_codseq AND la2.ol_codice = #{newolcodice}
+                WHERE   ol.ol_codice = #{oldolcodice} AND ld.TYPE = '0'
+    </insert>
+
+    <insert id="insLapartOpInfo">
+        INSERT  INTO WS_PROCESSCHECK
+                ( LA_ID , TY , SEQ , REQUIRES , STANDARDS , MAXVAL , MINVAL , VAL , LX )
+                SELECT distinct  la2.la_id , ld.TY , ld.SEQ , ld.REQUIRES ,
+                  ld.STANDARDS , ld.MAXVAL , ld.MINVAL , ld.VAL , ld.LX
+                FROM    WS_PROCESSCHECK ld
+                        INNER JOIN WS_ORDERJOBS la ON ld.LA_ID = la.la_id
+                        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+                        INNER JOIN WS_ORDERJOBS la2 ON la2.la_codseq = la.la_codseq AND la2.ol_codice =  #{newolcodice}
+                WHERE   ol.ol_codice =  #{oldolcodice} AND ld.LX = '0'
+    </insert>
+</mapper>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.check.mapper.InspectionStandardItemMapper">
+
+
+    <select id="queryInspectionStandardItemList" parameterType="map" resultType="com.example.demo.check.entity.InspectionStandardItem">
+        select a.* from qms_inspection_standard_item a where a.stand_id = #{standId} order by a.sequence
+    </select>
+
+
+</mapper>

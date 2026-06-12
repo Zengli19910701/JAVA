@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aiControl.mapper.getInterfaceMapper">
+
+    <select id="queryInterfaceDataList" resultType="com.example.demo.aiControl.model.getInterfaceModel">
+        SELECT *
+        FROM [dbo].[MES_WEB_Log] t
+        where t.Title = (N''+ #{title} )
+        and DATEDIFF(day, #{stime},CreateDate)>0
+        and DATEDIFF(day, CreateDate, #{etime})>0
+    </select>
+
+    <!--添加日志记录-->
+    <insert id="insMesLogs" parameterType="String">
+      insert into MES_WEB_Log values(#{title},#{text},#{note},GETDATE(),'')
+    </insert>
+
+</mapper>

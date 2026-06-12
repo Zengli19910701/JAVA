@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.abnormal.mapper.AbnPersonlistMapper">
+
+    <select id="queryAbnPersonlistList" resultType="com.example.demo.abnormal.model.AbnPersonlistModel">
+        select * from UN_EXCEPTIONS
+        <where>
+            1=1
+            <if test="search.aStatus != null and search.aStatus != ''">
+                and (a_status like concat(concat('%', #{search.aStatus}), '%'))
+            </if>
+            <if test="search.aType != null and search.aType != ''">
+                and (a_type like concat(concat('%', #{search.aType}), '%'))
+            </if>
+            <if test="search.emDegree != null and search.emDegree != ''">
+                and (em_degree like concat(concat('%', #{search.emDegree}), '%'))
+            </if>
+            <if test="search.createUser != null and search.createUser != ''">
+                and (create_user like concat(concat('%', #{search.createUser}), '%'))
+            </if>
+            <if test="search.createTime != null and search.createTime != ''">
+                and (create_time like concat(concat('%', #{search.createTime}), '%'))
+            </if>
+            <if test="search.aNote != null and search.aNote != ''">
+                and (a_note like concat(concat('%', #{search.aNote}), '%'))
+            </if>
+            <if test="search.maCodice != null and search.maCodice != ''">
+                and (ma_codice like concat(concat('%', #{search.maCodice}), '%'))
+            </if>
+            <if test="search.laId != null and search.laId != ''">
+                and (la_id like concat(concat('%', #{search.laId}), '%'))
+            </if>
+            <if test="search.acceptUser != null and search.acceptUser != ''">
+                and (accept_user like concat(concat('%', #{search.acceptUser}), '%'))
+            </if>
+            <if test="search.acceptTime != null and search.acceptTime != ''">
+                and (accept_time like concat(concat('%', #{search.acceptTime}), '%'))
+            </if>
+            <if test="search.closeTime != null and search.closeTime != ''">
+                and (close_time like concat(concat('%', #{search.closeTime}), '%'))
+            </if>
+            <if test="search.stop != null and search.stop != ''">
+                and (stop like concat(concat('%', #{search.stop}), '%'))
+            </if>
+            <if test="search.dealNote != null and search.dealNote != ''">
+                and (deal_note like concat(concat('%', #{search.dealNote}), '%'))
+            </if>
+        </where>
+        order by create_time
+    </select>
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.LPG3300.mapper.Lpg3300devOpsPlanMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.LPG3300.entity.Lpg3300devOpsPlan">
+        <id property="repairId" column="REPAIR_ID" jdbcType="VARCHAR"/>
+        <result property="planId" column="PLAN_ID" jdbcType="VARCHAR"/>
+        <result property="devId" column="DEV_ID" jdbcType="VARCHAR"/>
+        <result property="state" column="STATE" jdbcType="VARCHAR"/>
+        <result property="planType" column="PLAN_TYPE" jdbcType="VARCHAR"/>
+        <result property="planCa" column="PLAN_CA" jdbcType="VARCHAR"/>
+        <result property="faultMode" column="FAULT_MODE" jdbcType="VARCHAR"/>
+        <result property="ehandbookId" column="EHANDBOOK_ID" jdbcType="VARCHAR"/>
+        <result property="ts" column="TS" jdbcType="DECIMAL"/>
+        <result property="startingTs" column="STARTING_TS" jdbcType="DECIMAL"/>
+        <result property="endingTs" column="ENDING_TS" jdbcType="DECIMAL"/>
+        <result property="initiator" column="INITIATOR" jdbcType="VARCHAR"/>
+        <result property="personInCharge" column="PERSON_IN_CHARGE" jdbcType="VARCHAR"/>
+        <result property="auditor" column="AUDITOR" jdbcType="VARCHAR"/>
+        <result property="authorizer" column="AUTHORIZER" jdbcType="VARCHAR"/>
+        <result property="taskType" column="TASK_TYPE" jdbcType="VARCHAR"/>
+        <result property="reminded" column="REMINDED" jdbcType="VARCHAR"/>
+        <result property="interval" column="INTERVAL" jdbcType="DECIMAL"/>
+        <result property="description" column="DESCRIPTION" jdbcType="VARCHAR"/>
+<!--        <result property="jobContents" column="job_contents" jdbcType="CLOB" javaType="java.lang.String"/>-->
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        REPAIR_ID,PLAN_ID,DEV_ID,
+        STATE,PLAN_TYPE,PLAN_CA,
+        FAULT_MODE,EHANDBOOK_ID,TS,
+        STARTING_TS,ENDING_TS,INITIATOR,
+        PERSON_IN_CHARGE,AUDITOR,AUTHORIZER,
+        TASK_TYPE,REMINDED,INTERVAL,
+        DESCRIPTION,JOB_CONTENTS
+    </sql>
+
+    <select id="getList" resultType="com.example.demo.LPG3300.model.Lpg3300devOpsPlanModel">
+        select * from LPG3300DEV_OPS_PLAN
+        <where>
+            1=1
+            <if test="stime != etime">
+                and ts &gt; #{stime}
+                and ts &lt; #{etime}
+            </if>
+        </where>
+        order by ts desc
+    </select>
+</mapper>

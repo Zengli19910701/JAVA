@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.device.mapper.DeviceMapper">
+
+    <select id="queryDeviceList" resultType="com.example.demo.device.model.DeviceModel">
+        select a.*,b.workshop_no,b.workshop_name,b.workshop_no||' '||b.workshop_name as workshop_combin from dev_device a
+        left join bas_workshop b on a.workshop_id = b.id
+        left join dev_device_type c on a.type_id = c.id
+        left join dev_device_category d on c.category_id = d.id
+        <where>
+            <if test="categoryId != null and categoryId != '' and (typeId == null or typeId == '')">
+                a.type_id in (select id from dev_device_type where category_id = #{categoryId})
+            </if>
+            <if test="typeId != null and typeId != ''">
+                a.type_id = #{typeId}
+            </if>
+            <if test="search!=null and search!=''">
+                and ( a.device_no like concat(concat('%', #{search}), '%')
+                or b.workshop_name like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="SelectSFEquipmentList" resultType="map">
+        select  a.ID AS "id" ,a.DEVICE_NAME  AS "workequipmentName",
+                DEVICE_FUNCTION AS "workequipmentAbility",to_number(8) AS "workequipmentSkill"
+                ,b.ID AS "workshopId" ,WORKTEAM_ID AS "workteamId"
+        FROM dev_device  a JOIN   bas_workshop   b on  a.workshop_id=b.ID
+
+    </select>
+
+    <select id="SelectEquipmentList" resultType="map">
+        select  ID AS id ,DEVICE_NAME as "WORKEQUIPMENT_NAME" FROM dev_device
+    </select>
+
+</mapper>

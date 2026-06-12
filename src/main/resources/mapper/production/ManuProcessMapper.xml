@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuProcessMapper">
+
+    <select id="getAllManuProcessList" resultType="com.example.demo.production.model.ManuProcessModel">
+        select sm.*, sp.projectname,sp.arcodice,wc.wcname,bt.testgroupname ckname,
+        od.name deptname,sp.ardesart
+        from WS_ORDERJOBS sm
+        left join ws_manubatchs wm on sm.ol_codice=wm.ol_codice
+        left join sc_planorders sp on sp.id=wm.rc_id
+        left join bas_workcenter wc on wc.wcno=sm.cl_codice
+        left join bas_testgroup bt on bt.testgroupno=sm.check_group
+        left join znzz_szf.org_department od on od.code=sm.departmentno
+        <where>
+            1=1
+            <if test="search.proname != null and search.proname != ''">
+                and sp.projectname like concat(concat('%', #{search.proname}), '%')
+            </if>
+            <if test="search.olcodice != null and search.olcodice != ''">
+                and sm.ol_codice like concat(concat('%', #{search.olcodice}), '%')
+            </if>
+            <if test="search.arcodiec != null and search.arcodiec != ''">
+                and sp.arcodice like concat(concat('%', #{search.arcodiec}), '%')
+            </if>
+            <if test="search.ardesc != null and search.ardesc != ''">
+                and sp.ardesart like concat(concat('%', #{search.ardesc}), '%')
+            </if>
+            <if test="search.wcno != null and search.wcno != ''">
+                and sm.cl_codice=#{search.wcno}
+            </if>
+            <if test="search.sta != null and search.sta != ''">
+                and sm.la_status=#{search.sta}
+            </if>
+            <if test="deptcode != null and deptcode != ''">
+                and sm.departmentno=#{deptcode}
+            </if>
+        </where>
+    </select>
+
+    <select id="getManuProcessList" resultType="com.example.demo.production.model.ManuProcessModel">
+        select sm.*, sp.projectname,sp.arcodice,wc.wcname,bt.testgroupname ckname,
+        sp.ardesart
+        from WS_ORDERJOBS sm
+        left join ws_manubatchs wm on sm.ol_codice=wm.ol_codice
+        left join sc_planorders sp on sp.id=wm.rc_id
+        left join bas_workcenter wc on wc.wcno=sm.cl_codice
+        left join bas_testgroup bt on bt.testgroupno=sm.check_group
+        <where>
+            sm.departmentno=#{deptcode}
+            and to_number(sm.la_status,'999') &lt; 20
+            and (sm.cp_synergic = '自制' or sm.cp_synergic is null or sm.cp_synergic='无' or sm.cp_synergic='')
+            <if test="search.proname != null and search.proname != ''">
+                and sp.projectname like concat(concat('%', #{search.proname}), '%')
+            </if>
+            <if test="search.olcodice != null and search.olcodice != ''">
+                and sm.ol_codice like concat(concat('%', #{search.olcodice}), '%')
+            </if>
+            <if test="search.arcodiec != null and search.arcodiec != ''">
+                and sp.arcodice like concat(concat('%', #{search.arcodiec}), '%')
+            </if>
+            <if test="search.ardesc != null and search.ardesc != ''">
+                and sp.ardesart like concat(concat('%', #{search.ardesc}), '%')
+            </if>
+            <if test="search.wcno != null and search.wcno != ''">
+                and sm.cl_codice=#{search.wcno}
+            </if>
+            <if test="search.sta != null and search.sta != ''">
+                and sm.la_status=#{search.sta}
+            </if>
+        </where>
+        order by sm.la_status
+    </select>
+
+    <select id="getManuProcessByID" resultType="com.example.demo.production.model.ManuProcessModel">
+        select *  from WS_ORDERJOBS
+        <where>
+            la_id=#{id}
+        </where>
+    </select>
+
+    <select id="getManuProcListByNum" resultType="com.example.demo.production.model.ManuProcessModel">
+        select sm.*,sp.projectname,sp.projectno,sp.arcodice,sp.ardesart ,w.wcname,t.testgroupname ckname,
+        case when instr(w.deptname,'液货')>0 then 1 when instr(w.deptname,'燃机')>0 then 1 else 0 end qkflag
+        from WS_ORDERJOBS sm
+        left join bas_devperson dp on dp.devnum=sm.ma_codice
+        left join ws_manubatchs wm on sm.ol_codice=wm.ol_codice
+        left join sc_planorders sp on sp.id=wm.rc_id
+        left join bas_workcenter w on w.wcno=sm.cl_codice
+        left join bas_testgroup t on t.testgroupno=sm.check_group
+        <where>
+            to_number(sm.la_status,'999') &lt; 45
+            and to_number(sm.la_status,'999') &gt; 10
+            and dp.personid=#{usernum}
+            <if test="search.co_descom != null and search.co_descom != ''">
+                and sp.projectname like concat(concat('%', #{search.co_descom}), '%')
+            </if>
+            <if test="search.ol_codice != null and search.ol_codice != ''">
+                and sm.ol_codice like concat(concat('%', #{search.ol_codice}), '%')
+            </if>
+            <if test="search.ar_codice != null and search.ar_codice != ''">
+                and sp.arcodice like concat(concat('%', #{search.ar_codice}), '%')
+            </if>
+            <if test="search.ar_desart != null and search.ar_desart != ''">
+                and sp.ardesart like concat(concat('%', #{search.ar_desart}), '%')
+            </if>
+            <if test="search.ma_desmac != null and search.ma_desmac != ''">
+                and sm.devname like concat(concat('%', #{search.ma_desmac}), '%')
+            </if>
+        </where>
+        order by sm.ol_codice,sm.la_codseq
+    </select>
+
+
+    <select id="getManuProcessByDevnum" parameterType="String" resultType="Date">
+        select nvl(max(la_dtfiprv),sysdate) etime
+        from WS_ORDERJOBS
+        <where>
+            ma_codice=#{devnum} and la_id != #{laid}
+        </where>
+    </select>
+
+    <select id="getApartGYByLJ" resultType="com.example.demo.production.model.ManuApartGYModel">
+        select wo.la_codseq sequence,wo.op_codice processnum, wo.opname processname,
+        wo.departmentno deptnum,od.name deptname,
+        wo.cl_codice wcnum, bw.wcname,
+        wo.cp_pc_time degs, 0 isnew
+        from ws_orderjobs wo
+        left join znzz_szf.org_department od on od.code=wo.departmentno
+        left join bas_workcenter bw on bw.wcno=wo.cl_codice
+        where wo.ol_codice=#{olcodice}
+    </select>
+
+    <update id="rollBackById" parameterType="String">
+        update WS_ORDERJOBS w set w.la_status='05',w.ma_codice='',w.devname='',
+        w.check_group='',w.la_dtinprv=null,w.la_dtfiprv=null,w.paigongren=''
+        where w.la_id=#{laid}
+    </update>
+
+    <update id="removeTimeById" parameterType="String">
+        update WS_ORDERJOBS w set w.check_group='',w.ma_codice='',w.devname='',w.la_dtinprv=null,w.la_dtfiprv=null
+        where w.la_id=#{laid}
+    </update>
+
+</mapper>

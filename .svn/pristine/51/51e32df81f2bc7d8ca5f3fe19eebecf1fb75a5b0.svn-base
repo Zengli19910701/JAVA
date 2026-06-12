@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.device.mapper.DayMaintenanceMapper">
+
+    <select id="queryDayMaintenanceList" resultType="com.example.demo.device.model.DayMaintenanceModel">
+        select  a.id as "id",
+        a.seq as "seq",
+        a.bynr as "bynr",
+        a.jcff  as "jcff",
+        a.gdzcbh as "gdzcbh",
+        a.xm  as "xm",
+        a.bz as "bz",
+        a.cjman as "cjman",
+        a.cjdate as "cjdate",
+        a.xgman as "xgman",
+        a.xgdate as "xgdate"
+        from T_DAYMODUL  a
+        <where>
+
+            <if test="gdzcbh != null and gdzcbh != ''">
+                a.gdzcbh = #{gdzcbh}
+            </if>
+            <if test="search!=null and search!=''">
+                and ( a.gdzcbh like concat(concat('%', #{search}), '%')
+                or a.gdzcmc like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

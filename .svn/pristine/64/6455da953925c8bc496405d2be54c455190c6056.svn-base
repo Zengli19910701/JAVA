@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.BOMMapper">
+
+    <select id="queryBOMTreeList" parameterType="String" resultType="com.example.demo.technology.model.BOMModel">
+        select a.*,
+        b.code as inventory_no,
+        b.inventory_name,
+        b.type as specifications,
+        b.is_self_made as isSelfmade,
+        b.main_unit,
+        d.inventory_name as parentInventoryName,
+        d.code as parentInventoryNo
+        from tec_bom a
+        left join bas_inventory b on a.inventory_id = b.id
+        left join tec_bom c on a.parent_id = c.id
+        left join bas_inventory d on d.id = c.inventory_id
+        <where>
+            a.tec_version_id = #{versionId}
+        </where>
+        order by decode(b.is_self_made,1,1,-1,2,0,3)
+    </select>
+
+    <select id="queryBOMSelfMadeTreeList" parameterType="String"
+            resultType="com.example.demo.technology.model.BOMModel">
+        select a.*,
+               b.code           as inventory_no,
+               b.inventory_name,
+               b.type           as specifications,
+               b.is_self_made   as isSelfmade,
+               d.inventory_name as parentInventoryName,
+               d.code           as parentInventoryNo
+        from tec_bom a
+                 left join bas_inventory b on a.inventory_id = b.id
+                 left join tec_bom c on a.parent_id = c.id
+                 left join bas_inventory d on d.id = c.inventory_id
+        where a.tec_version_id = #{versionId}
+          and b.is_self_made = 1
+    </select>
+
+    <select id="queryBomChildList" resultType="com.example.demo.technology.model.BOMModel">
+        select a.*,
+        b.code as inventory_no,
+        b.inventory_name,
+        b.type as specifications,
+        b.is_self_made as isSelfmade,
+        d.inventory_name as parentInventoryName,
+        d.code as parentInventoryNo
+        from tec_bom a
+        left join bas_inventory b on a.inventory_id = b.id
+        left join tec_bom c on a.parent_id = c.id
+        left join bas_inventory d on d.id = c.inventory_id
+        <where>a.tec_version_id = #{versionId}
+            and a.parent_id = #{parentId}
+            <if test="isSelfMade != null and isSelfMade.size() != 0">
+                and b.is_self_made in
+                <foreach collection="isSelfMade" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

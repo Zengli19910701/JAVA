@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.afterservice.mapper.AttendanceMapper">
+
+    <select id="queryAttendanceList" resultType="com.example.demo.afterservice.model.AttendanceModel">
+        SELECT a.*,area.area_name areaName,us.user_name userName,d.dept_name deptName
+        FROM spring_afterservice.t_attendance a
+        left join spring_afterservice.t_area_user_rel rel on rel.user_id = a.user_id
+        left join spring_afterservice.t_area area on area.area_id = rel.area_id
+        left join spring_base.t_user us on us.user_id = a.user_id
+        left join spring_base.t_deptment d on us.dept_id=d.dept_id
+        <where>
+            1=1
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (area.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and (d.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+            </if>
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (us.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (a.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                       and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by a.attendance_id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.afterservice.model.AttendanceModel">
+        SELECT a.*,area.area_name areaName,us.user_name userName,d.dept_name deptName
+        FROM spring_afterservice.t_attendance a
+        left join spring_afterservice.t_area_user_rel rel on rel.user_id = a.user_id
+        left join spring_afterservice.t_area area on area.area_id = rel.area_id
+        left join spring_base.t_user us on us.user_id = a.user_id
+        left join spring_base.t_deptment d on us.dept_id=d.dept_id
+        <where>
+            1=1
+            <if test="searchModel.areaName != null and searchModel.areaName != ''">
+                and (area.area_name like concat(concat('%', #{searchModel.areaName}), '%'))
+            </if>
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and (d.dept_name like concat(concat('%', #{searchModel.deptName}), '%'))
+            </if>
+            <if test="searchModel.userName != null and searchModel.userName != ''">
+                and (us.user_name like concat(concat('%', #{searchModel.userName}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (a.attendance_date between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                       and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by a.attendance_id desc
+    </select>
+
+</mapper>

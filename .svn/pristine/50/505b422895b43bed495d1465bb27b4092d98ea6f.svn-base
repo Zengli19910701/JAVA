@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.WorkHourMapper">
+
+    <select id="queryWeekWorkHourByYear" resultType="com.example.demo.production.entity.WorkHour">
+        select to_char(b.end_time, 'iw') AS coordinate_x, nvl(sum(a.work_hour), 0) as coordinate_y
+        from wip_task_end_user a
+                 left join wip_task_end b on a.task_id = b.task_id
+        where to_char(b.end_time, 'yyyy') = #{year}
+        group by to_char(b.end_time, 'iw')
+        order by to_char(b.end_time, 'iw')
+    </select>
+
+    <select id="queryMonthWorkHourByYear" resultType="com.example.demo.production.entity.WorkHour">
+        select to_char(b.end_time, 'MM') AS coordinate_x, nvl(sum(a.work_hour), 0) as coordinate_y
+        from wip_task_end_user a
+                 left join wip_task_end b on a.task_id = b.task_id
+        where to_char(b.end_time, 'yyyy') = #{year}
+        group by to_char(b.end_time, 'MM')
+        order by to_char(b.end_time, 'MM')
+    </select>
+
+    <select id="queryQuarterWorkHourByYear" resultType="com.example.demo.production.entity.WorkHour">
+        select to_char(b.end_time, 'Q') AS coordinate_x, nvl(sum(a.work_hour), 0) as coordinate_y
+        from wip_task_end_user a
+                 left join wip_task_end b on a.task_id = b.task_id
+        where to_char(b.end_time, 'yyyy') = #{year}
+        group by to_char(b.end_time, 'Q')
+        order by to_char(b.end_time, 'Q')
+    </select>
+
+    <select id="queryWorkHourByErpOrder" resultType="com.example.demo.production.entity.WorkHour">
+        select e.order_no as coordinate_x, nvl(sum(a.work_hour), 0) as coordinate_y
+        from wip_task_end_user a
+                 left join wip_task b on a.task_id = b.id
+                 left join sc_work_order c on b.work_order_id = c.id
+                 left join erp_order e on c.erp_order_id = e.id
+        where to_char(e.create_time, 'yyyy') = #{year}
+        group by e.order_no
+    </select>
+
+
+</mapper>

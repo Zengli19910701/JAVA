@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuNXinfosMapper">
+
+    <select id="getManuNXinfosList" resultType="com.example.demo.production.model.ManuNXinfosModel">
+        select sm.*,sp.la_codseq gxseq,sp.opname  gxname
+        from sc_manunxinfos sm
+        left join ws_orderjobs sp on sp.la_id=sm.smpid
+        <where>
+            sm.nxnum= #{nxnum}
+        </where>
+        order by sp.op_codice
+    </select>
+
+
+    <select id="getManuNXToERPList" resultType="com.example.demo.production.model.ManuNXinfosModel">
+        select m.*,sp.projectno,sp.scnum,sp.arudm,sp.weights,sp.partnum,
+        s.op_codice gxnum,s.la_codseq gxseq
+        from sc_manunxinfos m
+        left join WS_ORDERJOBS  s on s.la_id=m.smpid
+        left join WS_MANUBATCHS wm on wm.ol_codice=s.ol_codice
+        left join sc_planorders sp on sp.id=wm.rc_id
+        <where>
+            m.nxnum = #{nxnum}
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.record.mapper.RecordMainMapper">
+
+    <select id="queryRecordMainList" resultType="com.example.demo.record.model.RecordMainModel">
+        select m.*
+        from RECORD_MAIN m
+        <where>
+            1=1
+            <if test="searchModel.jlbmc != null and searchModel.jlbmc != ''">
+                and (m.jlbmc like concat(concat('%', #{searchModel.jlbmc}), '%'))
+            </if>
+            <if test="searchModel.billnum != null and searchModel.billnum != ''">
+                and (m.billnum like concat(concat('%', #{searchModel.billnum}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (m.CREATETIME between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                  and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by m.CREATETIME desc
+    </select>
+
+    <select id="queryRecordList" resultType="com.example.demo.record.model.RecordMainModel">
+        select m.*
+        from RECORD_MAIN m
+        <where>
+            1=1
+            <if test="searchModel.ismodel == 1">
+                and (m.billnum like concat('MB', '%'))
+            </if>
+            <if test="searchModel.ismodel == 0">
+                and (m.billnum like concat('DJ', '%'))
+            </if>
+            <if test="searchModel.jlbmc != null and searchModel.jlbmc != ''">
+                and (m.jlbmc like concat(concat('%', #{searchModel.jlbmc}), '%'))
+            </if>
+            <if test="searchModel.billnum != null and searchModel.billnum != ''">
+                and (m.billnum like concat(concat('%', #{searchModel.billnum}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (m.CREATETIME between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by m.CREATETIME desc
+    </select>
+
+</mapper>

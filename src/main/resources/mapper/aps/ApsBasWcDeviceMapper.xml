@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.aps.mapper.ApsBasWcDeviceMapper">
+
+
+    <!--<select id="queryBasWorkcendevList" resultType="com.example.demo.aps.model.ApsBasWcDeviceModel">-->
+        <!--SELECT c.id,f.ma_codice as "maCodice",f.ma_desmac as "ma_desmac",d.cl_codice as "clCodice",d.cl_descdl as "clDescdl"-->
+        <!--FROM CD_FM c LEFT JOIN FMacchine f ON c.ma_codice=f.ma_codice LEFT JOIN CentriDiLavoro d ON c.cl_codice=d.cl_codice-->
+        <!--<where>-->
+            <!--1=1-->
+            <!--<if test="search != null and search != ''">-->
+                <!--and (id like '%'+ #{search} + '%'-->
+                <!--or c.ma_codice  like '%'+ #{search} + '%'-->
+                <!--or f.ma_desmac  like '%'+ #{search} + '%'-->
+                <!--or d.cl_codice  like '%'+ #{search} + '%'-->
+                <!--or d.cl_descdl  like '%'+ #{search} + '%'-->
+                <!--)-->
+            <!--</if>-->
+        <!--</where>-->
+    <!--</select>-->
+    <select id="queryBasWorkcendevList" resultType="com.example.demo.aps.model.ApsBasWcDeviceModel">
+         select id,DEVNUM as "maCodice",DEVNAME as "ma_desmac",WCNO as "clCodice",WCNAME as "clDescdl" from BAS_WORKDEV
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (id like '%'+ #{search} + '%'
+                or c.ma_codice  like '%'+ #{search} + '%'
+                or f.ma_desmac  like '%'+ #{search} + '%'
+                or d.cl_codice  like '%'+ #{search} + '%'
+                or d.cl_descdl  like '%'+ #{search} + '%'
+                )
+            </if>
+        </where>
+    </select>
+    <select id="queryBasWorkcendevStaffList" resultType="com.example.demo.aps.model.ApsBasDeviceModel">
+        select * from APS_BAS_DEVICE
+        LEFT JOIN  APS_BAS_WORKDEV on APS_BAS_WORKDEV.DEVNUM=APS_BAS_DEVICE.DEVICEID
+        left join APS_BAS_WORKCENTER on APS_BAS_WORKCENTER.WCNO=APS_BAS_WORKDEV.WCNO
+        <where>
+            APS_BAS_WORKCENTER.ID= #{basTeamId}
+        </where>
+    </select>
+    <select id="queryCDFM" resultType="com.example.demo.aps.entity.ApsBasWcDevice">
+        SELECT * FROM CD_FM
+        <where>
+            id = #{id}
+        </where>
+    </select>
+
+    <insert id="insertCDFM" >
+        INSERT INTO CD_FM  ( cl_codice, ma_codice)  VALUES  ( #{clcodice},#{macodice})
+    </insert>
+
+</mapper>

@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.inventoryQueryMapper">
+
+    <select id="getTList" parameterType="com.example.demo.storage.model.materialSerchModel"
+            resultType="com.example.demo.storage.model.materialOutModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        SELECT distinct SL.ERP_CODE ,
+        CASE WHEN SL.LASTTIME IS NULL
+        OR SL.LASTTIME = '' THEN SL.CREATETIME
+        ELSE SL.LASTTIME
+        END LASTTIME ,
+        SL.DEPARTMENT,
+        SL.CO_CODICE ,
+        BP.PROJECT_NAME,
+        SL.LASTTIME as CREATE_DATE ,
+        SL.M_NAME ,
+        ERP.AR_CODICE ,
+        OD.NAME,
+        ERP.GGXH ,
+        CASE WHEN ERP.AR_CODICE IS NULL
+        OR ERP.AR_CODICE = '' THEN ERP.GGXH
+        ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KF.WH_NAME ,
+        SL.PS_NAME ,
+        SL.QTY ,
+        SL.WH_ID,
+        SL.OL_CODICE,
+        KUWEI.PS_NOTE,
+        KUWEI.k_type
+        FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS SL
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = SL.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG KF ON KF.WH_ID = SL.WH_ID
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = SL.ps_name
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT BP ON BP.PROJECT_NO=SL.CO_CODICE
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT OD ON OD.CODE=SL.DEPARTMENT
+        WHERE SL.QTY>0
+        AND (SL.WH_ID LIKE concat(concat('%', #{fsearchModel.wllb}), '%') OR SL.WH_ID LIKE concat(concat('%', #{fsearchModel.WHID}), '%'))
+        <if test="fsearchModel.DEPARTMENT != null and fsearchModel.DEPARTMENT != ''">
+            AND SL.DEPARTMENT LIKE concat(concat('%', #{fsearchModel.DEPARTMENT}), '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND SL.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND ERP.GGXH LIKE concat(concat('%', #{fsearchModel.GGXH}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND SL.ERP_CODE LIKE concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+            AND SL.PS_NAME LIKE concat(concat('%', #{fsearchModel.PSNAME}), '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+    </select>
+
+    <select id="totalTList" parameterType="com.example.demo.storage.model.materialSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT distinct SL.ERP_CODE ,
+        CASE WHEN SL.LASTTIME IS NULL
+        OR SL.LASTTIME = '' THEN SL.CREATETIME
+        ELSE SL.LASTTIME
+        END LASTTIME ,
+        SL.DEPARTMENT,
+        SL.CO_CODICE ,
+        BP.PROJECT_NAME,
+        SL.LASTTIME as CREATE_DATE ,
+        SL.M_NAME ,
+        ERP.AR_CODICE ,
+        OD.NAME,
+        ERP.GGXH ,
+        CASE WHEN ERP.AR_CODICE IS NULL
+        OR ERP.AR_CODICE = '' THEN ERP.GGXH
+        ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KF.WH_NAME ,
+        SL.PS_NAME ,
+        SL.QTY ,
+        SL.WH_ID,
+        SL.OL_CODICE,
+        KUWEI.PS_NOTE,
+        KUWEI.k_type
+        FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS SL
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = SL.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG KF ON KF.WH_ID = SL.WH_ID
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = SL.ps_name
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT BP ON BP.PROJECT_NO=SL.CO_CODICE
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT OD ON OD.CODE=SL.DEPARTMENT
+        WHERE SL.QTY>0
+        AND (SL.WH_ID LIKE concat(concat('%', #{fsearchModel.wllb}), '%') OR SL.WH_ID LIKE concat(concat('%', #{fsearchModel.WHID}), '%'))
+        <if test="fsearchModel.DEPARTMENT != null and fsearchModel.DEPARTMENT != ''">
+            AND SL.DEPARTMENT LIKE concat(concat('%', #{fsearchModel.DEPARTMENT}), '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND SL.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND ERP.GGXH LIKE concat(concat('%', #{fsearchModel.GGXH}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND SL.ERP_CODE LIKE concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+            AND SL.PS_NAME LIKE concat(concat('%', #{fsearchModel.PSNAME}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="getdetailList" parameterType="com.example.demo.storage.model.materialSerchModel"
+            resultType="com.example.demo.storage.model.materialOutPreModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        SELECT distinct
+        BP.PROJECT_NAME ,
+        KFMX.DEPARTMENT ,
+        WC.WH_NAME ,
+        KFMX.ERP_CODE ,
+        KFMX.CREATE_DATE ,
+        KFMX.CREATE_USER ,
+        CASE WHEN KFMX.DGJ_Out_status = 7 THEN N'领料入库'
+        WHEN KFMX.DGJ_Out_status = 4 THEN N'归还入库'
+        WHEN KFMX.DGJ_Out_status = 9 THEN N'完工入库'
+        WHEN KFMX.DGJ_Out_status = 8
+        AND KFMX.WS_STATUS = 1 THEN N'流转入库'
+        WHEN KFMX.DGJ_Out_status = 8
+        AND KFMX.WS_STATUS = 2 THEN N'流转出库'
+        WHEN KFMX.DGJ_Out_status = 6 THEN N'修磨入库'
+        WHEN KFMX.DGJ_Out_status = 10 THEN N'发料出库'
+        WHEN KFMX.DGJ_Out_status = 0 AND KFMX.WS_STATUS = 2 THEN N'常规出库'
+        WHEN KFMX.DGJ_Out_status = 3 AND KFMX.WS_STATUS = 2 THEN N'领用出库'
+        WHEN KFMX.DGJ_Out_status = 2 AND KFMX.WS_STATUS = 2 THEN N'借用出库'
+        WHEN KFMX.DGJ_Out_status = 4 AND KFMX.WS_STATUS = 1 THEN N'归还入库'
+        WHEN KFMX.DGJ_Out_status = 11 AND KFMX.WS_STATUS = 1 THEN N'盘点入库'
+        WHEN KFMX.DGJ_Out_status = 11 AND KFMX.WS_STATUS = 2 THEN N'盘点出库'
+        WHEN KFMX.DGJ_Out_status = 7 AND KFMX.WS_STATUS = 1 THEN N'领料入库'
+        WHEN KFMX.DGJ_Out_status = 7 AND KFMX.WS_STATUS = 2 THEN N'领料出库'
+        ELSE N'常规入库'
+        END OUT_STATUS ,
+        KFMX.DGJ_OUT_STATUS ,
+        KFMX.QTY ,
+        KFMX.PS_NAME ,
+        ERP.M_Name ,
+        KFMX.WH_ID,
+        KFMX.CO_CODICE,
+        CASE WHEN ERP.AR_CODICE IS NULL
+        OR ERP.AR_CODICE = '' THEN ERP.GGXH
+        ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KFMX.OL_CODICE ,
+        KFMX.FS_USER ,
+        KFMX.WS_ID ,
+        KFMX.AR_CODICE,
+        KFMX.ORDER_WMS
+        FROM ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT BP ON BP.PROJECT_NO = KFMX.CO_CODICE
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT OD ON OD.CODE = KFMX.DEPARTMENT
+        WHERE KFMX.ISPREVIEW = 2 AND KFMX.ISVALUE = 1 and (KFMX.ISRK is NULL or KFMX.ISRK != 0 )
+        <if test="fsearchModel.wllb != null and fsearchModel.wllb != ''">
+            AND KFMX.WH_ID LIKE concat(concat('%', #{fsearchModel.wllb}), '%')
+        </if>
+        <if test="fsearchModel.PSNOTE != null and fsearchModel.PSNOTE != ''">
+            AND KUWEI.PS_NOTE LIKE concat(concat('%', #{fsearchModel.PSNOTE}), '%')
+        </if>
+        <if test="fsearchModel.DEPARTMENT != null and fsearchModel.DEPARTMENT != ''">
+            AND KFMX.DEPARTMENT LIKE concat(concat('%', #{fsearchModel.DEPARTMENT}), '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND ERP.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND ERP.GGXH LIKE concat(concat('%', #{fsearchModel.GGXH}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND KFMX.ERP_CODE LIKE concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+            AND KFMX.PS_NAME LIKE concat(concat('%', #{fsearchModel.PSNAME}), '%')
+        </if>
+        <if test="fsearchModel.CREATEUSER != null and fsearchModel.CREATEUSER != ''">
+            AND KFMX.CREATE_USER LIKE concat(concat('%', #{fsearchModel.CREATEUSER}), '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND KFMX.FS_USER LIKE concat(concat('%', #{fsearchModel.FSUSER}), '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+        ORDER BY DEPARTMENT,WH_ID,ERP_CODE,CREATE_DATE
+    </select>
+
+    <select id="totaldetailList" parameterType="com.example.demo.storage.model.materialSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT distinct
+        BP.PROJECT_NAME ,
+        KFMX.DEPARTMENT ,
+        WC.WH_NAME ,
+        KFMX.ERP_CODE ,
+        KFMX.CREATE_DATE ,
+        KFMX.CREATE_USER ,
+        CASE WHEN KFMX.DGJ_Out_status = 7 THEN N'领料入库'
+        WHEN KFMX.DGJ_Out_status = 4 THEN N'归还入库'
+        WHEN KFMX.DGJ_Out_status = 9 THEN N'完工入库'
+        WHEN KFMX.DGJ_Out_status = 8
+        AND KFMX.WS_STATUS = 1 THEN N'流转入库'
+        WHEN KFMX.DGJ_Out_status = 8
+        AND KFMX.WS_STATUS = 2 THEN N'流转出库'
+        WHEN KFMX.DGJ_Out_status = 6 THEN N'修磨入库'
+        WHEN KFMX.DGJ_Out_status = 10 THEN N'发料出库'
+        WHEN KFMX.DGJ_Out_status = 0 AND KFMX.WS_STATUS = 2 THEN N'常规出库'
+        WHEN KFMX.DGJ_Out_status = 11 AND KFMX.WS_STATUS = 1 THEN N'盘点入库'
+        WHEN KFMX.DGJ_Out_status = 11 AND KFMX.WS_STATUS = 2 THEN N'盘点出库'
+        ELSE N'常规入库'
+        END OUT_STATUS ,
+        KFMX.DGJ_OUT_STATUS ,
+        KFMX.QTY ,
+        KFMX.PS_NAME ,
+        ERP.M_Name ,
+        KFMX.WH_ID,
+        CASE WHEN ERP.AR_CODICE IS NULL
+        OR ERP.AR_CODICE = '' THEN ERP.GGXH
+        ELSE ERP.AR_CODICE
+        END virtual_GGXH ,
+        KFMX.OL_CODICE ,
+        KFMX.FS_USER ,
+        KFMX.WS_ID ,
+        ERP.AR_CODICE,
+        KFMX.ORDER_WMS
+        FROM ZNZZ_SZF_A.ST_STOCKINFO KFMX
+        INNER JOIN ZNZZ_SZF_A.ST_MATERIALQCODE ERP ON ERP.ERP_Code = KFMX.ERP_Code
+        LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KUWEI ON KUWEI.ps_name = KFMX.ps_name
+        LEFT JOIN ZNZZ_SZF_A.ST_STORECONFIG WC ON WC.WH_ID = KFMX.wh_Id
+        LEFT JOIN ZNZZ_SZF_A.BD_PROJECT BP ON BP.PROJECT_NO = KFMX.CO_CODICE
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT OD ON OD.CODE = KFMX.DEPARTMENT
+        WHERE KFMX.ISPREVIEW = 2 AND KFMX.ISVALUE = 1 and (KFMX.ISRK is NULL or KFMX.ISRK != 0 )
+        <if test="fsearchModel.wllb != null and fsearchModel.wllb != ''">
+            AND KFMX.WH_ID LIKE concat(concat('%', #{fsearchModel.wllb}), '%')
+        </if>
+        <if test="fsearchModel.PSNOTE != null and fsearchModel.PSNOTE != ''">
+            AND KUWEI.PS_NOTE LIKE concat(concat('%', #{fsearchModel.PSNOTE}), '%')
+        </if>
+        <if test="fsearchModel.DEPARTMENT != null and fsearchModel.DEPARTMENT != ''">
+            AND KFMX.DEPARTMENT LIKE concat(concat('%', #{fsearchModel.DEPARTMENT}), '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND ERP.M_NAME LIKE concat(concat('%', #{fsearchModel.MNAME}), '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND ERP.GGXH LIKE concat(concat('%', #{fsearchModel.GGXH}), '%')
+        </if>
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND KFMX.ERP_CODE LIKE concat(concat('%', #{fsearchModel.ERPCODE}), '%')
+        </if>
+        <if test="fsearchModel.PSNAME != null and fsearchModel.PSNAME != ''">
+            AND KFMX.PS_NAME LIKE concat(concat('%', #{fsearchModel.PSNAME}), '%')
+        </if>
+        <if test="fsearchModel.CREATEUSER != null and fsearchModel.CREATEUSER != ''">
+            AND KFMX.CREATE_USER LIKE concat(concat('%', #{fsearchModel.CREATEUSER}), '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND KFMX.FS_USER LIKE concat(concat('%', #{fsearchModel.FSUSER}), '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="getnow" resultType="String">
+        select sysdate FROM dual
+    </select>
+
+    <select id="getDepart" resultType="map">
+        SELECT DISTINCT CODE AS DEPARTMENT ,NAME AS DEPARTMENTN FROM ZNZZ_SZF.ORG_DEPARTMENT WHERE PARENT_ID='0'
+    </select>
+
+    <select id="selectFSUsern" parameterType="String" resultType="map">
+       SELECT CODE AS FSUser, (NAME || '(' || CODE || ')') AS FSUsern FROM ZNZZ_SZF.BD_PERSON_DOC  where IS_DELETE=0
+    </select>
+
+    <select id="getwsid" parameterType="String" resultType="map">
+        SELECT WS_ID,WS_STATUS FROM
+       (SELECT   WS_ID,WS_STATUS FROM ZNZZ_SZF_A.ST_STOCKINFO WHERE WH_ID=#{param1} AND DEPARTMENT=#{param2}
+        AND PS_NAME=#{param3} AND CO_CODICE=#{param4} AND ERP_CODE=#{param5} AND ISVALUE = 1 AND ISPREVIEW = 2 ORDER BY CREATE_DATE DESC)
+       WHERE ROWNUM=1
+    </select>
+
+    <update id="upLOSTOCKTOTALS">
+        UPDATE ZNZZ_SZF_A.ST_LOSTOCKTOTALS SET QTY=QTY-#{param1},LASTTIME=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss')
+         WHERE  WH_ID=#{param3} AND DEPARTMENT=#{param4}
+        AND PS_NAME=#{param5} AND CO_CODICE=#{param6} AND ERP_CODE=#{param7}
+    </update>
+
+    <update id="upLOSTOCKTOTALS2">
+        UPDATE ZNZZ_SZF_A.ST_LOSTOCKTOTALS SET QTY=QTY+#{param1},LASTTIME=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss')
+         WHERE  WH_ID=#{param3} AND DEPARTMENT=#{param4}
+        AND PS_NAME=#{param5} AND CO_CODICE=#{param6} AND ERP_CODE=#{param7}
+    </update>
+
+    <update id="upSTOCKTOTALS">
+        UPDATE ZNZZ_SZF_A.ST_STOCKTOTALS SET QTY=QTY-#{param1},LAST_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  AR_CODICE=#{param3} AND DEPARTMENT=#{param4} AND WH_ID=#{param5}
+    </update>
+
+    <update id="upSTOCKTOTALS2">
+        UPDATE ZNZZ_SZF_A.ST_STOCKTOTALS SET QTY=QTY+#{param1},LAST_DATE=TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),ISPREVIEW=1
+         WHERE  AR_CODICE=#{param3} AND DEPARTMENT=#{param4} AND WH_ID=#{param5}
+    </update>
+
+    <update id="uppreSTOCKINFO">
+        UPDATE ZNZZ_SZF_A.ST_STOCKINFO SET ISVALUE=0,RESCINDMAN=#{userId},RESCINDDATE=TO_DATE(#{nowdate}, 'yyyy-mm-dd hh24:mi:ss') WHERE WS_ID=#{wsId}
+    </update>
+
+    <select id="gethslist" parameterType="com.example.demo.storage.model.hsSerchModel"
+            resultType="com.example.demo.storage.model.RecoverinfoModel">
+        select distinct * from ST_RECOVERINFO
+        WHERE BMBM = #{fsearchModel.DEPARTMENT}
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND ERP_CODE LIKE  concat(concat('%', #{fsearchModel.ERPCODE}, '%')
+        </if>
+        <if test="fsearchModel.WLBM != null and fsearchModel.WLBM != ''">
+            AND WLBM LIKE  concat(concat('%', #{fsearchModel.WLBM}, '%')
+        </if>
+        <if test="fsearchModel.WLMC != null and fsearchModel.WLMC != ''">
+            AND WLMC LIKE  concat(concat('%', #{fsearchModel.WLMC}, '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND HSRGH LIKE  concat(concat('%', #{fsearchModel.FSUSER}, '%')
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.NowStorageMapper">
+    <resultMap type="com.example.demo.storage.entity.NowStorage" id="NowStorageMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryNowStorageList" parameterType="map" resultType="com.example.demo.storage.model.NowStorageModel">
+             SELECT t.autoid,t.cinvcode,n.cinvname,t.iquantity,w.cwhname
+                FROM currentstock t
+                left join inventory n on t.cinvcode=n.cinvcode
+                left join Warehouse w on t.cwhcode=w.cwhcode
+                <where>
+                    <if test="search != null and search != ''">
+                        n.cinvcode like concat(concat('%', #{search}), '%')
+                        or n.cinvname like concat(concat('%', #{search}), '%')
+                        or w.cwhname like concat(concat('%', #{search}), '%')
+                    </if>
+                </where>
+                group by t.autoid,t.cinvcode,n.cinvname,t.iquantity,w.cwhname
+
+
+    </select>
+
+    <select id="totalNowStorage" parameterType="map" resultType="Integer">
+        select count (*) from (
+        SELECT t.cinvcode,n.cinvname,t.iquantity,w.cwhname
+        FROM currentstock t
+        left join inventory n on t.cinvcode=n.cinvcode
+        left join Warehouse w on t.cwhcode=w.cwhcode
+        <where>
+            <if test="search != null and search != ''">
+                n.cinvcode like concat(concat('%', #{search}), '%')
+                or n.cinvname like concat(concat('%', #{search}), '%')
+                or w.cwhname like concat(concat('%', #{search}), '%')
+            </if>
+        </where>
+        group by t.cinvcode,n.cinvname,t.iquantity,w.cwhname
+        ) tt
+    </select>
+
+
+    <select id="findNowStorageDetailListByInventoryId" parameterType="map" resultType="com.example.demo.storage.model.NowStorageDetailModel">
+        select a.id,a.amount_of_stock,b.batch_no,b.storage_code,b.location_code,b.submit_user_name,b.submit_time,b.remarks,c.in_storage_no,d.room_no || ' '||d.room_name as room_name,
+        e.code || ' ' ||e.inventory_name as inventory_name,e.main_unit,e.attribute_flag from st_nowstorage a
+        left join st_instorage_detail b on a.instorage_detail_id = b.id
+        left join st_instorage c on b.instorage_id = c.id
+        left join st_storageroom d on c.room_id = d.id
+        left join bas_inventory e on b.inventory_id = e.id
+        <where>
+            b.inventory_id = #{inventoryId}
+            <if test="roomId!=null and roomId!=''">
+                and d.id = #{roomId}
+            </if>
+        </where>
+        order by b.submit_time
+    </select>
+
+    <update id="updateNo">
+       update st_nowstorage
+       <set>
+        <if test="amount_of_stock != null and amount_of_stock != ''">
+        amount_of_stock = #{amount_of_stock}
+        </if>
+       </set>
+        where instorage_detail_id = #{instorage_detail_id}
+    </update>
+
+    <select id="selectStock" resultType="integer">
+            SELECT amount_of_stock from st_nowstorage
+    <where>
+            instorage_detail_id = #{instorage_detail_id}
+    </where>
+    </select>
+</mapper>

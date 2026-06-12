@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasProcessTypeMapper">
+
+    <select id="queryBasProcessTypeList" resultType="com.example.demo.basic.model.BasProcessTypeModel">
+        select * from BAS_PROCESSTYPE
+        <where>
+            hideflag = '0'
+        </where>
+        order by fnumber
+    </select>
+
+</mapper>

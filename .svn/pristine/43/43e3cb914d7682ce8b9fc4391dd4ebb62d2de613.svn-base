@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.aps.mapper.ApsDhtMapper">
+ <select id="SaveShowList" resultType="java.util.HashMap" >
+    select id as "idflag",bomid as "id",     to_char(REALSTARTTIME,'dd-MM-yyyy HH24:mi:ss') AS "REALSTARTTIME" , to_char(REALOVERTIME,'dd-MM-yyyy HH24:mi:ss') AS "REALOVERTIME" , NAME AS "name",orderno  as "order" , orderid|| PROCESSNAME  as "text",PAICHANGFLAG as "FLAG" ,PROGRESS as "progress",
+    to_char(START_DATE,'dd-MM-yyyy HH24:mi:ss') as "start_date",duration as "duration" ,parent as "parent", to_char(end_date,'dd-MM-yyyy HH24:mi:ss') as "end_date",
+    NVL(WORKEQUIPMENTID, '') as WORKEQUIPMENTID,NVL(WORKTEAMID, '') as WORKTEAMID, WORKSHOPID as  WORKSHOPID,to_char(DEADLINE,'dd-MM-yyyy HH24:mi:ss')  as "deadline"
+    from APS_DHT
+
+</select>
+    <select id="SaveShowList" resultType="java.util.HashMap" parameterType="String">
+        select id as "idflag",bomid as "id",     to_char(REALSTARTTIME,'dd-MM-yyyy HH24:mi:ss') AS "START_DATE" , to_char(REALOVERTIME,'dd-MM-yyyy HH24:mi:ss') AS "end_date" , NAME AS "name",orderno  as "order" , orderid|| PROCESSNAME  as "text",PAICHANGFLAG as "FLAG" ,PROGRESS as "progress",
+        to_char(START_DATE,'dd-MM-yyyy HH24:mi:ss') as "REALSTARTTIME",duration as "duration" ,parent as "parent", to_char(end_date,'dd-MM-yyyy HH24:mi:ss') as "REALOVERTIME",
+        NVL(WORKEQUIPMENTID, '') as WORKEQUIPMENTID,NVL(WORKTEAMID, '') as WORKTEAMID, WORKSHOPID as  WORKSHOPID,to_char(DEADLINE,'yyyy-MM-dd HH24:mi:ss')  as "deadline"
+        from APS_DHT
+    </select>
+
+    <select id="SaveShowListByOrder" resultType="java.util.HashMap" parameterType="String">
+        select    id as "idflag",bomid as "id",  NAME AS "name",orderno  as "order" , orderid|| PROCESSNAME  as "text",PAICHANGFLAG as "FLAG" ,PROGRESS as "progress",
+        to_char(START_DATE,'dd-MM-yyyy HH24:mi:ss') as "start_date",duration as "duration" ,parent as "parent", to_char(end_date,'dd-MM-yyyy HH24:mi:ss') as "end_date",
+        NVL(WORKEQUIPMENTID, '') as WORKEQUIPMENTID,NVL(WORKTEAMID, '') as WORKTEAMID, WORKSHOPID as  WORKSHOPID,to_char(DEADLINE,'dd-MM-yyyy HH24:mi:ss')  as "deadline"
+        from APS_DHT
+            where PAICHANGFLAG is null  and ORDERID like
+            concat(#{orderId},'%')
+    </select>
+
+
+    <select id="SaveShowListByProductName" resultType="String" parameterType="String">
+        select BOMID as "id"
+        from APS_DHT
+            where PAICHANGFLAG is null  and NAME like
+            concat(#{prName},'%')
+    </select>
+
+    <update id="updateShowList2" parameterType="java.util.HashMap">
+        UPDATE  APS_DHT
+        <set>
+            <if test="boomId!=null">BOMID=#{boomId},</if>
+            <if test="Name!=null">NAME=#{Name},</if>
+            <if test="order!=null">ORDERID=#{order},</if>
+            <if test="WORKTEAMID!=null">WORKTEAMID=#{WORKTEAMID},</if>
+            <if test="WORKSHOPID!=null">WORKSHOPID=#{WORKSHOPID},</if>
+            <if test="WORKEQUIPMENTID!=null">WORKEQUIPMENTID=#{WORKEQUIPMENTID},</if>
+            <if test="start_date!=null">REALSTARTTIME=TO_DATE(#{start_date},'yyyy-mm-dd hh24:mi:ss'),</if>
+            <if test="end_date!=null">REALOVERTIME=TO_DATE(#{end_date},'yyyy-mm-dd hh24:mi:ss'),</if>
+            <if test="duration!=null">DURATION=#{duration},</if>
+            <if test="deadline!=null">DEADLINE=TO_DATE(#{deadline},'yyyy-MM-dd HH24:mi:ss'),</if>
+            <if test="progress!=null">PROGRESS=#{progress}</if>
+        </set>
+        where id = #{id}
+
+    </update>
+
+    <update id="updateWipPlan" parameterType="java.util.HashMap">
+        UPDATE  wip_task
+        <set>
+            <if test="start_date!=null">plan_start_time=TO_DATE(#{start_date},'yyyy-mm-dd hh24:mi:ss'),</if>
+            <if test="end_date!=null">plan_end_time=TO_DATE(#{end_date},'yyyy-mm-dd hh24:mi:ss'),</if>
+            group_id=#{group_id}
+        </set>
+        where id = #{id}
+
+    </update>
+
+    <update id="updateShowList" parameterType="hashmap">
+        UPDATE  APS_DHT
+        <set>
+            <if test="boomId!=null">BOMID=#{boomId},</if>
+            <if test="Name!=null">NAME=#{Name},</if>
+            <if test="order!=null">ORDERID=#{order},</if>
+            <if test="WORKTEAMID!=null">WORKTEAMID=#{WORKTEAMID},</if>
+            <if test="WORKSHOPID!=null">WORKSHOPID=#{WORKSHOPID},</if>
+            <if test="WORKEQUIPMENTID!=null">WORKEQUIPMENTID=#{WORKEQUIPMENTID},</if>
+            <if test="start_date!=null">START_DATE=TO_DATE(#{start_date},'yyyy-MM-dd HH24:mi:ss'),</if>
+            <if test="end_date!=null">END_DATE=TO_DATE(#{end_date},'yyyy-MM-dd HH24:mi:ss'),</if>
+            <if test="duration!=null">DURATION=#{duration},</if>
+            <if test="deadline!=null">DEADLINE=TO_DATE(#{deadline},'yyyy-MM-dd HH24:mi:ss'),</if>
+            <if test="progress!=null">PROGRESS=#{progress}</if>
+        </set>
+        where id = #{id}
+
+    </update>
+
+    <select id="queryBomChildren" parameterType="String" resultType="String">
+        select BOMID from APS_DHT where parent=#{bomId}
+    </select>
+    <select id="queryBomChildrenExistByBoomId" parameterType="string" resultType="boolean">
+    <![CDATA[ select count(id) from  APS_DHT where parent=#{bomId} ]]>
+    </select>
+    <select id="queryBomParentExistByBoomId" parameterType="string" resultType="String">
+        select parent from APS_DHT where bomid=#{bomId}
+    </select>
+
+    <select id="SaveShowMapByOrder" resultType="java.util.HashMap" parameterType="String">
+        select id as "idflag",bomid as "id",  NAME AS "name",orderno  as "order" , orderid|| PROCESSNAME  as "text",PAICHANGFLAG as "FLAG" ,PROGRESS as "progress",
+        to_char(START_DATE,'dd-MM-yyyy HH24:mi:ss') as "start_date",duration as "duration" ,parent as "parent", to_char(end_date,'dd-MM-yyyy HH24:mi:ss') as "end_date",
+        NVL(WORKEQUIPMENTID, '') as WORKEQUIPMENTID,NVL(WORKTEAMID, '') as WORKTEAMID, WORKSHOPID as  WORKSHOPID,to_char(DEADLINE,'dd-MM-yyyy HH24:mi:ss')  as "deadline"
+        from APS_DHT
+            where PAICHANGFLAG is null  and bomid=#{bomId}
+    </select>
+
+
+
+    <select id="queryBomByType" parameterType="string" resultType="String">
+                 select bomid from APS_DHT where parent IS NULL
+    </select>
+
+    <select id="queryBomRoot" parameterType="string" resultType="String">
+                 select bomid from APS_DHT where parent IS NULL
+    </select>
+    <select id="queryBomRootTest" parameterType="string" resultType="String">
+    select BOMID from  APS_DHT where parent=#{bomId} AND   BOMID NOT IN (SELECT parent  FROM APS_DHT where parent is not null )
+  </select>
+
+
+
+    <select id="queryBomChildrenExistByBoomIdandOrder" parameterType="string" resultType="boolean">
+    <![CDATA[ select count(id) from  APS_DHT where parent=#{bomId} ]]>
+    </select>
+
+    <delete id="deleteData" >
+          delete from  APS_DHT
+    where  PARENT   = #{param1} and  ORDERID=#{param2}
+
+    </delete>
+
+    <select id="SelectData"    resultType="java.util.HashMap" parameterType="String">
+        select id as "idflag",bomid as "id",  NAME AS "name",orderno  as "order" , orderid|| PROCESSNAME  as "text",PAICHANGFLAG as "FLAG" ,PROGRESS as "progress",
+        to_char(START_DATE,'dd-MM-yyyy HH24:mi:ss') as "start_date",duration as "duration" ,parent as "parent", to_char(end_date,'dd-MM-yyyy HH24:mi:ss') as "end_date",
+        NVL(WORKEQUIPMENTID, '') as WORKEQUIPMENTID,NVL(WORKTEAMID, '') as WORKTEAMID, WORKSHOPID as  WORKSHOPID,to_char(DEADLINE,'dd-MM-yyyy HH24:mi:ss')  as "deadline"
+        from APS_DHT
+            where PAICHANGFLAG is null and PARENT= #{param1}
+
+    </select>
+
+
+
+
+
+
+
+    <select id="SelectFdBz"    parameterType="String"  resultType="String" >
+        select workteam_name from  (SELECT  WORKTEAMID  FROM JMS1.APS_DHT WHERE PARENT  =#{code}) w join  JMS1.APS_WORKTEAM t on WORKTEAMID=t.id
+
+ where workteam_name !='BOM'
+
+    </select>
+
+
+
+
+    <update id="UpStates" >
+         update   APS_DHT
+          SET    STATES='1' , PAICCOMMENT=#{param3}
+    where  BOMID   = #{param1} and  ORDERID=#{param2}
+
+    </update>
+
+
+    <select id="totalCount" parameterType="map" resultType="Integer">
+             select count(*) from aps_workequipment where 1=1
+    </select>
+
+
+    <insert parameterType="com.example.demo.aps.entity.ApsDht" id="InsertShipJson">
+insert into APS_DHT(ID,ORDERID,PROCESSNAME,BOMID,NAME,WORKSHOPID,WORKEQUIPMENTID,WORKTEAMID,START_DATE,END_DATE,DURATION,PARENT,STATES)VALUES(#{id, jdbcType=VARCHAR},#{orderid, jdbcType=VARCHAR},#{processname, jdbcType=VARCHAR},#{bomid, jdbcType=VARCHAR},#{name, jdbcType=VARCHAR},#{workshopid, jdbcType=VARCHAR},#{workequipmentid, jdbcType=VARCHAR},#{workteamid, jdbcType=VARCHAR},#{startDate,jdbcType=DATE },#{endDate,jdbcType=DATE},#{duration, jdbcType=VARCHAR},#{parent, jdbcType=VARCHAR},#{states, jdbcType=VARCHAR})
+</insert>
+
+
+
+
+
+</mapper>

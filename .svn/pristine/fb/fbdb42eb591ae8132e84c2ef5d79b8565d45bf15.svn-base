@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.aps.mapper.ApsScProductionOrderModelMapper">
+    <select id="queryApsProducionOrder" resultType="com.example.demo.aps.model.ApsScProductionOrderModel" >
+
+
+        SELECT  e.PAICCOMMENT as paicCOMMENT , e.STATES as paicStatus , a.ORDER_NO as orderid ,a.id as idor, B.id as steps ,c.INVENTORY_NAME AS STEP_NAME
+        from ERP_ORDER a
+
+                 JOIN  TEC_BOM b
+
+                       on  a.	ID=b.SERIES
+
+                 join BAS_INVENTORY c
+
+                      on  b.inventory_id =c.id
+                 join  (select *
+
+                        from   APS_DHT WHERE PARENT is null) e
+
+                       on a.ORDER_NO = e.ORDERID
+
+        WHERE b.PARENT_ID='0' and e.BOMID =B.id
+
+
+
+    </select>
+    <select id="getOrderDate" resultType="map" parameterType="String">
+        SELECT to_char(PLAN_START_TIME,'yyyy') as STARTTIME,to_char(PLAN_END_TIME,'yyyy') as ENDTIME
+        from ERP_ORDER
+        WHERE ORDER_NO =#{orderId}
+    </select>
+    <select id="getDhtModel" resultType="com.example.demo.aps.model.ApsDhtModel" >
+        SELECT e.inventory_name as  "text" ,a.WORK_ORDER_ID as "order_id",c.ORDER_NO,
+               b.ID as "ID", b.PARENT_ID as "parent",a.PLAN_START_TIME as "START_DATE",a.PLAN_END_TIME as "END_DATE"
+
+        from sc_bom a left join tec_bom  b on  a.TEC_BOM_ID  =b.ID left join sc_work_order c on a.WORK_ORDER_ID=c.ID
+                      left join erp_order d on c.erp_order_id = d.id
+                      left join bas_inventory e on b.inventory_id = e.id
+                      left join bas_inventory_category f on e.category_id = f.id
+
+        where e.IS_SELF_MADE=1
+
+
+and             a.PLAN_START_TIME is not null  and a.PLAN_END_TIME IS NOT NULL
+
+
+
+
+
+
+
+    </select>
+
+    <select id="getRouteByBom" resultType="com.example.demo.aps.model.WipTaskGantModel" >
+        select a.*, b.BOM_NODE_ID,
+               b.process_id,b.process_no,b.process_name,b.rated_hour as rated_hour_a,b.process_content,b.inspection_requirement,
+               d.id as section_id,d.section_no,d.section_name,d.section_no ||' '||d.section_name as section_no_name,
+               g.id as workshop_id,g.workshop_no,g.workshop_name,g.workshop_no||' '||g.workshop_name as workshop_no_name,
+               e.order_no as work_order_no,
+               f.team_no,f.team_name,f.team_no||' '||f.team_name as team_no_name from wip_task a
+                                                                                          left join tec_route b on b.id = a.route_id
+                                                                                          left join bas_process c on b.process_id = c.id
+                                                                                          left join bas_section d on c.section_id = d.id
+                                                                                          left join sc_work_order e on a.work_order_id = e.id
+                                                                                          left join bas_team f on a.group_id = f.id
+       left join bas_workshop g on d.workshop_id = g.id
+        <if test='pcStateFlag==1'>
+            where DISPATCH_FLAG=0  and state='计划'
+        </if>
+        <if  test='pcStateFlag==0'>
+            where DISPATCH_FLAG=1
+
+        </if>
+
+
+    </select>
+
+
+    <select id="teamEmptySelect" resultType="Boolean" >
+        select count(*) from bas_team a where  a.team_no='mesemptyteam'
+    </select>
+
+<insert id="insertTeamEmpty"  parameterType="com.example.demo.basic.entity.Team">
+
+
+insert into bas_team(id,team_no,hide_flag,team_name) values(#{team.id},#{team.teamNo},#{team.hideFlag},#{team.teamName})
+
+
+
+</insert>
+</mapper>

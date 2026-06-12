@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.BC7500.mapper.Bc7500Zydjp11Mapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.BC7500.entity.Bc7500Zydjp11">
+            <id property="ts" column="TS" jdbcType="VARCHAR"/>
+            <result property="zydj027" column="ZYDJ027" jdbcType="DECIMAL"/>
+            <result property="zydj068" column="ZYDJ068" jdbcType="DECIMAL"/>
+            <result property="zydj066" column="ZYDJ066" jdbcType="DECIMAL"/>
+            <result property="zydj067" column="ZYDJ067" jdbcType="DECIMAL"/>
+            <result property="zydj005" column="ZYDJ005" jdbcType="DECIMAL"/>
+            <result property="zydj006" column="ZYDJ006" jdbcType="DECIMAL"/>
+            <result property="zydj010" column="ZYDJ010" jdbcType="DECIMAL"/>
+            <result property="zydj009" column="ZYDJ009" jdbcType="DECIMAL"/>
+            <result property="zydj011" column="ZYDJ011" jdbcType="DECIMAL"/>
+            <result property="zydj008" column="ZYDJ008" jdbcType="DECIMAL"/>
+            <result property="zydj007" column="ZYDJ007" jdbcType="DECIMAL"/>
+            <result property="zydj015" column="ZYDJ015" jdbcType="DECIMAL"/>
+            <result property="zydj047" column="ZYDJ047" jdbcType="DECIMAL"/>
+            <result property="zydj048" column="ZYDJ048" jdbcType="DECIMAL"/>
+            <result property="zydj039" column="ZYDJ039" jdbcType="DECIMAL"/>
+            <result property="zydj043" column="ZYDJ043" jdbcType="DECIMAL"/>
+            <result property="zydj040" column="ZYDJ040" jdbcType="DECIMAL"/>
+            <result property="zydj041" column="ZYDJ041" jdbcType="DECIMAL"/>
+            <result property="zydj042" column="ZYDJ042" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ZYDJ027,ZYDJ068,ZYDJ066,
+        ZYDJ067,ZYDJ005,ZYDJ006,
+        ZYDJ010,ZYDJ009,ZYDJ011,
+        ZYDJ008,ZYDJ007,ZYDJ015,
+        ZYDJ047,ZYDJ048,ZYDJ039,
+        ZYDJ043,ZYDJ040,ZYDJ041,
+        ZYDJ042,TS
+    </sql>
+
+    <select id="getHistoryList" resultType="com.example.demo.BC7500.entity.Bc7500Zydjp11">
+        select * from BC7500_ZYDJP11
+        <where>
+            1=1
+            and ts &gt; #{stime}
+            and ts &lt; #{etime}
+        </where>
+        order by ts desc
+    </select>
+</mapper>

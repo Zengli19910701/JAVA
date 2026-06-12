@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.InspectorReceiveMapper">
+    <select id="queryReceiveTask" resultType="com.example.demo.station.model.TaskModel">
+        SELECT a.ID,
+        A.ROUTE_ID,
+        b.ID AS ORDER_ID,
+        A.ERP_ORDER_ID,
+        b.ORDER_NO,
+        c.INVENTORY_NAME as PRODUCT_NAME,
+        D.PRODUCTION_MODE,
+        d.process_id,
+        d.PROCESS_NAME,
+        D.TEC_VERSION_ID,
+        a.TASK_QTY,
+        a.RATED_HOUR,
+        A.STATE,
+        A.ISRECEIVE AS IS_RECEIVE,
+        D.INSPECTION_FLAG,
+        A.TASK_TYPE
+        FROM WIP_TASK a
+        LEFT JOIN ERP_ORDER b ON a.ERP_ORDER_ID = b.ID
+        LEFT JOIN BAS_INVENTORY c ON b.INVENTORY_ID = c.ID
+        LEFT JOIN TEC_ROUTE d ON a.ROUTE_ID = d.ID
+        LEFT JOIN WIP_TASK_USER E ON A.ID=E.WIP_TASK_ID
+        WHERE (A.state = '待检' or A.state = '生产')
+        AND a.DISPATCH_FLAG = 1
+        AND D.INSPECTION_FLAG LIKE '%0%'
+        <if test="userId != null and userId != ''">
+            AND E.USER_ID=#{userId}
+        </if>
+
+    </select>
+
+    <select id="getReceiveItemDetail" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        A.PLAN_START_TIME,
+        A.PLAN_END_TIME,
+        A.ACTUAL_START_TIME,
+        A.ACTUAL_END_TIME,
+        A.STATE,
+        A.ROUTE_ID,
+        E.INSPECTION_RESULT,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PRODUCTION_MODE,
+        D.PROCESS_NAME,
+        A.TASK_QTY,
+        A.RATED_HOUR
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        LEFT JOIN QMS_INSPECTION_SHEET E ON A.ID=E.TASK_ID
+        WHERE D.INSPECTION_FLAG LIKE '%0%'
+<!--        AND (A.state = '待检' or A.state = '生产')-->
+        AND A.DISPATCH_FLAG = 1
+        AND E.CATEGORY=0
+        <if test="id!=null and id!=''">
+            and A.ID=#{id}
+        </if>
+    </select>
+
+    <insert id="insertSheet" useGeneratedKeys="true" keyColumn="id" keyProperty="id"
+            parameterType="com.example.demo.station.entity.QmsInspectionSheet">
+        INSERT INTO QMS_INSPECTION_SHEET (
+        ID,
+        TASK_ID,
+        INSPECTION_TIME,
+        INSPECTOR_ID,
+        INSPECTION_RESULT,
+        RECTIFICATION_ITEM)
+        VALUES (
+        #{id},
+        #{taskId} ,
+        #{inspectionTime},
+        #{inspectorId},
+        #{inspectorResult},
+        #{rectificationItem} )
+    </insert>
+
+    <insert id="insertSheetItem" useGeneratedKeys="false">
+        <foreach collection="taskCheckModels" item="item" index="index" separator=";" open="begin" close=";end;">
+            INSERT INTO qms_inspection_sheet_item(
+            ID,
+            SHEET_ID,
+            TOOLS,
+            FREQUENCY,
+            STANDARD_CONTENT,
+            RESULT
+            )
+            VALUES(
+            #{item.id},
+            #{item.sheetId},
+            #{item.tools},
+            #{item.frequency},
+            #{item.standardContent},
+            #{item.result}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getProcessId" resultType="String">
+        SELECT PROCESS_ID FROM TEC_ROUTE
+        <if test="id!=null and id!=''">
+            WHERE ID=#{id}
+        </if>
+    </select>
+
+    <select id="getRepairTask" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        A.PLAN_START_TIME,
+        A.PLAN_END_TIME,
+        A.ACTUAL_START_TIME,
+        A.ACTUAL_END_TIME,
+        A.STATE,
+        A.ROUTE_ID,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PROCESS_NAME,
+        A.TASK_QTY,
+        A.TASK_TYPE,
+        A.RATED_HOUR
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        WHERE D.INSPECTION_FLAG LIKE '%0%'
+        AND A.DISPATCH_FLAG = 0
+        <if test="repairId!=null and repairId!=''">
+            AND A.ID=#{repairId}
+        </if>
+    </select>
+
+</mapper>

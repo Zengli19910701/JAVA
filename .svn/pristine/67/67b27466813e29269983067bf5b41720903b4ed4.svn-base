@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.TeamMapper">
+    <select id="queryTeamList" parameterType="string" resultType="com.example.demo.basic.model.TeamModel">
+        select a.id,a.team_no,a.team_name,a.required_skill,a.hide_flag,a.remark,a.section_id,a.create_user_id,
+        a.create_user_name,a.create_time,        c.workshop_no,c.workshop_name,
+        c.workshop_no||' '||c.workshop_name as workshop_combine
+        from bas_team a
+        left join bas_workshop c on a.WORKSHOP_ID = c.id
+        <where>
+            a.hide_flag = 0
+            <if test="search!=null and search!=''">
+                and (
+                a.team_name like concat(concat('%', #{search}), '%')
+                or c.workshop_name like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by c.workshop_name,a.team_no
+    </select>
+
+
+
+    <select id="SelectWorkteamList" resultType="map">
+        select team_name as "text" ,TEAM_NO as "id"  FROM bas_team
+    </select>
+
+
+    <select id="queryTeamIdAndName" resultType="com.example.demo.basic.model.TeamIdNameModel">
+        select id,team_no ||' '|| team_name as name from bas_team where hide_flag = 0
+    </select>
+
+    <select id="queryTeamIdAndNameBySectionId" parameterType="map"
+            resultType="com.example.demo.basic.model.TeamIdNameModel">
+        select id,team_name as name from bas_team a
+        <where>
+            a.hide_flag = 0
+            <if test="sectionId != null and sectionId != ''">
+                and a.section_id = #{sectionId}
+            </if>
+        </where>
+    </select>
+
+    <select id="SelectSFCALWorkteamList" resultType="map">
+        select id as WORKTEAMID   FROM bas_team
+    </select>
+
+
+    <select id="selectSFWorkteamListDetaill" resultType="map">
+        select A.TEAM_NAME AS "workteamName" ,A.ID AS "id" ,to_number(A.SKILL*8 )AS "workteamSkill",
+        A.REQUIRED_SKILLS AS "workteamAbility" ,B.id AS "workshopId"
+        FROM  bas_team A JOIN bas_workshop B ON A.WORKSHOP_ID=B.ID
+
+    </select>
+
+
+</mapper>

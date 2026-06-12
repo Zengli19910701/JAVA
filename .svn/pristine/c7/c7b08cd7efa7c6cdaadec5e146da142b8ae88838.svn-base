@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.device.mapper.CtwojdHeadMapper">
+
+    <select id="queryCtwojdHead" resultType="com.example.demo.device.model.CtwojdHeadModel">
+        select   a.id as "id",
+        a.bynr as "bynr",
+        a.gdzcbh as "gdzcbh",
+        a.byrq as "byrq",
+        a.sybmjcr as "sybmjcr",
+        a.ghcjcr as "ghcjcr",
+        a.pzbjcr as "pzbjcr",
+        a.bz as "bz"
+        from  T_C2JDHead a
+        <where>
+
+            <if test="gdzcbh != null and gdzcbh != ''">
+                a.gdzcbh = #{gdzcbh}
+            </if>
+            <if test="search!=null and search!=''">
+                and ( a.gdzcbh like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

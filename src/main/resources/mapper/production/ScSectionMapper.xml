@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ScSectionMapper">
+
+    <select id="querySectionIdListByWorkOrderId" parameterType="string" resultType="java.lang.String">
+        select distinct * from
+        (
+        select a.id from bas_section a
+            left join bas_process b on a.id = b.section_id
+            left join tec_route c on c.process_id = b.id
+            left join wip_task d on c.id = d.detail_id
+         where d.work_order_id = #{workOrderId}
+        )
+    </select>
+
+    <select id="querySectionListByWorkOrderId" parameterType="string" resultType="com.example.demo.production.model.ScSectionModel">
+        select a.*,b.section_name from sc_section a
+            left join bas_section b on a.section_id = b.id
+            where a.work_order_id =#{workOrderId}
+    </select>
+
+    <!--    <update id="updateBOMInfoById" parameterType="map">-->
+    <!--        update sc_bom set plan_start_time = to_date(#{planStartTime},'yyyy-MM-dd') where id = #{id}-->
+    <!--    </update>-->
+
+</mapper>

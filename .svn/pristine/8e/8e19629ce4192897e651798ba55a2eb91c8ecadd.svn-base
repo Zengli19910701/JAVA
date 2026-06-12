@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.ShiftsRecordsMapper">
+
+    <select id="getaa" resultType="map">
+  SELECT  MA_CODICE ,MAX(GR_ID) as grid FROM WS_DEVCHANGE
+    WHERE (TIME_BEGIN IS NOT NULL or TIME_BEGIN != '') AND (TIME_END IS NULL or TIME_END = '') AND (MA_CODICE != '' or MA_CODICE IS NOT NULL)
+    GROUP BY MA_CODICE ORDER BY MA_CODICE
+    </select>
+
+    <!--<insert id="intoAA">-->
+    <!--INSERT INTO AA (ma_codice,-->
+    <!--gr_id) SELECT ma_codice ,-->
+    <!--MAX(gr_id) gr_id FROM    S_GroupShift_Fm-->
+    <!--WHERE   time_begin IS NOT NULL-->
+    <!--AND time_end IS NULL-->
+    <!--AND ma_codice != ''-->
+    <!--GROUP BY ma_codice-->
+    <!--ORDER BY ma_codice-->
+    <!--</insert>-->
+
+    <!--<insert id="intoAB">-->
+    <!--INSERT INTO AB (GFID, MACODICE, DIMATRICOBEGIN, GROUPTYPE, TIMEBEGIN, TIMEEND)-->
+    <!--SELECT  GF_ID , MA_CODICE , di_matrico_begin , group_type ,-->
+    <!--CASE WHEN time_end IS NULL THEN time_begin-->
+    <!--ELSE NULL-->
+    <!--END time_begin ,-->
+    <!--time_end-->
+    <!--FROM WS_DEVCHANGE-->
+    <!--WHERE   gr_id IN ( SELECT gr_id FROM AA )-->
+    <!--</insert>-->
+
+    <select id="selectAll" parameterType="String" resultType="com.example.demo.station.model.ShiftsRecordsModel">
+        SELECT DISTINCT
+        a.DEVNUM AS ma_codice,
+        b.FNAME AS ma_desmac,
+        e.time_begin,
+        e.di_matrico_begin,
+        d.NAME AS di_nomina,
+        e.group_type banzu,
+        e.gf_id,
+        CASE
+        WHEN (ROUND((NVL( e.time_end, SYSDATE ) - e.time_begin ) * 24 * 60 * 60 ) <![CDATA[<=]]> ( 16 * 3600 )
+        AND ( SELECT CODE FROM ZNZZ_SZF.BD_PERSON_DOC WHERE CODE = #{userName} ) = e.di_matrico_begin and IS_DELETE=0
+        )THEN 1 ELSE 0 END is_pask
+        FROM BAS_DEVPERSON a
+        LEFT JOIN BAS_DEVICE b ON a.DEVNUM = b.DEVICEID
+        LEFT JOIN ( SELECT DISTINCT GF_ID, MA_CODICE, DI_MATRICO_BEGIN, GROUP_TYPE,
+        CASE WHEN TIME_END IS NULL OR TIME_END = '' THEN TIME_BEGIN ELSE NULL
+        END TIME_BEGIN, TIME_END FROM WS_DEVCHANGE  WHERE GR_ID IN
+        <foreach collection="tplidt" item="item" index="index" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        ) e ON a.DEVNUM = e.MA_CODICE
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC d ON e.di_matrico_begin = d.CODE and d.IS_DELETE=0
+        WHERE a.PERSONID = #{userName}
+    </select>
+
+    <select id="selectAll2" parameterType="String" resultType="com.example.demo.station.model.ShiftsRecordsModel">
+        SELECT * from ( SELECT  t.*, ROWNUM rn FROM
+        (SELECT DISTINCT
+        fm.GROUP_TYPE , fd.NAME di_nomina_start , fdi.NAME di_nomina_end ,
+        ( fm.ma_codice || '-' || b.FNAME ) ma_desmac , fm.gf_id ,b.DEVICEID AS ma_codice,
+        CASE WHEN fm.di_matrico_begin <![CDATA[<>]]>  fm.di_matrico_end THEN '是'
+        WHEN ROUND((NVL(fm.time_end, SYSDATE ) - fm.time_begin)*24*60*60)  = ( 3600 * 4 ) THEN '是'
+        ELSE '否'  END is_pack ,
+        fm.time_begin , fm.time_end
+        FROM WS_DEVCHANGE fm
+        LEFT JOIN BAS_DEVICE b ON fm.MA_CODICE = b.DEVICEID
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC fd ON fm.di_matrico_begin = fd.CODE and fd.IS_DELETE=0
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC fdi ON fm.di_matrico_end = fdi.CODE and fdi.IS_DELETE=0
+        WHERE
+        fm.ma_codice IN ( SELECT DISTINCT ma_codice FROM BAS_DEVPERSON WHERE PERSONID = #{userName} )
+        ORDER BY fm.time_begin DESC
+        )t) WHERE rn <![CDATA[<]]> 6
+    </select>
+
+    <!--<delete id="dropAA">-->
+    <!--DELETE FROM AA-->
+    <!--</delete>-->
+
+    <!--<delete id="dropAB">-->
+    <!--DELETE FROM AB-->
+    <!--</delete>-->
+
+    <!--员工ID，考虑改为员工工号-->
+    <!--<select id="selectdiMatricoBegin" parameterType="String" resultType="Integer">-->
+        <!--SELECT TOP 1 di_matrico FROM dbo.fd_simple WITH ( NOLOCK )  WHERE di_coddip = #{userName}-->
+    <!--</select>-->
+
+    <!--<select id="selectUserAndGfid" parameterType="String" resultType="map">-->
+        <!--SELECT  di_matrico_begin , gf_id  FROM WS_DEVCHANGE-->
+        <!--WHERE   time_begin IS NOT NULL AND time_end IS NULL-->
+                <!--AND ma_codice = #{maCodice}-->
+    <!--</select>-->
+
+    <select id="count1" parameterType="String" resultType="Integer">
+        SELECT COUNT(1) FROM WS_DEVCHANGE WHERE time_begin IS NOT NULL AND time_end IS NULL AND ma_codice = #{maCodice}
+    </select>
+
+    <update id="upsf">
+        UPDATE WS_DEVCHANGE
+        SET time_end = ( CASE WHEN ROUND((SYSDATE - time_begin)*24*60*60) > ( 3600 * 16 )
+                               THEN TO_DATE(TO_CHAR( time_begin + 4 / 24, 'yyyy-mm-dd hh24:mi:ss' ), 'yyyy-mm-dd hh24:mi:ss')
+                               ELSE SYSDATE END ) , di_matrico_end = #{diMatricoBegin}
+        WHERE time_begin IS NOT NULL  AND time_end IS NULL AND ma_codice = #{maCodice}
+    </update>
+
+    <update id="upsr">
+        UPDATE  WS_WORKCHANGE_R
+        SET time_end = ( CASE WHEN ROUND((SYSDATE - time_begin)*24*60*60) > ( 3600 * 16 )
+                                THEN TO_DATE(TO_CHAR(time_begin + 4/24,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+                                 ELSE SYSDATE END ) , di_matrico_end = #{diMatricoBegin}
+        WHERE time_begin IS NOT NULL AND time_end IS NULL AND di_matrico_begin = #{user}
+    </update>
+
+    <update id="upsl">
+        UPDATE  WS_WORKCHANGE_L
+        SET time_end = ( CASE WHEN ROUND((SYSDATE - time_begin_la)*24*60*60) > ( 3600 * 16 )
+                               THEN TO_DATE(TO_CHAR(time_begin_la + 4/24,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+                              ELSE SYSDATE END ) ,
+            time_end_la = ( CASE WHEN ROUND((SYSDATE - time_begin_la)*24*60*60) > ( 3600  * 16 )
+                                THEN TO_DATE(TO_CHAR(time_begin_la + 4/24,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+                                ELSE SYSDATE END ) ,
+            time_duration = TO_CHAR(ROUND((time_end_la - time_begin_la)*24*60*60/3600, 2),'FM99990.00')
+        WHERE gf_id = #{gfIdF} AND time_begin IS NOT NULL AND time_end IS NULL
+    </update>
+
+    <update id="upsll">
+        UPDATE  WS_WORKCHANGE_LL
+        SET time_end = ( CASE WHEN ROUND((SYSDATE - time_begin_la)*24*60*60) > ( 3600 * 16 )
+                               THEN TO_DATE(TO_CHAR(time_begin_la + 4/24,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+                               ELSE SYSDATE  END ) ,
+            time_end_la = ( CASE WHEN ROUND((SYSDATE - time_begin_la)*24*60*60) > ( 3600 * 16 )
+                                  THEN TO_DATE(TO_CHAR(time_begin_la + 4/24,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+                                  ELSE SYSDATE END ) ,
+            time_duration = TO_CHAR(ROUND((time_end_la - time_begin_la)*24*60*60/3600, 2),'FM99990.00')
+        WHERE gf_id = #{gfIdF} AND time_begin IS NOT NULL AND time_end IS NULL
+    </update>
+
+    <!--已改实体类-->
+    <!--<insert id="inssr">-->
+    <!--INSERT  INTO WS_WORKCHANGE_R-->
+    <!--( GROUP_type , di_matrico_begin , di_matrico_end , time_begin , time_end )-->
+    <!--VALUES  ( #{param1} , #{param2} , NULL , GETDATE() , NULL )-->
+    <!--</insert>-->
+
+    <select id="selectindentity" resultType="String">
+        SELECT gr_id FROM
+       (SELECT DISTINCT gr_id FROM WS_WORKCHANGE_R
+        WHERE GROUP_type=#{param1} AND di_matrico_begin=#{param2} AND di_matrico_end IS NULL ORDER BY gr_id DESC )
+       WHERE ROWNUM=1
+    </select>
+
+    <insert id="inssf">
+        INSERT  INTO WS_DEVCHANGE
+                ( GR_ID , MA_CODICE , GROUP_TYPE , di_matrico_begin , di_matrico_end , time_begin , time_end ,
+                  prepared_process , prepared_tech , half_process , fm_is_normal , la_is_rational , prepared_card ,
+                  conform_dedicatedTool , prepared_cppDocu , conform_universalTool , prepared_dedicatedTool ,
+                  lastla_ispass , prepared_universal , zhuangjia_adjust , finished_LaContent , processingPart_measure ,
+                  check_situation , descri_disqualification , descri_abnormal , descri_confirmNo , descri_other ,
+                  di_matrico_zhuE , di_matrico_fuE , di_matrico_main , di_matrico_join , ma_useRatio )
+        VALUES  ( #{param1} ,#{param2} , #{param3} , #{param4} ,
+                  NULL , SYSDATE , NULL , 1 , 0 , 0 , 1 , 1 , 1 , 1 , 1 ,  1 , 1 , 1 , 1 , 1 , '' , '' , '' , '' , '' , '' , '' , '' , '' ,
+                  #{param5} ,  '' , NULL )
+    </insert>
+
+    <select id="getGfid" parameterType="String" resultType="String">
+        SELECT GF_ID FROM(
+        SELECT GF_ID FROM WS_DEVCHANGE  WHERE gr_id=#{grId} )
+        WHERE ROWNUM=1
+    </select>
+
+    <select id="selectLaid" parameterType="String" resultType="String">
+        SELECT distinct la.la_id FROM  WS_ORDERJOBS la
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        LEFT JOIN STATES zt ON zt.FIELDNAME = 'LA_STATUS' AND zt.KEYVALUE = la.la_status
+        WHERE  la.la_status = '25' AND la.ma_codice = #{maCodice}
+    </select>
+
+    <!--&lt;!&ndash;用实体类试试&ndash;&gt;-->
+    <!--<insert id="inssl">-->
+        <!--INSERT  INTO dbo.S_GroupShift_La-->
+                        <!--( gf_id , la_id , time_begin_la , time_end_la , time_begin , time_end ,-->
+                          <!--time_duration , acquire_hour , di_matrico_begin )-->
+                <!--VALUES  ( #{param1} ,#{param2} , GETDATE() , NULL ,-->
+                          <!--GETDATE() , NULL ,  NULL ,  NULL , 0 )-->
+    <!--</insert>-->
+
+    <insert id="inssll">
+        INSERT  INTO WS_WORKCHANGE_LL ( gf_id , la_id , time_begin_la , time_end_la , time_begin , time_end ,
+                       time_duration , acquire_hour , di_matrico_begin )
+        SELECT  #{param1} , la_id , SYSDATE , NULL , SYSDATE , NULL , NULL , NULL , 0
+        FROM   WS_ORDERJOBS la
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        LEFT JOIN STATES zt ON zt.FIELDNAME = 'LA_STATUS' AND zt.KEYVALUE = la.la_status
+        WHERE  la.la_status = '20' AND la.ma_codice = #{param2}
+    </insert>
+
+    <!--<select id="selecttimeBegin" parameterType="Integer" resultType="String">-->
+    <!--SELECT time_begin FROM S_GroupShift_Fm WITH ( NOLOCK ) WHERE gf_id = #{gfId}-->
+    <!--</select>-->
+
+    <!--<select id="getdate">-->
+    <!--SELECT GETDATE()-->
+    <!--</select>-->
+
+    <!--考虑改为工号-->
+    <!--<select id="selectuserLogin" parameterType="String" resultType="Integer">-->
+        <!--SELECT TOP 1 di_matrico FROM dbo.fd_simple WITH ( NOLOCK ) WHERE di_coddip = #{userName}-->
+    <!--</select>-->
+
+    <select id="selectGD" resultType="map">
+        SELECT  gr_id ,  di_matrico_main || NVL(',' || di_matrico_join, '') AS di_matrico_join
+        FROM   WS_DEVCHANGE WHERE   gf_id = #{gfId}
+    </select>
+
+    <select id="selesctUGM" resultType="map">
+        SELECT  di_matrico_begin ,gf_id ,ma_codice
+        FROM    WS_DEVCHANGE WHERE   time_begin IS NOT NULL AND time_end IS NULL AND gf_id = #{gfId}
+    </select>
+
+    <select id="count2" parameterType="String" resultType="Integer">
+        SELECT COUNT(1) FROM WS_DEVCHANGE WHERE time_begin IS NOT NULL AND time_end IS NULL  AND ma_codice = #{maCodice}
+    </select>
+
+    <update id="upsfe">
+        UPDATE WS_DEVCHANGE SET time_end = SYSDATE , di_matrico_end = #{userLogin}
+        WHERE time_begin IS NOT NULL AND time_end IS NULL AND ma_codice =#{maCodice}
+    </update>
+
+    <update id="upsre">
+         UPDATE  WS_WORKCHANGE_R SET time_end = SYSDATE , di_matrico_end = #{userLogin}
+         WHERE time_begin IS NOT NULL AND time_end IS NULL AND di_matrico_begin = #{user}
+    </update>
+
+    <update id="upsle">
+        UPDATE  WS_WORKCHANGE_L SET time_end = SYSDATE , time_end_la = SYSDATE ,
+                        time_duration =TO_CHAR(ROUND((time_end_la - time_begin_la)*24*60*60/3600, 2),'FM99990.00')
+        WHERE gf_id = #{gfIdF} AND time_begin IS NOT NULL AND (time_end IS NULL or time_end='')
+    </update>
+
+    <update id="upslle">
+        UPDATE  WS_WORKCHANGE_LL SET time_end =SYSDATE , time_end_la = SYSDATE ,
+                        time_duration = TO_CHAR(ROUND((time_end_la - time_begin_la)*24*60*60/3600, 2),'FM99990.00')
+        WHERE gf_id = #{gfIdF} AND time_begin IS NOT NULL AND (time_end IS NULL or time_end='')
+    </update>
+
+    <!--&lt;!&ndash;实体类插入实现fun_Split1&ndash;&gt;-->
+    <!--<insert id="inssfe">-->
+        <!--INSERT  INTO WS_WORKCHANGE_FD ( GF_ID ,DI_MATRICO_JOIN,TIME_CREATE-->
+                  <!--di_matrico_join-->
+                <!--)-->
+                <!--SELECT DISTINCT-->
+                         <!--#{gfId} ,-->
+                        <!--id-->
+                <!--FROM    dbo.fun_Split1( #{diMatricoJoin}, ',')-->
+    <!--</insert>-->
+
+    <select id="getgfid" resultType="String">
+        SELECT e.gf_id FROM BAS_DEVPERSON a
+        LEFT JOIN BAS_DEVICE b ON a.DEVNUM = b.DEVICEID
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC c ON a.PERSONID = c.CODE and c.IS_DELETE=0
+        LEFT JOIN ( SELECT GF_ID, MA_CODICE, DI_MATRICO_BEGIN, GROUP_TYPE,
+        CASE WHEN TIME_END IS NULL OR TIME_END = '' THEN TIME_BEGIN ELSE NULL
+        END TIME_BEGIN, TIME_END FROM WS_DEVCHANGE WHERE GR_ID IN
+        <foreach collection="tplidt" item="item" index="index" open="(" separator="," close=")">
+             #{item}
+        </foreach>
+        ) e ON a.DEVNUM = e.MA_CODICE
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC d ON e.di_matrico_begin = d.CODE and d.IS_DELETE=0
+        WHERE a.PERSONID = #{userName} AND a.DEVNUM = #{maCodice}
+    </select>
+
+    <select id="macodic1" resultType="map">
+        SELECT  ma.DEVICEID as macodicid , ma.DEVICEID || NVL('-' || ma.FNAME, '') as macodicnewName
+        FROM  BAS_DEVPERSON eb
+        INNER JOIN BAS_DEVICE ma ON eb.DEVNUM = ma.DEVICEID AND eb.PERSONID = #{userName}  AND eb.DEVNUM=#{maCodice}
+    </select>
+
+    <select id="macodic2" resultType="map">
+        SELECT  ma.DEVICEID as macodicid , ma.DEVICEID || NVL('-' || ma.FNAME, '') as macodicnewName
+        FROM    WS_DEVCHANGE eb
+        INNER JOIN BAS_DEVICE ma ON eb.MA_CODICE = ma.DEVICEID AND eb.gf_id = #{gfId} AND ma.DEVICEID=#{maCodice}
+    </select>
+
+    <select id="selectuserlist" resultType="map">
+        select distinct FD.CODE as userid,NVL(FD.NAME || '-', '') || FD.CODE as usernewName
+        from ZNZZ_SZF.SYS_USER MU
+        inner join ZNZZ_SZF.BD_PERSON_DOC FD on FD.CODE=MU.STAFF_NO and FD.IS_DELETE=0
+        inner join BAS_DEVPERSON eb on eb.PERSONID=FD.CODE and eb.DEVNUM=#{maCodice}
+    </select>
+
+    <select id="selectuserlist1" resultType="map">
+        select distinct FD.CODE as userid,NVL(FD.NAME || '-', '') || FD.CODE as usernewName
+        from ZNZZ_SZF.SYS_USER MU
+        inner join ZNZZ_SZF.BD_PERSON_DOC FD on FD.CODE=MU.STAFF_NO and FD.IS_DELETE=0
+        inner join BAS_DEVPERSON eb on eb.PERSONID=FD.CODE and eb.DEVNUM=#{maCodice} and FD.CODE=#{userName}
+    </select>
+
+    <update id="upsfe">
+        UPDATE  WS_DEVCHANGE
+        SET time_end = ( CASE WHEN ROUND((SYSDATE - time_begin)*24*60*60) > ( 3600 * 16 )
+                         THEN TO_DATE(TO_CHAR(time_begin + 4/24,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')  ELSE SYSDATE END )
+        WHERE  time_begin IS NOT NULL AND time_end IS NULL  AND ma_codice = #{maCodice}
+    </update>
+
+    <insert id="inssfs">
+        INSERT  INTO WS_DEVCHANGE
+                ( gr_id ,
+                  ma_codice ,
+                  group_type ,
+                  di_matrico_begin ,
+                  di_matrico_end ,
+                  time_begin ,
+                  time_end ,
+                  prepared_process ,
+                  prepared_tech ,
+                  half_process ,
+                  fm_is_normal ,
+                  la_is_rational ,
+                  prepared_card ,
+                  conform_dedicatedTool ,
+                  prepared_cppDocu ,
+                  conform_universalTool ,
+                  prepared_dedicatedTool ,
+                  lastla_ispass ,
+                  prepared_universal ,
+                  zhuangjia_adjust ,
+                  finished_LaContent ,
+                  processingPart_measure ,
+                  check_situation ,
+                  descri_disqualification ,
+                  descri_abnormal ,
+                  descri_confirmNo ,
+                  descri_other ,
+                  di_matrico_zhuE ,
+                  di_matrico_fuE ,
+                  di_matrico_main ,
+                  di_matrico_join ,
+                  ma_useRatio
+                )
+        VALUES  ( #{param1} , #{param2} ,   #{param3} , #{param4} ,  NULL , SYSDATE , NULL , -- time_end - datetime
+                   #{param5} ,   #{param6} ,  #{param7} ,  #{param8} ,  #{param9} ,  #{param10} ,  #{param11} , -- conform_dedicatesTool - int
+                  #{param12} ,  #{param13} , #{param14} ,  #{param15} ,  #{param16} ,   #{param17} ,   #{param18} , -- finished_LaContent - nvarchar(50)
+                  #{param19} ,  #{param20} ,  #{param21} , #{param22} , #{param23} , #{param24} ,  #{param25}, -- di_matrico_zhuE - int
+                 #{param26} ,  #{param27} , #{param28} , NULL  )
+    </insert>
+
+    <update id="addupsr">
+        UPDATE  WS_WORKCHANGE_R  SET GROUP_TYPE = #{banzu}
+        WHERE   gr_id = ( SELECT  gr_id FROM  WS_DEVCHANGE  WHERE gf_id = #{hidGfid})
+                        
+    </update>
+
+    <update id="addupsf">
+         UPDATE  WS_DEVCHANGE
+        SET     ma_codice = #{param1} ,
+                group_type = #{param2} ,
+                di_matrico_end = NULL ,
+                prepared_process = #{param3} ,
+                prepared_tech = #{param4} ,
+                half_process = #{param5} ,
+                fm_is_normal = #{param6} ,
+                la_is_rational = #{param7} ,
+                prepared_card = #{param8} ,
+                conform_dedicatedTool = #{param9} ,
+                prepared_cppDocu = #{param10} ,
+                conform_universalTool = #{param11} ,
+                prepared_dedicatedTool = #{param12} ,
+                lastla_ispass = #{param13} ,
+                prepared_universal = #{param14} ,
+                zhuangjia_adjust = #{param15} ,
+                finished_LaContent = #{param16},
+                processingPart_measure = #{param17} ,
+                check_situation = #{param18} ,
+                descri_disqualification = #{param19} ,
+                descri_abnormal = #{param20} ,
+                descri_confirmNo = #{param21} ,
+                descri_other = #{param22} ,
+                di_matrico_zhuE = #{param23} ,
+                di_matrico_fuE = #{param24} ,
+                di_matrico_main = #{param25} ,
+                di_matrico_join = #{param26}
+        WHERE   gf_id = #{param27}
+    </update>
+
+    <select id="selectone" resultType="map">
+        SELECT * FROM WS_DEVCHANGE WHERE gf_id=#{gfId}
+    </select>
+
+    <select id="getendtime" resultType="Integer">
+        SELECT COUNT(time_end) FROM WS_DEVCHANGE  WHERE gf_id=#{gfId}
+    </select>
+
+
+</mapper>

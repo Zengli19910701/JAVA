@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.RouteMapper">
+
+    <select id="getRouteList" parameterType="String" resultType="com.example.demo.technology.model.RouteModel">
+        select t.* ,p.projectname,p.ardesart,p.arudm
+        from TEC_ROUTE t
+        left join sc_planorders p on p.scnum=t.smno
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (p.projectname like concat(concat('%', #{search}), '%')
+                or p.ardesart like concat(concat('%', #{search}), '%')
+                or p.arudm like concat(concat('%', #{search}), '%')
+                or t.routenum like concat(concat('%', #{search}), '%')
+                or t.routename like concat(concat('%', #{search}), '%')
+                or t.smno like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by t.routenum
+    </select>
+
+
+
+</mapper>

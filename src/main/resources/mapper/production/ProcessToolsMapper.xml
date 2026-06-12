@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.ProcessToolsMapper">
+    <select id="getToolsListBySmId" resultType="com.example.demo.production.model.ProcessToolsModel">
+        select w.id,w.qty,w.toolid,k.wl_tool_ljth toolth,k.ma_number toolname,
+        k.wl_tool_xh toolxh,k.wl_tool_gg toolgg,k.Wl_Tool_Dept toolpp
+        from ws_processtools w
+        left join bas_kniftools k on w.toolid=k.material_number
+        <where>
+            smid=#{smid}
+        </where>
+    </select>
+
+</mapper>

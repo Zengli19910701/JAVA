@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.LPG3300.mapper.Lpg3300RepFaultDiagnosisMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.LPG3300.entity.Lpg3300RepFaultDiagnosis">
+        <id property="replyId" column="REPLY_ID" jdbcType="VARCHAR"/>
+        <result property="requestId" column="REQUEST_ID" jdbcType="VARCHAR"/>
+        <result property="replyType" column="REPLY_TYPE" jdbcType="VARCHAR"/>
+        <result property="ts" column="TS" jdbcType="DECIMAL"/>
+        <result property="devId" column="DEV_ID" jdbcType="VARCHAR"/>
+        <result property="devModelId" column="DEV_MODEL_ID" jdbcType="VARCHAR"/>
+        <result property="devType" column="DEV_TYPE" jdbcType="VARCHAR"/>
+        <result property="productModel" column="PRODUCT_MODEL" jdbcType="VARCHAR"/>
+        <result property="multiAlarmModelId" column="MULTI_ALARM_MODEL_ID" jdbcType="VARCHAR"/>
+        <result property="multiAlarmAlarmId" column="MULTI_ALARM_ALARM_ID" jdbcType="VARCHAR"/>
+        <result property="faultCa" column="FAULT_CA" jdbcType="VARCHAR"/>
+        <result property="alarmType" column="ALARM_TYPE" jdbcType="VARCHAR"/>
+        <result property="hazardLevel" column="HAZARD_LEVEL" jdbcType="VARCHAR"/>
+        <result property="expertId" column="EXPERT_ID" jdbcType="VARCHAR"/>
+        <result property="expertName" column="EXPERT_NAME" jdbcType="VARCHAR"/>
+        <result property="description" column="DESCRIPTION" jdbcType="VARCHAR"/>
+        <result property="modified" column="MODIFIED" jdbcType="DECIMAL"/>
+<!--        <result property="phenomenon" column="phenomenon" jdbcType="NCLOB" javaType="java.lang.String"/>-->
+<!--        <result property="solutions" column="solutions" jdbcType="NCLOB" javaType="java.lang.String"/>-->
+
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        REPLY_ID,REQUEST_ID,REPLY_TYPE,
+        TS,DEV_ID,DEV_MODEL_ID,
+        DEV_TYPE,PRODUCT_MODEL,MULTI_ALARM_MODEL_ID,
+        MULTI_ALARM_ALARM_ID,FAULT_CA,ALARM_TYPE,
+        HAZARD_LEVEL,EXPERT_ID,EXPERT_NAME,
+        DESCRIPTION,MODIFIED,SOLUTIONS,
+        PHENOMENON
+    </sql>
+
+<!--    数据库字段为小写，需要自己写插入语句-->
+<!--    <insert id="saveReply" parameterType="Lpg3300RepFaultDiagnosis">-->
+<!--        INSERT INTO LPG3300_REP_FAULT_DIAGNOSIS ("reply_id", "request_id", "reply_type", "ts", "dev_id",-->
+<!--                                                 "dev_model_id", "dev_type", "expert_name", "phenomenon")-->
+<!--        VALUES (#{replyId}, #{requestId}, #{replyType}, #{ts}, #{devId}, #{devModelId},-->
+<!--                #{devType}, #{expertName}, #{phenomenon})-->
+<!--    </insert>-->
+
+    <select id="getList" resultType="com.example.demo.LPG3300.model.Lpg3300RepFaultDiagnosisModel">
+        select * from LPG3300_REP_FAULT_DIAGNOSIS
+        <where>
+            1=1
+            <if test="stime != etime">
+                and ts &gt; #{stime}
+                and ts &lt; #{etime}
+            </if>
+            <if test="devtype != null and devtype != ''">
+                and dev_type = #{devtype}
+            </if>
+            and expert_name = #{expert}
+        </where>
+        order by ts desc
+    </select>
+</mapper>

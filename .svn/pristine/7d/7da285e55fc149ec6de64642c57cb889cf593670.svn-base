@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ApsBasDevPeopleMapper">
+
+    <select id="getPeopleByDevnum" resultType="com.example.demo.aps.model.ApsBasDevPeopleModel">
+        select d.id,d.personid,s.real_name personname
+        from APS_BAS_DEVPERSON d
+        left join znzz_szf.SYS_USER  s on s.user_name=d.personid
+        <where>
+            d.devnum=#{devnum}
+        </where>
+        order by  d.personid
+    </select>
+
+</mapper>

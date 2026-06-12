@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.logistics.mapper.TaskMapper">
+
+    <select id="queryTaskList" resultType="com.example.demo.logistics.model.TaskModel">
+        SELECT t.*,d.dept_name deptName,s.teamstation_name teamstationName,v.vehicle_name vehicleName,v.model model
+        from spring_logisticsjob.t_task t
+        LEFT JOIN spring_base.t_deptment d on t.deptment_id = d.dept_id
+        LEFT JOIN spring_base.t_vehicle v on t.vehicle_id = v.vehicle_id
+        LEFT JOIN spring_base.t_teamstation s on t.teamstation_id = s.teamstation_id
+        <where>
+            1=1
+            <if test="searchModel.taskType != null and searchModel.taskType != ''">
+                and t.task_type like concat(concat('%', #{searchModel.taskType}), '%')
+            </if>
+            <if test="searchModel.taskDesc != null and searchModel.taskDesc != ''">
+                and t.task_desc like concat(concat('%', #{searchModel.taskDesc}), '%')
+            </if>
+            <if test="searchModel.sponsor != null and searchModel.sponsor != ''">
+                and t.sponsor like concat(concat('%', #{searchModel.sponsor}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (t.calltime between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                               and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and d.dept_name like concat(concat('%', #{searchModel.deptName}), '%')
+            </if>
+            <if test="searchModel.vehicleType != null and searchModel.vehicleType != ''">
+                and t.vehicle_type like concat(concat('%', #{searchModel.vehicleType}), '%')
+            </if>
+            <if test="searchModel.driver != null and searchModel.driver != ''">
+                and t.driver like concat(concat('%', #{searchModel.driver}), '%')
+            </if>
+        </where>
+        order by t.task_id desc
+    </select>
+
+    <select id="getAlltoExcel" resultType="com.example.demo.logistics.model.TaskModel">
+        SELECT t.*,d.dept_name deptName,s.teamstation_name teamstationName,v.vehicle_name vehicleName,v.model model
+        from spring_logisticsjob.t_task t
+        LEFT JOIN spring_base.t_deptment d on t.deptment_id = d.dept_id
+        LEFT JOIN spring_base.t_vehicle v on t.vehicle_id = v.vehicle_id
+        LEFT JOIN spring_base.t_teamstation s on t.teamstation_id = s.teamstation_id
+        <where>
+            1=1
+            <if test="searchModel.taskType != null and searchModel.taskType != ''">
+                and t.task_type like concat(concat('%', #{searchModel.taskType}), '%')
+            </if>
+            <if test="searchModel.taskDesc != null and searchModel.taskDesc != ''">
+                and t.task_desc like concat(concat('%', #{searchModel.taskDesc}), '%')
+            </if>
+            <if test="searchModel.sponsor != null and searchModel.sponsor != ''">
+                and t.sponsor like concat(concat('%', #{searchModel.sponsor}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (t.calltime between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="searchModel.deptName != null and searchModel.deptName != ''">
+                and d.dept_name like concat(concat('%', #{searchModel.deptName}), '%')
+            </if>
+            <if test="searchModel.vehicleType != null and searchModel.vehicleType != ''">
+                and t.vehicle_type like concat(concat('%', #{searchModel.vehicleType}), '%')
+            </if>
+            <if test="searchModel.driver != null and searchModel.driver != ''">
+                and t.driver like concat(concat('%', #{searchModel.driver}), '%')
+            </if>
+        </where>
+        order by t.task_id desc
+    </select>
+
+</mapper>

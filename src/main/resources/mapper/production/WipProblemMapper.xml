@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.WipProblemMapper">
+
+    <select id="queryProblemList" parameterType="string" resultType="com.example.demo.production.model.WipProblemModel">
+        select a.id,a.group_id,a.problem_category,a.task_id,a.problem_priority,a.problem_description,a.improvement_opinion,a.report_time,a.treatment_opinion,
+        a.handler_id,a.handle_time,a.handler_name,a.close_flag,a.reporter_id,a.reporter_name,a.group_name,
+        b.team_no,b.team_name,b.team_no||' '||b.team_name as team_no_name,
+        d.id as workshop_id,d.workshop_no,
+        d.workshop_name,d.workshop_no||' '||d.workshop_name as workshop_no_name
+        from wip_problem a
+        left join bas_team b on a.group_id = b.id
+        left join bas_workshop d on a.workshop_id = d.id
+        <where>
+            a.close_flag = #{stateFlag}
+            <if test="search != null and search != ''">
+                and (a.problem_description like concat(concat('%', #{search}), '%')
+                or a.reporter_name like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by a.report_time desc
+    </select>
+
+</mapper>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.storage.mapper.MesDispatchMapper">
+
+    <select id="getDispatchByDcList" resultType="com.example.demo.storage.model.MesDispatchModel">
+        select * from ST_DISPATCH
+        <where>
+            DEPARTMENT like concat(concat('%', #{deptcode}), '%')
+        </where>
+        order by CREATETIME
+    </select>
+
+    <select id="getDList" parameterType="com.example.demo.storage.model.DSerchModel"
+            resultType="com.example.demo.storage.model.MesDispatchModel">
+        SELECT
+        sd.*,
+        rc.ARCODICE,
+        rc.ARDESART,
+        la.LA_CODSEQ as OPCODICE ,
+        op.FNAME as opdesope ,
+        la.OL_CODICE AS olcodice,
+        la.LA_DTINPRV as jhks,
+        zt.LABELNAME,
+        fd2.NAME AS dinomina,
+        fc.PROJECT_NAME AS codescom,
+        e.FNAME AS madesmac,
+        '未配送' AS status
+        FROM
+        ST_DISPATCH sd
+        INNER JOIN WS_ORDERJOBS la ON la.la_id = sd.LA_ID
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        INNER JOIN BD_PROJECT fc ON rc.PROJECTNO = fc.PROJECT_NO
+        LEFT JOIN STATES zt ON zt.FIELDNAME = 'LA_STATUS' AND zt.KEYVALUE = la.la_status
+        LEFT JOIN BAS_DEVICE e ON e.DEVICEID = la.MA_CODICE
+        LEFT JOIN BAS_PROCESSES op ON la.OP_CODICE = op.FNUMBER
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC fd2 ON sd.HUJIAOMAN = fd2.CODE and fd2.IS_DELETE=0
+        where sd.PSR_STATUS=0 and sd.DEPARTMENT like concat(#{fsearchModel.DEPARTMENT}, '%')
+        <if test="fsearchModel.PSTYPE != null and fsearchModel.PSTYPE != ''">
+            AND sd.PS_TYPE LIKE concat(concat('%', #{fsearchModel.PSTYPE}), '%')
+        </if>
+        <if test="fsearchModel.COCODICE != null and fsearchModel.COCODICE != ''">
+            AND fc.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.COCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ARCODICE != null and fsearchModel.ARCODICE != ''">
+            AND rc.ARCODICE LIKE concat(concat('%', #{fsearchModel.ARCODICE}), '%')
+        </if>
+        <if test="fsearchModel.ARDERT != null and fsearchModel.ARDERT != ''">
+            AND rc.ARDESART LIKE concat(concat('%', #{fsearchModel.ARDERT}), '%')
+        </if>
+        <if test="fsearchModel.OLCODICE != null and fsearchModel.OLCODICE != ''">
+            AND la.OL_CODICE LIKE concat(concat('%', #{fsearchModel.OLCODICE}), '%')
+        </if>
+        order by sd.LA_DTINPRV,sd.PS_TYPE
+    </select>
+
+    <update id="upDispatch">
+        update ST_DISPATCH set PSR_STATUS=1 where ID=#{id}
+    </update>
+
+    <select id="getCodeInfo" resultType="com.example.demo.storage.entity.StLostocktotals">
+        select * from ST_LOSTOCKTOTALS where QTY>0 and AR_CODICE= #{arCodice} and DEPARTMENT=#{department}
+        <if test="coCodice != null and coCodice != ''">
+            AND CO_CODICE LIKE concat(concat('%', #{coCodice}), '%')
+        </if>
+        <if test="olCodice != null and olCodice != ''">
+            AND OL_CODICE LIKE concat(concat('%', #{olCodice}), '%')
+        </if>
+    </select>
+
+    <select id="getCodeInfo1" resultType="com.example.demo.storage.model.StLostocktotalsModel">
+        select sl.*,st.PS_DESC as psdesc from ST_LOSTOCKTOTALS sl
+        INNER JOIN ZNZZ_SZF_A.ST_STOCKTOTALS ST1 ON ST1.AR_CODICE = sl.AR_CODICE AND ST1.WH_ID = sl.WH_ID AND ST1.DEPARTMENT = sl.DEPARTMENT
+        left join ST_LOCATORCONFIG st on sl.PS_NAME=st.PS_NAME
+        where  sl.AR_CODICE= #{arCodice} and sl.DEPARTMENT=#{department}
+        and sl.ERP_CODE= #{erpcode}
+        <if test=" outqty != 0">
+            and sl.QTY >= #{outqty}  AND ST1.QTY>=#{outqty}
+        </if>
+        <if test=" outqty == 0">
+            and sl.QTY > #{outqty}  AND ST1.QTY>#{outqty}
+        </if>
+        <if test="coCodice != null and coCodice != ''">
+            AND sl.CO_CODICE LIKE concat(concat('%', #{coCodice}), '%')
+        </if>
+        <if test="olCodice != null and olCodice != ''">
+            AND sl.OL_CODICE LIKE concat(concat('%', #{olCodice}), '%')
+        </if>
+        <if test="psname != null and psname != ''">
+            AND sl.PS_NAME LIKE concat(concat('%', #{psname}), '%')
+        </if>
+    </select>
+
+
+    <select id="getfsmanlist" resultType="com.example.demo.basic.entity.BasDevPeople">
+        select * from BAS_DEVPERSON where DEVNUM= #{macodice}
+    </select>
+
+</mapper>

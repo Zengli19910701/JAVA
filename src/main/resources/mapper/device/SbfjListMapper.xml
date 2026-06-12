@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.device.mapper.SbfjListMapper">
+
+    <select id="querySbfjList" resultType="com.example.demo.device.model.SbfjListModel">
+        select   a.id as "id",
+        a.seq as "seq",
+        a.gdzcbh as "gdzcbh",
+        a.fjmc as "fjmc",
+        a.zyjscs as "zyjscs",
+        a.sl as "sl",
+        a.whx as "whx",
+        a.bz as "bz"
+        from  T_SBFJLIST a
+        <where>
+
+            <if test="gdzcbh != null and gdzcbh != ''">
+                a.gdzcbh = #{gdzcbh}
+            </if>
+            <if test="search!=null and search!=''">
+                and ( a.gdzcbh like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

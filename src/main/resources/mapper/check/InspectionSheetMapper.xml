@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.check.mapper.InspectionSheetMapper">
+
+    <select id="queryInspectionSheetList" resultType="com.example.demo.check.entity.InspectionSheet">
+        select a.*,
+               b.task_no,
+        c.order_no,c.project_code,
+        d.code as inventory_no,d.inventory_name,
+        e.process_no,e.process_name
+        from qms_inspection_sheet a
+        left join wip_task b on a.task_id = b.id
+        left join erp_order c on b.erp_order_id = c.id
+        left join bas_inventory d on c.inventory_id = d.id
+        left join tec_route e on b.route_id = e.id
+        <where>
+            a.inspection_result is not null
+            <if test="search != null and search != ''">
+                and (b.task_no like concat(concat('%', #{search}), '%')
+                or c.order_no like concat(concat('%', #{search}), '%')
+                or c.project_code like concat(concat('%', #{search}), '%')
+                or e.process_no like concat(concat('%', #{search}), '%')
+                or e.process_name like concat(concat('%', #{search}), '%')
+                or d.code like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

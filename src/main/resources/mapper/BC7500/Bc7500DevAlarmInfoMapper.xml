@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.BC7500.mapper.Bc7500DevAlarmInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.BC7500.entity.Bc7500DevAlarmInfo">
+            <id property="alarmId" column="ALARM_ID" jdbcType="VARCHAR"/>
+            <result property="devId" column="DEV_ID" jdbcType="VARCHAR"/>
+            <result property="devModelId" column="DEV_MODEL_ID" jdbcType="VARCHAR"/>
+            <result property="alarming" column="ALARMING" jdbcType="VARCHAR"/>
+            <result property="startedTs" column="STARTED_TS" jdbcType="DECIMAL"/>
+            <result property="endedTs" column="ENDED_TS" jdbcType="DECIMAL"/>
+            <result property="alarmCa" column="ALARM_CA" jdbcType="VARCHAR"/>
+            <result property="state" column="STATE" jdbcType="VARCHAR"/>
+            <result property="occurred" column="OCCURRED" jdbcType="DECIMAL"/>
+            <result property="customInterval" column="CUSTOM_INTERVAL" jdbcType="DECIMAL"/>
+            <result property="alarmModelId" column="ALARM_MODEL_ID" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ALARM_ID,DEV_ID,DEV_MODEL_ID,
+        ALARMING,STARTED_TS,ENDED_TS,
+        ALARM_CA,STATE,OCCURRED,
+        CUSTOM_INTERVAL,ALARM_MODEL_ID,DEV_DATA
+    </sql>
+
+    <select id="getSAList" resultType="com.example.demo.BC7500.model.Bc7500DevAlarmInfoModel">
+        select * from BC7500_DEV_ALARM_INFO
+        <where>
+            1=1
+            and started_ts &gt; #{stime}
+            and started_ts &lt; #{etime}
+            <if test="devname != null and devname != ''">
+                and dev_id = #{devname}
+            </if>
+            and alarm_ca = 'single'
+        </where>
+        order by started_ts desc
+    </select>
+
+    <select id="getMAList" resultType="com.example.demo.BC7500.model.Bc7500DevAlarmInfoModel">
+        select * from BC7500_DEV_ALARM_INFO
+        <where>
+            1=1
+            and started_ts &gt; #{stime}
+            and started_ts &lt; #{etime}
+            and alarm_ca = 'multi'
+        </where>
+        order by started_ts desc
+    </select>
+
+</mapper>

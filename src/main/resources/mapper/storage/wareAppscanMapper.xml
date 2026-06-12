@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.wareAppscanMapper">
+
+    <select id="getList" parameterType="String" resultType="com.example.demo.storage.model.wareAppscanModel">
+        SELECT distinct
+        LT.*,
+        MQ.GGXH,
+        MQ.AR_CODICE,
+        SC.WH_NAME
+        FROM ST_APPSTOREMANAGE LT
+        LEFT JOIN ST_MATERIALQCODE MQ ON LT.ERPCODE = MQ.ERP_CODE
+        LEFT JOIN ST_STORECONFIG SC ON SC.WH_ID = LT.WHID
+        WHERE LT.STATUS = 0 AND LT.CREATEUSER=#{userId}
+    </select>
+
+    <select id="getpsname" resultType="map">
+        SELECT DISTINCT SL.PS_NAME AS KFBM FROM ST_LOCATORCONFIG SL
+        LEFT JOIN ST_STORECONFIG SS ON SS.WH_ID=SL.WH_ID
+        WHERE SS.WH_NAME=#{whName} AND SL.DEPARTMENT=#{department}
+        order by PS_NAME
+    </select>
+
+    <select id="getOne" parameterType="String" resultType="com.example.demo.storage.model.wareAppscanModel">
+        SELECT distinct
+        LT.*,
+        case lt.TYPE
+        when 0 then '入库'
+        when 1 then '出库'
+        when 2 then '领用'
+        when 3 then '借用'
+        when 4 then '归还'
+        end typename,
+        MQ.GGXH,
+        MQ.AR_CODICE,
+        SC.WH_NAME
+        FROM ST_APPSTOREMANAGE LT
+        LEFT JOIN ST_MATERIALQCODE MQ ON LT.ERPCODE = MQ.ERP_CODE
+        LEFT JOIN ST_STORECONFIG SC ON SC.WH_ID = LT.WHID
+        WHERE LT.aid =#{id}
+    </select>
+
+
+
+</mapper>

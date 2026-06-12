@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.check.mapper.InspectionStandardMapper">
+
+    <select id="queryInspectionStandardList" resultType="com.example.demo.check.model.InspectionStandardModel">
+        select
+        a.id,a.check_item_id,a.tools,a.frequency,a.standard_content,a.remark,a.hide_flag,a.inspection_flag,
+        b.check_item_name,
+        c.sort_path
+        || ' '||c.category_name as category_name from qms_inspection_standard a
+        left join qms_check_item b on a.check_item_id = b.id
+        left join bas_inventory_category c on b.category_id = c.id
+        <where>
+            a.hide_flag = 0
+            <if test="idList != null and idList.size() != 0">
+                and b.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="inspectionFlagList != null and inspectionFlagList.size() != 0">
+                and a.inspection_flag in
+                <foreach collection="inspectionFlagList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and (b.check_item_name like concat(concat('%', #{search}), '%')
+                or a.tools like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by b.check_item_name
+    </select>
+
+
+    <select id="findInspectionStandardInfo" resultType="com.example.demo.check.model.InspectionStandardModel">
+        select
+        a.id,a.check_item_id,a.tools,a.frequency,a.standard_content,a.remark,a.hide_flag,a.inspection_flag,b.check_item_name,c.sort_path
+        || ' '||c.category_name as category_name from qms_inspection_standard a
+        left join qms_check_item b on a.check_item_id = b.id
+        left join bas_inventory_category c on b.category_id = c.id
+        <where>
+            id=#{id}
+        </where>
+    </select>
+
+</mapper>

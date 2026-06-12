@@ -1,0 +1,65 @@
+package com.example.demo.aps.mapper;
+import com.example.demo.aps.entity.CalTeamMember;
+//import com.ktg.mes.cal.domain.CalTeamMember;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import java.util.List;
+
+/**
+ * 班组成员Mapper接口
+ * 
+ * @author yinjinlu
+ * @date 2022-06-05
+ */
+public interface CalTeamMemberMapper extends  BaseMapper<CalTeamMember> {
+    /**
+     * 查询班组成员
+     * 
+     * @param memberId 班组成员主键
+     * @return 班组成员
+     */
+     CalTeamMember selectCalTeamMemberByMemberId(Long memberId);
+
+    /**
+     * 查询班组成员列表
+     * 
+     * @param calTeamMember 班组成员
+     * @return 班组成员集合
+     */
+     List<CalTeamMember> selectCalTeamMemberList(CalTeamMember calTeamMember);
+
+     CalTeamMember checkUserUnique(CalTeamMember calTeamMember);
+
+    /**
+     * 新增班组成员
+     * 
+     * @param calTeamMember 班组成员
+     * @return 结果
+     */
+     int insertCalTeamMember(CalTeamMember calTeamMember);
+
+    /**
+     * 修改班组成员
+     * 
+     * @param calTeamMember 班组成员
+     * @return 结果
+     */
+     int updateCalTeamMember(CalTeamMember calTeamMember);
+
+    /**
+     * 删除班组成员
+     * 
+     * @param memberId 班组成员主键
+     * @return 结果
+     */
+     int deleteCalTeamMemberByMemberId(Long memberId);
+
+     int deleteByTeamId(Long teamId);
+
+    /**
+     * 批量删除班组成员
+     * 
+     * @param memberIds 需要删除的数据主键集合
+     * @return 结果
+     */
+     int deleteCalTeamMemberByMemberIds(Long[] memberIds);
+}

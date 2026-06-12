@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.PersonMapper">
+
+    <select id="queryPerList" resultType="com.example.demo.basic.model.PersonModel">
+        SELECT d.id id,d.code code,d.is_delete isDelete,d.name name,d.used_name usedName,b.code deptcode,b.name deptname
+        FROM ZNZZ_SZF.BD_PERSON_JOB j
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC d on d.id = j.PERSON_DOC_ID
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT b on b.id = j.DEPARTMENT_ID
+        <where>
+            1=1
+            <if test="search != null and search != ''">
+                and (d.code like concat(concat('%', #{search}), '%')
+                or d.name like concat(concat('%', #{search}), '%')
+                or d.used_name like concat(concat('%', #{search}), '%')
+                or b.code like concat(concat('%', #{search}), '%')
+                or b.name like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by b.code
+    </select>
+    <select id="getPerBydocid" resultType="com.example.demo.basic.model.PersonModel">
+        SELECT d.id id,d.code code,d.is_delete isDelete,d.name name,d.used_name usedName,b.code deptcode,b.name deptname
+        FROM ZNZZ_SZF.BD_PERSON_JOB j
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC d on d.id = j.PERSON_DOC_ID
+        LEFT JOIN ZNZZ_SZF.ORG_DEPARTMENT b on b.id = j.DEPARTMENT_ID
+        where  d.id = #{id}
+    </select>
+
+    <update id="updatePerCard" >
+        update ZNZZ_SZF.BD_PERSON_DOC
+        set UPDATE_TIME=SYSDATE,used_name=#{card}
+        where id = #{id}
+    </update>
+</mapper>

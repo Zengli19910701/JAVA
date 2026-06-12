@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.trainmanage.mapper.ExamMapper">
+
+    <select id="queryExam" resultType="com.example.demo.trainmanage.model.ExamModel">
+        select t.*
+        from spring_trainmanage.t_topics t
+        <where>
+            1=1
+            <if test="searchModel.content != null and searchModel.content != ''">
+                and (t.content like concat(concat('%', #{searchModel.content}), '%'))
+            </if>
+            <if test="searchModel.topic != null and searchModel.topic != ''">
+                and (t.topic like concat(concat('%', #{searchModel.topic}), '%'))
+            </if>
+        </where>
+        order by t.id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.trainmanage.model.ExamModel">
+        select t.*
+        from spring_trainmanage.t_topics t
+        <where>
+            1=1
+            <if test="searchModel.content != null and searchModel.content != ''">
+                and (t.content like concat(concat('%', #{searchModel.content}), '%'))
+            </if>
+            <if test="searchModel.topic != null and searchModel.topic != ''">
+                and (t.topic like concat(concat('%', #{searchModel.topic}), '%'))
+            </if>
+        </where>
+        order by t.id desc
+    </select>
+
+    <select id="getTopicList" resultType="com.example.demo.trainmanage.model.ExamModel">
+        select t.topic
+        from spring_trainmanage.t_topics t
+        GROUP BY t.topic
+        ORDER BY t.topic
+    </select>
+
+</mapper>

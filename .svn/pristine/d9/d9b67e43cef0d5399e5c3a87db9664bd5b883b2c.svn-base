@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.FitterDispatchMapper">
+
+    <!--获取界面所有数据-->
+    <select id="getAllInfoList" parameterType="com.example.demo.station.model.FSearchModel"
+            resultType="com.example.demo.station.model.FitterDispatchModel">
+        SELECT DISTINCT
+        zt.LABELNAME as la_status ,
+        Co.PROJECT_NAME as co_descom ,
+        c.SCNUM as rc_codice ,
+        b.OL_CODICE ,
+        c.ARCODICE as ar_codice ,
+        c.ARDESART as ar_desart ,
+        CAST(a.LA_CODSEQ AS INT) AS la_codseq ,
+        op.FNAME as op_desope ,--工序描述
+        a.cp_attribute ,
+        CAST(a.LA_QNTPRV AS INT) AS la_qntprv ,
+        a.CL_CODICE cl_codice_x ,
+        e.FNAME as ma_desmac ,
+        a.CP_RA_TIME ,
+        a.LA_DTINPRV ,--计划开始
+        a.LA_DTFIPRV ,--计划结束
+        a.LA_ID ,
+        a.BZ beizhu ,
+        e.DEVICEID,
+        a.DEPARTMENTNO ,
+        a.CHECK_GROUP
+        FROM WS_ORDERJOBS a
+        INNER JOIN WS_MANUBATCHS b ON a.OL_CODICE = b.OL_CODICE
+        INNER JOIN SC_PLANORDERS c ON c.ID = b.RC_ID
+        INNER JOIN BD_PROJECT CO ON CO.PROJECT_NO = c.PROJECTNO
+        LEFT JOIN STATES zt ON zt.FIELDNAME = 'LA_STATUS' AND zt.KEYVALUE = a.la_status
+        LEFT JOIN BAS_DEVICE e ON e.DEVICEID = a.MA_CODICE
+        LEFT JOIN BAS_PROCESSES op ON a.OP_CODICE = op.FNUMBER
+        INNER JOIN SC_MANUSCZBDJ ljh ON ljh.SMNUM = b.OL_CODICE
+        WHERE a.CL_CODICE = '160015'
+        AND (
+        a.la_dtinprv BETWEEN TO_DATE(TO_CHAR(SYSDATE - 7,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+        AND TO_DATE(TO_CHAR(SYSDATE + 7,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+        OR a.la_dtfiprv BETWEEN TO_DATE(TO_CHAR(SYSDATE + 7,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+        AND TO_DATE(TO_CHAR(SYSDATE + 7,'yyyy-mm-dd hh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss')
+        )
+        AND a.la_id NOT IN ( SELECT LA_ID FROM WS_QEQUIPMENTBOUND GROUP BY la_id )
+        <if test="fsearchModel.coDescom != null and fsearchModel.coDescom != ''">
+            AND CO.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.coDescom}), '%')
+        </if>
+        <if test="fsearchModel.rcCodice != null and fsearchModel.rcCodice != ''">
+            AND c.SCNUM LIKE concat(concat('%', #{fsearchModel.rcCodice}), '%')
+        </if>
+        <if test="fsearchModel.arCodice != null and fsearchModel.arCodice != ''">
+            AND c.ARCODICE LIKE concat(concat('%', #{fsearchModel.arCodice}), '%')
+        </if>
+        <if test="fsearchModel.arDesart != null and fsearchModel.arDesart != ''">
+            AND c.ARDESART LIKE concat(concat('%', #{fsearchModel.arDesart}), '%')
+        </if>
+        AND a.departmentNo = '01600' AND c.STATUS = '2'
+        AND a.la_status = '15' AND a.cp_flag = '工序'
+        ORDER BY a.la_dtinprv
+    </select>
+
+    <!--钳工-->
+    <select id="getEmployee" resultType="String">
+        SELECT distinct fd.NAME as di_nomina FROM BAS_DEVPERSON eq
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC fd ON eq.PERSONID = fd.CODE and fd.IS_DELETE=0
+        WHERE eq.DEVNUM = '01601' AND fd.NAME IS NOT NULL
+    </select>
+
+    <select id="getOneInfo" parameterType="String" resultType="Map">
+        SELECT DISTINCT
+	    a.la_id,
+    	Co.PROJECT_NAME AS co_descom,
+	    c.SCNUM AS rc_codice,
+    	b.OL_CODICE,
+    	c.ARCODICE AS ar_codice,
+    	c.ARDESART AS ar_desart,
+    	a.LA_CODSEQ AS la_codseq,
+    	op.FNAME AS op_desope,
+    	a.la_qntprv AS la_qntprv,
+    	a.cp_ra_time AS cp_ra_time,
+    	a.la_dtinprv AS la_dtinprv,
+    	a.la_dtfiprv AS la_dtfiprv
+        FROM WS_ORDERJOBS a
+	    INNER JOIN WS_MANUBATCHS b ON a.OL_CODICE = b.OL_CODICE
+	    INNER JOIN SC_PLANORDERS c ON c.ID = b.RC_ID
+	    INNER JOIN BD_PROJECT CO ON CO.PROJECT_NO = c.PROJECTNO
+    	LEFT JOIN BAS_PROCESSES op ON a.OP_CODICE = op.FNUMBER
+        WHERE   a.la_id = #{laId}
+    </select>
+
+    <select id="getEmployeeID" parameterType="String" resultType="String">
+        SELECT DISTINCT CODE FROM ZNZZ_SZF.BD_PERSON_DOC  WHERE NAME= #{manname} and IS_DELETE=0
+    </select>
+
+
+    <select id="getDiMatrico" parameterType="String" resultType="String">
+        SELECT DISTINCT ID FROM ZNZZ_SZF.BD_PERSON_DOC WHERE CODE = #{manId} and IS_DELETE=0
+    </select>
+
+    <select id="getManInEquipmentBound" resultType="Integer">
+         SELECT  count(*) FROM BAS_DEVPERSON WHERE DEVNUM = #{maCodiceLS} AND PERSONID = #{diMatrico}
+    </select>
+
+    <!--//添加数据-->
+    <insert id="insManInEquipmentBound">
+        INSERT  INTO BAS_DEVPERSON ( DEVNUM , PERSONID ,CREATOR ,CREATIME,PERSONNAME)
+        VALUES (#{param1},#{param2},#{param3},TO_DATE(#{param4}, 'yyyy-mm-dd hh24:mi:ss'),#{param5})
+    </insert>
+
+    <select id="getManInCDFM" parameterType="String" resultType="Integer">
+         SELECT COUNT(*) FROM BAS_WORKDEV
+         WHERE  WCNO = '160015' AND DEVNUM = #{maCodiceLS}
+    </select>
+
+    <insert id="insManInCDFM">
+       INSERT  INTO BAS_WORKDEV ( WCNO, DEVNUM,DEPTNUM,WCNAME,DEVNAME )
+       VALUES ( '160015',#{param1},'01600','液货-钳工组','液货-临时钳工组')
+    </insert>
+
+    <select id="getManInFMacchine" parameterType="String" resultType="Integer">
+        SELECT COUNT(*) FROM BAS_DEVICE WHERE  DEVICEID = #{maCodiceLS}
+    </select>
+
+    <insert id="insManInFMacchine">
+      INSERT  INTO BAS_DEVICE
+      ( DEVICEID ,ASSETID ,SSTEAM   ,FNAME ,
+        FDEVICEANOTHERNAME ,FTYPE ,STATUS ,DEPARTMENT )
+      VALUES  ( #{param1} ,#{param1} ,#{param1}  ,'液货-临时钳工组' ,
+                 '液货-临时钳工组'  ,'M' ,'05' ,'01600')
+    </insert>
+
+    <select id="getManInEquipmentBoundQian" resultType="Integer">
+        SELECT COUNT(*) FROM WS_QEQUIPMENTBOUND
+        WHERE  MACODIEC = #{maCodiceLS} AND DICODDIP = #{diMatrico}
+    </select>
+
+    <insert id="insManInEquipmentBoundQian">
+         INSERT  INTO WS_QEQUIPMENTBOUND ( MACODIEC ,DICODDIP ,CREATEDBY ,CREATEDTIME ,LA_ID)
+         VALUES  ( #{param1} ,#{param2} ,#{param3} ,TO_DATE(#{param4}, 'yyyy-mm-dd hh24:mi:ss') ,#{param5})
+    </insert>
+
+    <!--//修改数据-->
+    <update id="updateLavori">
+        UPDATE WS_ORDERJOBS SET MA_CODICE = #{param1}  WHERE LA_ID= #{param2}
+    </update>
+
+</mapper>

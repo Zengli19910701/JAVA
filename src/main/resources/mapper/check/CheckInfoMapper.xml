@@ -1,0 +1,606 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.check.mapper.CheckInfoMapper">
+    <select id="queryCheckInfoList" parameterType="com.example.demo.check.model.SearchParamsModel"
+            resultType="com.example.demo.check.model.CheckInfoModel">
+        select
+        i.id as "psId",
+        i.os_id as "osId",
+        j.single_no as "singleNo",
+        a.la_id as "laId",
+        a.ol_codice as "olCodice",
+        a.la_status as "laStatus",
+        to_number(a.la_qntprv) as "laQntprv",
+        c.projectno as "projectNo",
+        c.PROJECTNAME as "projectName",
+        c.scnum as "scNum",
+        c.snodeid as "snodeId",
+        c.arcodice as "arCodice",
+        c.ardesart as "arDesart",
+        a.la_codseq as "laCodseq",
+        d.fname as "processName",
+        f.fname as "deviceName",
+        g.name as "departmentName",
+        a.departmentno as "departmentNo",
+        a.la_dtinprv as "laDtinprv",
+        a.la_dtfiprv as "laDtfiprv",
+        h.testgroupno as "testGroupNo",
+        h.testgroupname as "testGroupName"
+        from  WS_PROCESSSINGLE i
+        inner join BAS_SINGLEINFO j on i.os_id = j.id
+        left join WS_ORDERJOBS a on i.la_id = a.la_id
+        left join WS_MANUBATCHS b on a.ol_codice = b.ol_codice
+        left join SC_PLANORDERS c on b.rc_id = c.id
+        left join Bas_Processes d on a.op_codice = d.fnumber
+        left join ZNZZ_SZF.BD_PERSON_DOC e on a.checker = e.code
+        left join bas_device f on a.ma_codice = f.deviceid
+        left join ZNZZ_SZF.ORG_DEPARTMENT g on a.departmentno = g.code
+        left join BAS_TESTGROUP h on a.check_group = h.testgroupno
+        <where>
+            a.cp_flag = '工序'  and i.ols_status = '0' and  a.la_status <![CDATA[>]]> 25  and a.la_status <![CDATA[<]]> 50
+            and  nvl(i.SELFCHECKER,'admin') != #{SearchParamsModel.userId}
+            <if test="SearchParamsModel.projectName != null and SearchParamsModel.projectName !=''">
+                and   c.PROJECTNAME like concat(concat('%', #{SearchParamsModel.projectName}), '%')
+            </if>
+            <if test="SearchParamsModel.scNum != null and SearchParamsModel.scNum !=''">
+                and   c.scnum like concat(concat('%', #{SearchParamsModel.scNum}), '%')
+            </if>
+            <if test="SearchParamsModel.olCodice != null and SearchParamsModel.olCodice !=''">
+                and   a.ol_codice like concat(concat('%', #{SearchParamsModel.olCodice}), '%')
+            </if>
+            <if test="SearchParamsModel.arCodice != null and SearchParamsModel.arCodice !=''">
+                and   c.arcodice like concat(concat('%', #{SearchParamsModel.arCodice}), '%')
+            </if>
+            <if test="SearchParamsModel.arDesart != null and SearchParamsModel.arDesart !=''">
+                and   c.ardesart like concat(concat('%', #{SearchParamsModel.arDesart}), '%')
+            </if>
+            <if test="SearchParamsModel.deviceName != null and SearchParamsModel.deviceName !=''">
+                and   f.fname like concat(concat('%', #{SearchParamsModel.deviceName}), '%')
+            </if>
+            <if test="SearchParamsModel.departmentName != null and SearchParamsModel.departmentName !=''">
+                and   g.name like concat(concat('%', #{SearchParamsModel.departmentName}), '%')
+            </if>
+            <if test="SearchParamsModel.userId != null and SearchParamsModel.userId !=''">
+                and   h.id in (select  distinct tgid  from  BAS_TESTGROUPER  m
+                where m.usernum = #{SearchParamsModel.userId})
+            </if>
+        </where>
+    </select>
+
+    <select id="queryFirstCheckInfo" parameterType="String" resultType="map">
+        select  a.os_id as "osId",
+        a.la_id  as "laId",
+        a.ty as "ty",
+        a.seq as "seq",
+        a.requires as "requires",
+        a.standards as "standards",
+        a.maxval as "maxval",
+        a.minval as "minval",
+        a.lx as "resource",
+        b.selfval as "selfval",
+        b.selfsymbol as "selfsymbol",
+        c.name as "selfer",
+        b.selftime as "selftime",
+        b.selfrst as "selfrst",
+        b.selfstatus as "selfstatus",
+        b.val as "val",
+        b.symbol as "symbol",
+        d.name as "checker",
+        b.checktime as "checktime",
+        b.result as "result",
+        b.status as "status",
+        b.fgcs as "fgcs",
+        b.issame as "issame",
+        b.isfirst as "isfirst",
+        b.gyyq as "gyyq",
+        f.fname||':'||e.la_codseq as "laCodseq",
+        b.id as "checkId",
+        a.id as "lpId"
+        from WS_PROCESSCHECK  a
+        inner  join WS_FIRSTCHECK b on a.id = b.pc_id
+        left join ZNZZ_SZF.BD_PERSON_DOC c on b.selfer = c.code
+        left join ZNZZ_SZF.BD_PERSON_DOC d on b.checker = d.code
+        left join WS_ORDERJOBS e on a.la_id = e.la_id
+        left join Bas_Processes f on e.op_codice = f.fnumber
+    <where>
+        b.isfirst = '1'  and  b.selfer != #{userId}
+        and a.la_id = #{laId}
+        and a.os_id = #{osId}
+    </where>
+    ORDER BY a.seq asc
+    </select>
+
+    <!-- 炉批号pici-->
+    <select id="selecpici" parameterType="Integer" resultType="String">
+          SELECT TOP 1 pici FROM dbo.OL_Single WHERE ol_codice=( SELECT ol_codice FROM dbo.Lavori WHERE la_id=#{laId})
+    </select>
+
+    <!--下拉框可选值的SQL-->
+    <select id="selLable" resultType="map">
+        select a.keyvalue as "value",
+        a.labelname as "label"
+        from STATES a
+        where a.tablename = 'WS_FIRSTCHECK' and a.fieldname = 'SYMBOL'
+    </select>
+
+    <!--查询Check_group_ID-->
+    <select id="selCheckgroupID" parameterType="String" resultType="String">
+        SELECT TOP(1) Check_group_ID FROM CheckGroup WHERE Check_man_ID=#{userId}
+    </select>
+
+   <!--专检显示界面-->
+    <select id="getProCheckInfo" parameterType="com.example.demo.check.model.SearchParamsModell" resultType="com.example.demo.check.model.CheckInfoModel">
+        select
+        a.la_id as "laId",
+        a.ol_codice as "olCodice",
+        a.la_status as "laStatus",
+        to_number(b.ol_qta) as "olQta",
+        c.projectno as "projectNo",
+        c.PROJECTNAME as "projectName",
+        c.scnum as "scNum",
+        c.snodeid as "snodeId",
+        c.arcodice as "arCodice",
+        c.ardesart as "arDesart",
+        a.la_codseq as "laCodseq",
+        d.fname as "processName",
+        f.fname as "deviceName",
+        g.name as "departmentName",
+        a.departmentno as "departmentNo",
+        a.la_dtinprv as "laDtinprv",
+        a.la_dtfiprv as "laDtfiprv",
+        a.checkbefdate as "checkbefDate",
+        h.testgroupno as "testGroupNo",
+        h.testgroupname as "testGroupName",
+        i.name as "receiveMan",
+        case when nvl(j.unpassQty,0) <![CDATA[>]]>0 then '0' else '1' end "selfstatus",
+        k.single_no as "singleNo",
+        a.CP_SYNERGIC as "cpSynergic"
+        from WS_ORDERJOBS a
+        left join WS_MANUBATCHS b on a.ol_codice = b.ol_codice
+        left join SC_PLANORDERS c on b.rc_id = c.id
+        left join Bas_Processes d on a.op_codice = d.fnumber
+        left join ZNZZ_SZF.BD_PERSON_DOC e on a.checker = e.code
+        left join bas_device f on a.ma_codice = f.deviceid
+        left join ZNZZ_SZF.ORG_DEPARTMENT g on a.departmentno = g.code
+        left join BAS_TESTGROUP h on a.check_group = h.testgroupno
+        left join ZNZZ_SZF.BD_PERSON_DOC i on a.receive_man = i.code
+        left join (select b.la_id,count(*) as unpassQty
+                    from  WS_FIRSTCHECK a
+                    left join WS_PROCESSCHECK b  on a.pc_id = b.id
+                    where a.selfstatus != '合格'
+                    group by b.la_id) j on a.la_id = j.la_id
+        left join ( select ROW_NUMBER() OVER (ORDER BY single_no ASC) as "num",single_no,ol_codice from  BAS_SINGLEINFO a) k on (k.ol_codice = b.ol_codice and k."num" = '1')
+        <where>
+            a.cp_flag = '工序'   and   a.la_status in ('45','48')
+            <if test="SearchParamsModell.projectName != null and SearchParamsModell.projectName !=''">
+                and   c.PROJECTNAME like concat(concat('%', #{SearchParamsModell.projectName}), '%')
+            </if>
+            <if test="SearchParamsModell.scNum != null and SearchParamsModell.scNum !=''">
+                and   c.scnum like concat(concat('%', #{SearchParamsModell.scNum}), '%')
+            </if>
+            <if test="SearchParamsModell.olCodice != null and SearchParamsModell.olCodice !=''">
+                and   a.ol_codice like concat(concat('%', #{SearchParamsModell.olCodice}), '%')
+            </if>
+            <if test="SearchParamsModell.arCodice != null and SearchParamsModell.arCodice !=''">
+                and   c.arcodice like concat(concat('%', #{SearchParamsModell.arCodice}), '%')
+            </if>
+            <if test="SearchParamsModell.arDesart != null and SearchParamsModell.arDesart !=''">
+                and   c.ardesart like concat(concat('%', #{SearchParamsModell.arDesart}), '%')
+            </if>
+            <if test="SearchParamsModell.deviceName != null and SearchParamsModell.deviceName !=''">
+                and   f.fname like concat(concat('%', #{SearchParamsModell.deviceName}), '%')
+            </if>
+            <if test="SearchParamsModell.departmentName != null and SearchParamsModell.departmentName !=''">
+                and   g.name like concat(concat('%', #{SearchParamsModell.departmentName}), '%')
+            </if>
+            <if test="SearchParamsModell.userId != null and SearchParamsModell.userId !=''">
+                and   h.id in (select  distinct tgid  from  BAS_TESTGROUPER  m
+                where m.usernum = #{SearchParamsModell.userId})
+            </if>
+        </where>
+       ORDER BY a.la_dtfiprv  desc
+
+    </select>
+
+    <select id="selS" parameterType="Integer" resultType="String">
+        	select top 1 single_No from OL_Single where ol_codice =(select ol_codice from Lavori where la_id=#{laId})
+    </select>
+
+    <select id="selOsId" parameterType="String" resultType="Map">
+        SELECT  ID as "osId"
+        FROM BAS_SINGLEINFO a
+        INNER JOIN WS_ORDERJOBS b ON a.ol_codice=b.ol_codice
+        WHERE   b.la_id = #{laId}
+    </select>
+    <select id="selFGtimes" parameterType="String" resultType="Integer">
+        SELECT  distinct
+          nvl(a.fg_times,0) as "fgTimes"
+        FROM      WS_PROCESSSINGLE  a
+        WHERE     a.la_id =#{laId}
+                  AND a.os_id =#{osId}
+
+    </select>
+
+    <select id="selList" parameterType="map" resultType="map">
+        SELECT #{map.laId} as laId,
+                la.ol_codice,
+                b.lp_Id ,
+                b.os_id ,
+                JY_Info ,
+                la.cp_flag + ':' + ISNULL(la.la_codseq, '') AS c_la_codseq ,
+                ISNULL(JY_Info_min,'') JY_Info_min ,
+                ISNULL(JY_Info_max,'') JY_Info_max,
+                SFTG ,--定性定量
+                b.cr_Id ,
+                ISNULL(b.cs_Info,'') cs_Info ,
+                ISNULL(b.cs_symbol,'') cs_symbol ,
+                b.cs_Result ,--结果
+                ISNULL(cs_status, N'') cs_status ,--状态:合格/不合格
+                ISNULL(b.c_Info,'') c_Info ,
+                ISNULL(b.c_symbol,'') c_symbol ,
+                ISNULL(b.c_Result,'') c_Result ,--结果
+                ISNULL(c_status, N'') c_status ,--状态:合格/不合格
+                #{map.FG_times} FG_times
+        FROM    dbo.LA_Part_Op_Info a
+                INNER JOIN dbo.CheckResult b ON a.ID = b.lp_Id
+                LEFT  JOIN dbo.Lavori la WITH ( INDEX =IX_la_la_id ) ON a.La_id = la.la_id
+        WHERE   ( a.La_id = #{map.laId}
+                  OR la.parent_la_codseq =  #{map.laId}
+                )
+                AND b.os_Id = #{map.osId}
+                AND b.FG_times = #{map.FG_times}
+        ORDER BY CONVERT(INT, ISNULL(la.la_codseq, 0)),
+                    a.num
+
+    </select>
+
+    <update id="updateCheckResult">
+
+                 UPDATE  CheckResult
+        SET     c_Info = ( CASE WHEN #{param1} = '' THEN NULL
+                                ELSE #{param1}
+                           END ) ,
+                c_Result = #{param2},
+                c_status = #{param3},
+                is_notsame = ( CASE WHEN cs_status != #{param3} THEN 1
+                                    ELSE 0
+                               END ) ,
+                c_date = GETDATE() ,
+                c_emp = #{param4},
+                c_symbol = #{param5}
+        WHERE   lp_Id = #{param6}
+                AND os_Id = #{param7}
+                AND FG_times = #{param8}
+
+
+    </update>
+
+    <select id="selCheckMan" parameterType="String" resultType="String">
+        select a.checker  as "checker" from WS_ORDERJOBS  a
+        where  a.la_id = #{laId}
+    </select>
+
+    <update id="updateS" >
+         UPDATE  dbo.Lavori
+                SET     Check_Man = #{param1} ,
+                        checkDate = GETDATE() ,
+                        la_status = 48
+                WHERE   la_id = #{param2}
+    </update>
+    <update id="updateS1" parameterType="String">
+        UPDATE  dbo.OrdiniDiLavoro
+                SET     ol_status = 20
+                WHERE   ol_codice = #{ol_codice}
+    </update>
+    <update id="upOLLaSingle" parameterType="Integer">
+         UPDATE  OL_La_Single
+        SET     ols_status = 20
+        WHERE   os_Id = #{os_id}
+                AND la_Id = #{laId}
+    </update>
+
+    <select id="selectCount" parameterType="String" resultType="Integer">
+        select  count(*)
+        from WS_PROCESSCHECK  a
+        inner  join WS_FIRSTCHECK b on a.id = b.pc_id
+        left join WS_ORDERJOBS e on a.la_id = e.la_id
+        WHERE   ( e.la_id = #{laId}  OR e.PARENT_LA_CODSEQ =#{laId} )
+        AND a.os_id = #{osId}
+        and b.fgcs = #{FG_times}
+        and b.status = '不合格'
+    </select>
+
+    <update id="upOlsResult" parameterType="Integer">
+         UPDATE  dbo.OL_La_Single
+                SET     Ols_Result = N'不合格' ,
+                        BH_times = ( ISNULL(BH_times, 0) + 1 )
+                WHERE   os_Id =  #{os_id}
+                        AND la_Id = #{laId}
+    </update>
+
+    <update id="upOlsResult1" parameterType="Integer">
+         UPDATE  dbo.OL_La_Single
+                SET     Ols_Result = N'合格'
+                WHERE   os_Id = #{os_id}
+                        AND la_Id = #{laId}
+    </update>
+    <select id="selQ" parameterType="Integer" resultType="Integer">
+         SELECT  COUNT(*)
+                            FROM    dbo.OL_La_Single
+                            WHERE   --os_Id = @os_id
+                                    --AND
+                                    la_Id = #{laId}
+                                    AND Ols_Result = N'不合格'
+    </select>
+    <select id="selQ1" parameterType="Integer" resultType="Integer">
+        SELECT    COUNT(*)
+                          FROM      dbo.OL_La_Single
+                          WHERE     --os_Id = @os_id
+                                    --AND
+                                    la_Id =  #{laId}
+                                    AND Ols_Result = N'合格'
+    </select>
+    <update id="updatGoodAndUnlessNum" parameterType="String">
+        UPDATE  WS_ORDERJOBS  a
+            SET     a.good_qty = (SELECT  COUNT(*) FROM  WS_PROCESSSINGLE
+                    WHERE   LA_ID = #{laId} AND OLS_RESULT = '合格'),
+        a.unless_qty = (select COUNT(*) FROM  WS_PROCESSSINGLE
+                     WHERE LA_ID =  #{laId}  AND OLS_RESULT = '不合格')
+        WHERE   la_id =  #{laId}
+    </update>
+
+    <select id="selCstatus" parameterType="String" resultType="Integer">
+         select  count(*) as "nums"
+        from WS_PROCESSCHECK  a
+        inner  join WS_FIRSTCHECK b on a.id = b.pc_id
+        left join WS_ORDERJOBS e on a.la_id = e.la_id
+        WHERE  nvl(b.status,'未检测') = '未检测' and  ( e.la_id = #{laId}  OR e.PARENT_LA_CODSEQ =#{laId} )
+        and b.fgcs = #{FG_times}
+    </select>
+
+    <select id="selCstatus1" parameterType="String" resultType="Integer">
+        select  count(*) as "nums"
+        from WS_PROCESSCHECK  a
+        inner  join WS_FIRSTCHECK b on a.id = b.pc_id
+        left join WS_ORDERJOBS e on a.la_id = e.la_id
+        WHERE  nvl(b.status,'不合格') = '不合格' and  ( e.la_id = #{laId}  OR e.PARENT_LA_CODSEQ =#{laId} )
+        and b.fgcs = #{FG_times}
+    </select>
+
+    <update id="uplav2">
+        UPDATE  dbo.Lavori
+                SET     la_status = 50 ,
+                        Check_Man = #{param1} ,
+                        Fact_end = GETDATE()
+                WHERE   la_id = #{param2}
+    </update>
+
+    <select id="selecFdsimpl" parameterType="String" resultType="Integer">
+        SELECT TOP 1
+                                    di_matrico
+                          FROM      dbo.fd_simple WITH ( NOLOCK )
+                          WHERE     di_coddip = #{userId}
+
+    </select>
+    <update id="upSLaAbnormalRecord" parameterType="Integer">
+                 UPDATE  S_La_AbnormalRecord
+            SET     time_end = GETDATE() ,
+                    end_type =N'任务关闭' ,
+                    user_end = #{di_m}
+            WHERE   la_Id = #{laId}
+                    AND time_end IS NULL
+
+    </update>
+    <update id="updLavori" parameterType="Integer">
+         UPDATE  dbo.Lavori WITH ( ROWLOCK )
+    SET     abnormal_state = 1
+    WHERE   la_id =  #{laId}
+
+    </update>
+    <insert id="insMachineTaskFinishNew" parameterType="Integer">
+        INSERT  INTO dbo.Machine_TaskFinish_New
+                        ( la_id ,
+                          machine_no ,
+                          Fact_start ,
+                          Fact_end ,
+                          isFlag
+                        )
+                        SELECT  la_id ,
+                                ma_codice ,
+                                Fact_start ,
+                                Fact_end ,
+                                0
+                        FROM    dbo.Lavori
+                        WHERE   la_id =  #{laId}
+    </insert>
+    <update id="uOLSingle" parameterType="String">
+        UPDATE  BAS_SINGLEINFO  a
+        SET     a.c_status = '1'
+        WHERE   os_id IN (
+                SELECT  distinct os_Id
+                FROM    WS_ORDERJOBS la
+                        INNER JOIN WS_PROCESSSINGLE ols ON la.la_id = ols.la_id
+                WHERE   la_status = 50
+                        AND la.ol_codice = #{ol_codice}
+                        AND ols.ols_result = '合格')
+    </update>
+    <update id="uOLSingle1" parameterType="String">
+        UPDATE  BAS_SINGLEINFO  a
+        SET     a.c_status = '0'
+        WHERE   os_id IN (
+                SELECT  distinct os_Id
+                FROM    WS_ORDERJOBS la
+                        INNER JOIN WS_PROCESSSINGLE ols ON la.la_id = ols.la_id
+                WHERE   la_status = 50
+                        AND la.ol_codice = #{ol_codice}
+                        AND ols.ols_result = '不合格')
+    </update>
+    <update id="upOrdiniDiLavoro">
+        UPDATE  WS_MANUBATCHS a
+        SET     a.bad_qty = (SELECT  COUNT(*)
+                            FROM    BAS_SINGLEINFO  b
+                            WHERE   b.ol_codice =  #{ol_codice} AND b.c_status = '0') ,
+                a.good_qty = #{SELECT  COUNT(*)
+                            FROM    BAS_SINGLEINFO  b
+                            WHERE   b.ol_codice =  #{ol_codice} AND b.c_status = '1'} ,
+                ol_status = 25 ,
+                Fact_end = sysdate
+        WHERE   a.ol_codice = #{ol_codice}
+    </update>
+
+    <select id="seleInfo" parameterType="String" resultType="map">
+        select a.os_id as "osId",
+               a.la_id as "laId",
+               a.ols_result as "olsResult",
+               a.ols_status as "olsStatus",
+               e.ol_codice as "olCodice",
+               d.scnum as "scnum",
+               d.projectno as "projectno",
+               d.projectname as "projectname",
+               d.arcodice as "arcodice",
+               d.ardesart as "ardesart",
+               b.single_no as "singleNo",
+               f.name as "checkName",
+               a.fg_times as "fgTimes",
+               g.status as "status",
+               e.bz as "bz",
+               nvl(e.check_feed,0) as "checkFeed",
+               e.check_feed_unit as "CheckFeedUnit"
+        from  WS_PROCESSSINGLE  a
+        inner join BAS_SINGLEINFO b on a.os_id = b.id
+        inner join WS_MANUBATCHS c on b.ol_codice = c.ol_codice
+        inner join SC_PLANORDERS d on c.rc_id = d.id
+        inner join WS_ORDERJOBS e on a.la_id = e.la_id
+        left join ZNZZ_SZF.BD_PERSON_DOC f on a.checker = f.code
+        left join (select case when sum(nullnums) != 0 then ''
+        when sum(bhgnums)  <![CDATA[>]]> 0 then '不合格' else '合格' end status,t.la_id,t.os_id from
+        (select case when a.status is null then 1 else 0 end nullnums,case when a.status = '不合格' then 1 else 0 end bhgnums,b.la_id,a.os_id
+        from  WS_FIRSTCHECK a
+        left join WS_PROCESSCHECK b on a.pc_id = b.id
+        and a.isfirst = '0') t
+        group by t.la_id,t.os_id) g on a.la_id = g.la_id and a.os_id = g.os_id
+        WHERE   a.la_id = #{laId}
+        ORDER BY b.single_no asc
+    </select>
+
+    <select id="sellistInfo" parameterType="String" resultType="map">
+         select  b.os_id as "osId",
+        a.la_id  as "laId",
+        a.ty as "ty",
+        a.seq as "seq",
+        a.requires as "requires",
+        a.standards as "standards",
+        a.maxval as "maxval",
+        a.minval as "minval",
+        a.lx as "resource",
+        b.selfval as "selfval",
+        b.selfsymbol as "selfsymbol",
+        c.name as "selfer",
+        b.selftime as "selftime",
+        b.selfrst as "selfrst",
+        b.selfstatus as "selfstatus",
+        b.val as "val",
+        b.symbol as "symbol",
+        d.name as "checker",
+        b.checktime as "checktime",
+        b.result as "result",
+        b.status as "status",
+        b.fgcs as "fgcs",
+        b.issame as "issame",
+        b.isfirst as "isfirst",
+        b.gyyq as "gyyq",
+        f.fname||':'||e.la_codseq as "laCodseq",
+        b.id as "checkId",
+        a.id as "lpId",
+        g.fg_times as "fgTimes",
+        e.ol_codice as "olCodice"
+        from WS_PROCESSCHECK  a
+        inner  join WS_FIRSTCHECK b on a.id = b.pc_id
+        left join ZNZZ_SZF.BD_PERSON_DOC c on b.selfer = c.code
+        left join ZNZZ_SZF.BD_PERSON_DOC d on b.checker = d.code
+        left join WS_ORDERJOBS e on a.la_id = e.la_id
+        left join Bas_Processes f on e.op_codice = f.fnumber
+        left join WS_PROCESSSINGLE g on a.la_id = g.la_id and b.os_id = g.os_id
+        WHERE   ( e.la_id = #{laId}  OR e.PARENT_LA_CODSEQ =#{laId} )
+                AND b.os_id = #{osId}
+        ORDER BY b.isfirst desc,a.seq asc
+    </select>
+
+    <select id="getProcessCheckInfo" parameterType="String" resultType="map">
+        select  b.os_id as "osId",
+        a.la_id  as "laId",
+        a.seq as "seq",
+        a.requires as "requires",
+        a.standards as "standards",
+        b.selfval as "selfval",
+        b.selfsymbol as "selfsymbol",
+        c.name as "selfer",
+        b.selftime as "selftime",
+        b.selfrst as "selfrst",
+        b.selfstatus as "selfstatus",
+        b.val as "val",
+        b.symbol as "symbol",
+        d.name as "checker",
+        b.checktime as "checktime",
+        b.result as "result",
+        b.status as "status",
+        b.isfirst as "isfirst",
+        b.gyyq as "gyyq",
+        f.fname as "processName",
+        e.la_codseq as "laCodseq",
+        e.ol_codice as "olCodice",
+        h.fname as "deviceName"
+        from WS_PROCESSCHECK  a
+        inner  join WS_FIRSTCHECK b on a.id = b.pc_id
+        inner join BAS_SINGLEINFO g on b.os_id = g.id
+        left join ZNZZ_SZF.BD_PERSON_DOC c on b.selfer = c.code
+        left join ZNZZ_SZF.BD_PERSON_DOC d on b.checker = d.code
+        left join WS_ORDERJOBS e on a.la_id = e.la_id
+        left join Bas_Processes f on e.op_codice = f.fnumber
+        left join bas_device h on e.ma_codice = h.deviceid
+        WHERE   ( e.la_id = #{laId}  OR e.PARENT_LA_CODSEQ =#{laId} )
+                AND g.single_no = #{singleNo}
+        ORDER BY a.seq asc
+    </select>
+
+    <!--//添加-->
+    <select id="selCount3" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   LA_Part_Op_Info
+             WHERE  La_id = #{laId}
+    </select>
+    <select id="selMax" parameterType="String" resultType="Integer">
+        SELECT MAX(a.seq) FROM   WS_PROCESSCHECK a
+                         WHERE  a.la_id = #{laId}
+    </select>
+
+    <select id="selCount5" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Write_OSID WHERE la_id= #{laId} AND os_id = #{osId}
+    </select>
+    <select id="selListls" parameterType="Integer" resultType="map">
+         SELECT os_id,la_id FROM dbo.Write_OSID WHERE la_id= #{laId}
+    </select>
+
+    <insert id="insertW" parameterType="map">
+        INSERT INTO dbo.Write_OSID ( la_id, os_id, cteateTime ) VALUES  ( #{map.la_id},#{map.os_id}, GETDATE())
+    </insert>
+
+    <!--//检验量具插入界面-->
+    <select id="getCheckMachineList" parameterType="String" resultType="map">
+        select  a.id as "id",
+        a.laid as "laid",
+        a.osid as "osid",
+        a.checkmcode as "checkmcode",
+        b.madesmac as "madesmac",
+        b.gg as "gg",
+        b.xh as "xh",
+        b.checkperiod as "checkperiod",
+        b.lastcheckdate as "lastcheckdate",
+        b.nextcheckdate as "nextcheckdate"
+        from  check_machine_list a
+        inner join BD_MeaJD_CheckConfig b  on a.checkmcode = b.barcode
+        WHERE   a.laid = #{laId} and a.osid = #{osId}
+        order by a.created_time desc
+    </select>
+
+</mapper>

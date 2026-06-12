@@ -1,0 +1,354 @@
+2025-11-06 10:25:05 -Bean 'org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration' of type [org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration$$EnhancerBySpringCGLIB$$74d79454] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:07 -The following profiles are active: dev
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500DevAlarmInfoMapper' and 'com.example.demo.BC7500.mapper.Bc7500DevAlarmInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500DevOpsPlanMapper' and 'com.example.demo.BC7500.mapper.Bc7500DevOpsPlanMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500RepFaultDiagnosisMapper' and 'com.example.demo.BC7500.mapper.Bc7500RepFaultDiagnosisMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500ReqFaultDiagnosisMapper' and 'com.example.demo.BC7500.mapper.Bc7500ReqFaultDiagnosisMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500Zydjp11Mapper' and 'com.example.demo.BC7500.mapper.Bc7500Zydjp11Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500Zydjp12Mapper' and 'com.example.demo.BC7500.mapper.Bc7500Zydjp12Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500Zydjp21Mapper' and 'com.example.demo.BC7500.mapper.Bc7500Zydjp21Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bc7500Zydjp22Mapper' and 'com.example.demo.BC7500.mapper.Bc7500Zydjp22Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300RepFaultDiagnosisMapper' and 'com.example.demo.LPG3300.mapper.Lpg3300RepFaultDiagnosisMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300ReqFaultDiagnosisMapper' and 'com.example.demo.LPG3300.mapper.Lpg3300ReqFaultDiagnosisMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300cjdr01Mapper' and 'com.example.demo.LPG3300.mapper.Lpg3300cjdr01Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300devAlarmInfoMapper' and 'com.example.demo.LPG3300.mapper.Lpg3300devAlarmInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300devOpsPlanMapper' and 'com.example.demo.LPG3300.mapper.Lpg3300devOpsPlanMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300djzt01Mapper' and 'com.example.demo.LPG3300.mapper.Lpg3300djzt01Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'lpg3300djzt02Mapper' and 'com.example.demo.LPG3300.mapper.Lpg3300djzt02Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'abnManagementMapper' and 'com.example.demo.abnormal.mapper.AbnManagementMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'abnPersonlistMapper' and 'com.example.demo.abnormal.mapper.AbnPersonlistMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'abnReceiveMapper' and 'com.example.demo.abnormal.mapper.AbnReceiveMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'attendanceMapper' and 'com.example.demo.afterservice.mapper.AttendanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'planLogMapper' and 'com.example.demo.afterservice.mapper.PlanLogMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'planMapper' and 'com.example.demo.afterservice.mapper.PlanMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'staManageMapper' and 'com.example.demo.afterservice.mapper.StaManageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'getInterfaceMapper' and 'com.example.demo.aiControl.mapper.getInterfaceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBasDevPeopleMapper' and 'com.example.demo.aps.mapper.ApsBasDevPeopleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBasDeviceMapper' and 'com.example.demo.aps.mapper.ApsBasDeviceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBasDeviceTypeMapper' and 'com.example.demo.aps.mapper.ApsBasDeviceTypeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBasShiftMapper' and 'com.example.demo.aps.mapper.ApsBasShiftMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBasWcDeviceMapper' and 'com.example.demo.aps.mapper.ApsBasWcDeviceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBasWorkcenterMapper' and 'com.example.demo.aps.mapper.ApsBasWorkcenterMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsBomMapper' and 'com.example.demo.aps.mapper.ApsBomMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsManuOrderMapper' and 'com.example.demo.aps.mapper.ApsManuOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'apsManuProcessMapper' and 'com.example.demo.aps.mapper.ApsManuProcessMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basCalendarMapper' and 'com.example.demo.basic.mapper.BasCalendarMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basDOORMapper' and 'com.example.demo.basic.mapper.BasDOORMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basDevPeopleMapper' and 'com.example.demo.basic.mapper.BasDevPeopleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basDeviceMapper' and 'com.example.demo.basic.mapper.BasDeviceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basDeviceTypeMapper' and 'com.example.demo.basic.mapper.BasDeviceTypeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basInventoryCategoryMapper' and 'com.example.demo.basic.mapper.BasInventoryCategoryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basInventoryMapper' and 'com.example.demo.basic.mapper.BasInventoryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basKniftoolsMapper' and 'com.example.demo.basic.mapper.BasKniftoolsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basKniftoolsTypeMapper' and 'com.example.demo.basic.mapper.BasKniftoolsTypeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basKuAddressMapper' and 'com.example.demo.basic.mapper.BasKuAddressMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basMDMMapper' and 'com.example.demo.basic.mapper.BasMDMMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basMaterialGroupMapper' and 'com.example.demo.basic.mapper.BasMaterialGroupMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basMaterialMapper' and 'com.example.demo.basic.mapper.BasMaterialMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basPartsMapper' and 'com.example.demo.basic.mapper.BasPartsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basProcessMapper' and 'com.example.demo.basic.mapper.BasProcessMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basProcessTypeMapper' and 'com.example.demo.basic.mapper.BasProcessTypeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basProjectMapper' and 'com.example.demo.basic.mapper.BasProjectMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basProtechnologyMapper' and 'com.example.demo.basic.mapper.BasProtechnologyMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basRoueteProcessMapper' and 'com.example.demo.basic.mapper.BasRoueteProcessMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basRouteDetailMapper' and 'com.example.demo.basic.mapper.BasRouteDetailMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basRouteInfoMapper' and 'com.example.demo.basic.mapper.BasRouteInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basRouteMapper' and 'com.example.demo.basic.mapper.BasRouteMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basRouteMaterialMapper' and 'com.example.demo.basic.mapper.BasRouteMaterialMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basSectionMapper' and 'com.example.demo.basic.mapper.BasSectionMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basSingleinfoMapper' and 'com.example.demo.basic.mapper.BasSingleinfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basSymbolsMapper' and 'com.example.demo.basic.mapper.BasSymbolsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basTestgroupMapper' and 'com.example.demo.basic.mapper.BasTestgroupMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basTestgrouperMapper' and 'com.example.demo.basic.mapper.BasTestgrouperMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basWcDeviceMapper' and 'com.example.demo.basic.mapper.BasWcDeviceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'basWorkcenterMapper' and 'com.example.demo.basic.mapper.BasWorkcenterMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'baseDeptMapper' and 'com.example.demo.basic.mapper.BaseDeptMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'equipmentBoundMapper' and 'com.example.demo.basic.mapper.EquipmentBoundMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'personMapper' and 'com.example.demo.basic.mapper.PersonMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'purchasedPartsMapper' and 'com.example.demo.basic.mapper.PurchasedPartsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'selfmadeMapper' and 'com.example.demo.basic.mapper.SelfmadeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'teamMapper' and 'com.example.demo.basic.mapper.TeamMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'teamStaffMapper' and 'com.example.demo.basic.mapper.TeamStaffMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'workshopMapper' and 'com.example.demo.basic.mapper.WorkshopMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'alarm426Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.Alarm426Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'alarmShipsMapper' and 'com.example.demo.cargoDataAnalysis.mapper.AlarmShipsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'cargoCurrentStatusMapper' and 'com.example.demo.cargoDataAnalysis.mapper.CargoCurrentStatusMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'cargoHistoryStatusMapper' and 'com.example.demo.cargoDataAnalysis.mapper.CargoHistoryStatusMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'cargoModelInfoMapper' and 'com.example.demo.cargoDataAnalysis.mapper.CargoModelInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'cargoStatusMapper' and 'com.example.demo.cargoDataAnalysis.mapper.CargoStatusMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'RDNH426APPEALMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RDNH426APPEALMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH418Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH418Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH419Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH419Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH420Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH420Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH421Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH421Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH422Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH422Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH423Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH423Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH424Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH424Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426FMMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426FMMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426LLJMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426LLJMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426SJBMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426SJBMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426XHMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426XHMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426YWAMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426YWAMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426YWBMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426YWBMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH426ZJMapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH426ZJMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH431Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH431Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'rdNH432Mapper' and 'com.example.demo.cargoDataAnalysis.mapper.RdNH432Mapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'checkConfigMapper' and 'com.example.demo.check.mapper.CheckConfigMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'checkInfoMapper' and 'com.example.demo.check.mapper.CheckInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'checkItemMapper' and 'com.example.demo.check.mapper.CheckItemMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'checkMachineListMapper' and 'com.example.demo.check.mapper.CheckMachineListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inspectionSheetItemMapper' and 'com.example.demo.check.mapper.InspectionSheetItemMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inspectionSheetMapper' and 'com.example.demo.check.mapper.InspectionSheetMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inspectionStandardItemMapper' and 'com.example.demo.check.mapper.InspectionStandardItemMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inspectionStandardMapper' and 'com.example.demo.check.mapper.InspectionStandardMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'militaryMapper' and 'com.example.demo.check.mapper.MilitaryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'unqualifiedMapper' and 'com.example.demo.check.mapper.UnqualifiedMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'encodingRuleMapper' and 'com.example.demo.config.mapper.EncodingRuleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ZDDataMapper' and 'com.example.demo.dataAnalysis.mapper.ZDDataMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ZDModelMapper' and 'com.example.demo.dataAnalysis.mapper.ZDModelMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ZDShipsMapper' and 'com.example.demo.dataAnalysis.mapper.ZDShipsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bydocListMapper' and 'com.example.demo.device.mapper.BydocListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'checkedHeadMapper' and 'com.example.demo.device.mapper.CheckedHeadMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'checkedInfoMapper' and 'com.example.demo.device.mapper.CheckedInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ctwojdHeadMapper' and 'com.example.demo.device.mapper.CtwojdHeadMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ctwojdInfoMapper' and 'com.example.demo.device.mapper.CtwojdInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'dayMaintenanceMapper' and 'com.example.demo.device.mapper.DayMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'deviceCategoryMapper' and 'com.example.demo.device.mapper.DeviceCategoryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'deviceMapper' and 'com.example.demo.device.mapper.DeviceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'deviceTypeMapper' and 'com.example.demo.device.mapper.DeviceTypeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'fadocListMapper' and 'com.example.demo.device.mapper.FadocListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'gjjListMapper' and 'com.example.demo.device.mapper.GjjListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inspectionMapper' and 'com.example.demo.device.mapper.InspectionMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'knowledgeCategoryMapper' and 'com.example.demo.device.mapper.KnowledgeCategoryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'knowledgeMapper' and 'com.example.demo.device.mapper.KnowledgeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'maintainMapper' and 'com.example.demo.device.mapper.MaintainMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'oneMaintenanceMapper' and 'com.example.demo.device.mapper.OneMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'qxyghListMapper' and 'com.example.demo.device.mapper.QxyghListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'repairMapper' and 'com.example.demo.device.mapper.RepairMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'sbfjListMapper' and 'com.example.demo.device.mapper.SbfjListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'sdocListMapper' and 'com.example.demo.device.mapper.SdocListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'twoMaintenanceMapper' and 'com.example.demo.device.mapper.TwoMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'twoprecMaintenanceMapper' and 'com.example.demo.device.mapper.TwoprecMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'weekMaintenanceMapper' and 'com.example.demo.device.mapper.WeekMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wxjlListMapper' and 'com.example.demo.device.mapper.WxjlListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ylghListMapper' and 'com.example.demo.device.mapper.YlghListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'assessmentMapper' and 'com.example.demo.djgl.mapper.AssessmentMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'djcaseMapper' and 'com.example.demo.djgl.mapper.DjcaseMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'partydayMapper' and 'com.example.demo.djgl.mapper.PartydayMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'publicityMapper' and 'com.example.demo.djgl.mapper.PublicityMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'standardmanualMapper' and 'com.example.demo.djgl.mapper.StandardmanualMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'djFileMapper' and 'com.example.demo.djgl.mapper.djFileMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'faultTaskMapper' and 'com.example.demo.equipmentmanage.mapper.faultTaskMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'mainMapper' and 'com.example.demo.equipmentmanage.mapper.mainMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'xtjsMapper' and 'com.example.demo.equipmentmanage.mapper.xtjsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'zztbMapper' and 'com.example.demo.equipmentmanage.mapper.zztbMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'handlQRMapper' and 'com.example.demo.erp.mapper.HandlQRMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'plannerOrderMapper' and 'com.example.demo.erp.mapper.PlannerOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bjTaskMapper' and 'com.example.demo.inspectorjob.mapper.bjTaskMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'projectMapper' and 'com.example.demo.logistics.mapper.ProjectMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'taskMapper' and 'com.example.demo.logistics.mapper.TaskMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'deviCurrentStatusMapper' and 'com.example.demo.machineDataAnalysis.mapper.DeviCurrentStatusMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'deviHistoryStatusMapper' and 'com.example.demo.machineDataAnalysis.mapper.DeviHistoryStatusMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'deviceStatusMapper' and 'com.example.demo.machineDataAnalysis.mapper.DeviceStatusMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'erpOrderMapper' and 'com.example.demo.production.mapper.ErpOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuNXMapper' and 'com.example.demo.production.mapper.ManuNXMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuNXinfosMapper' and 'com.example.demo.production.mapper.ManuNXinfosMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuOrderMapper' and 'com.example.demo.production.mapper.ManuOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuPGInfosMapper' and 'com.example.demo.production.mapper.ManuPGInfosMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuPGMapper' and 'com.example.demo.production.mapper.ManuPGMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuProcessMapper' and 'com.example.demo.production.mapper.ManuProcessMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuSczbDJMapper' and 'com.example.demo.production.mapper.ManuSczbDJMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuWXInfosMapper' and 'com.example.demo.production.mapper.ManuWXInfosMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manuWXMapper' and 'com.example.demo.production.mapper.ManuWXMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'manufOrderDetailsMapper' and 'com.example.demo.production.mapper.ManufOrderDetailsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'motoSeriCodeMapper' and 'com.example.demo.production.mapper.MotoSeriCodeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'motorDetailMapper' and 'com.example.demo.production.mapper.MotorDetailMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'nodeMapper' and 'com.example.demo.production.mapper.NodeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'offerMapper' and 'com.example.demo.production.mapper.OfferMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'packageMapper' and 'com.example.demo.production.mapper.PackageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'planMotorMapper' and 'com.example.demo.production.mapper.PlanMotorMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'planOrderMapper' and 'com.example.demo.production.mapper.PlanOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'proOrderMapper' and 'com.example.demo.production.mapper.ProOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'procCheckMapper' and 'com.example.demo.production.mapper.ProcCheckMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'processToolsMapper' and 'com.example.demo.production.mapper.ProcessToolsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'prodProcessMapper' and 'com.example.demo.production.mapper.ProdProcessMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'scBOMMapper' and 'com.example.demo.production.mapper.ScBOMMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'scRouteMapper' and 'com.example.demo.production.mapper.ScRouteMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'scSectionMapper' and 'com.example.demo.production.mapper.ScSectionMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tempTaskMapper' and 'com.example.demo.production.mapper.TempTaskMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wipProblemMapper' and 'com.example.demo.production.mapper.WipProblemMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wipTaskMapper' and 'com.example.demo.production.mapper.WipTaskMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wipTaskUserMapper' and 'com.example.demo.production.mapper.WipTaskUserMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'workHourMapper' and 'com.example.demo.production.mapper.WorkHourMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'workOrderMapper' and 'com.example.demo.production.mapper.WorkOrderMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'purchaseListMapper' and 'com.example.demo.purchase.mapper.PurchaseListMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'recordMainMapper' and 'com.example.demo.record.mapper.RecordMainMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'recordTableMapper' and 'com.example.demo.record.mapper.RecordTableMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wxddkMapper' and 'com.example.demo.safaproduction.mapper.wxddkMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'yhdMapper' and 'com.example.demo.safaproduction.mapper.yhdMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'fitterDispatchMapper' and 'com.example.demo.station.mapper.FitterDispatchMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'operatorProblemMapper' and 'com.example.demo.station.mapper.OperatorProblemMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'shiftsRecordsMapper' and 'com.example.demo.station.mapper.ShiftsRecordsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsCheckModInfoMapper' and 'com.example.demo.station.mapper.WsCheckModInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsCheckModMapper' and 'com.example.demo.station.mapper.WsCheckModMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsDevChangeMapper' and 'com.example.demo.station.mapper.WsDevChangeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsFirstCheckMapper' and 'com.example.demo.station.mapper.WsFirstCheckMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsProCheckMapper' and 'com.example.demo.station.mapper.WsProCheckMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsProDevMapper' and 'com.example.demo.station.mapper.WsProDevMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsProPauseMapper' and 'com.example.demo.station.mapper.WsProPauseMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsProRepMapper' and 'com.example.demo.station.mapper.WsProRepMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsProSingleMapper' and 'com.example.demo.station.mapper.WsProSingleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsWorkChangeFGMapper' and 'com.example.demo.station.mapper.WsWorkChangeFGMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsWorkChangeLLMapper' and 'com.example.demo.station.mapper.WsWorkChangeLLMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsWorkChangeMapper' and 'com.example.demo.station.mapper.WsWorkChangeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wsWorkChangeRYMapper' and 'com.example.demo.station.mapper.WsWorkChangeRYMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'hourFillMapper' and 'com.example.demo.station.mapper.hourFillMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'hourQueryMapper' and 'com.example.demo.station.mapper.hourQueryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'AGVCallingMapper' and 'com.example.demo.storage.mapper.AGVCallingMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ERPPickingMapper' and 'com.example.demo.storage.mapper.ERPPickingMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'ERPbackingMapper' and 'com.example.demo.storage.mapper.ERPbackingMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'electornicLabelQueueMapper' and 'com.example.demo.storage.mapper.ElectornicLabelQueueMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inStorageDetailMapper' and 'com.example.demo.storage.mapper.InStorageDetailMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inStorageMapper' and 'com.example.demo.storage.mapper.InStorageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'likuOpenlampMapper' and 'com.example.demo.storage.mapper.LikuOpenlampMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'locationFileMapper' and 'com.example.demo.storage.mapper.LocationFileMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'MMaintenanceMapper' and 'com.example.demo.storage.mapper.MMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'materialQCodeMapper' and 'com.example.demo.storage.mapper.MaterialQCodeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'mesDispatchInfoMapper' and 'com.example.demo.storage.mapper.MesDispatchInfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'mesDispatchMapper' and 'com.example.demo.storage.mapper.MesDispatchMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'nowStorageMapper' and 'com.example.demo.storage.mapper.NowStorageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'outStorageDetailMapper' and 'com.example.demo.storage.mapper.OutStorageDetailMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'outStorageMapper' and 'com.example.demo.storage.mapper.OutStorageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'stLostocktotalsMapper' and 'com.example.demo.storage.mapper.StLostocktotalsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'stStocktotalsMapper' and 'com.example.demo.storage.mapper.StStocktotalsMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'storageRoomMapper' and 'com.example.demo.storage.mapper.StorageRoomMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'sysJobCalendarMapper' and 'com.example.demo.storage.mapper.SysJobCalendarMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'WCSMapper' and 'com.example.demo.storage.mapper.WCSMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'intelligenceWareoutMapper' and 'com.example.demo.storage.mapper.intelligenceWareoutMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'inventoryQueryMapper' and 'com.example.demo.storage.mapper.inventoryQueryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'kniftoolsManageMapper' and 'com.example.demo.storage.mapper.kniftoolsManageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'materialInMapper' and 'com.example.demo.storage.mapper.materialInMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'materialOutMapper' and 'com.example.demo.storage.mapper.materialOutMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'storageMaintenanceMapper' and 'com.example.demo.storage.mapper.storageMaintenanceMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wareAppscanMapper' and 'com.example.demo.storage.mapper.wareAppscanMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'wareInventoryMapper' and 'com.example.demo.storage.mapper.wareInventoryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_InStorageDetailMapper' and 'com.example.demo.storage_a.mapper.A_InStorageDetailMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_InStorageMapper' and 'com.example.demo.storage_a.mapper.A_InStorageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_NowStorageMapper' and 'com.example.demo.storage_a.mapper.A_NowStorageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_OutStorageMapper' and 'com.example.demo.storage_a.mapper.A_OutStorageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_StorageCheckMapper' and 'com.example.demo.storage_a.mapper.A_StorageCheckMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_StorageOLReportMapper' and 'com.example.demo.storage_a.mapper.A_StorageOLReportMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'a_StorageRoomMapper' and 'com.example.demo.storage_a.mapper.A_StorageRoomMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'sysCategoryMapper' and 'com.example.demo.system.mapper.SysCategoryMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'BOMMapper' and 'com.example.demo.technology.mapper.BOMMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bomMiddleMapper' and 'com.example.demo.technology.mapper.BomMiddleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'bomVersionMapper' and 'com.example.demo.technology.mapper.BomVersionMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'componentSampleMapper' and 'com.example.demo.technology.mapper.ComponentSampleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'hisOrderChangeMapper' and 'com.example.demo.technology.mapper.HisOrderChangeMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'hisProdplanMapper' and 'com.example.demo.technology.mapper.HisProdplanMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'laFafmMapper' and 'com.example.demo.technology.mapper.LaFafmMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'laPartinfoImageMapper' and 'com.example.demo.technology.mapper.LaPartinfoImageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'laPartopinfoMapper' and 'com.example.demo.technology.mapper.LaPartopinfoMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'pdmFileMapper' and 'com.example.demo.technology.mapper.PdmFileMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'qcBhgsldMapper' and 'com.example.demo.technology.mapper.QcBhgsldMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'routeInfosMapper' and 'com.example.demo.technology.mapper.RouteInfosMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'routeMapper' and 'com.example.demo.technology.mapper.RouteMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'routeVersionMapper' and 'com.example.demo.technology.mapper.RouteVersionMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tecBomMapper' and 'com.example.demo.technology.mapper.TecBomMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tecInspectionBindMapper' and 'com.example.demo.technology.mapper.TecInspectionBindMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tecMaterialBindMapper' and 'com.example.demo.technology.mapper.TecMaterialBindMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tecTempChanGxzbMapper' and 'com.example.demo.technology.mapper.TecTempChanGxzbMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tecTempChangedMapper' and 'com.example.demo.technology.mapper.TecTempChangedMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'tecVersionMapper' and 'com.example.demo.technology.mapper.TecVersionMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'technologyFileMapper' and 'com.example.demo.technology.mapper.TechnologyFileMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'technologyMapper' and 'com.example.demo.technology.mapper.TechnologyMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'courseLzwMapper' and 'com.example.demo.trainmanage.mapper.CourseLzwMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'courseLzwRefMapper' and 'com.example.demo.trainmanage.mapper.CourseLzwRefMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'courseManageMapper' and 'com.example.demo.trainmanage.mapper.CourseManageMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'courseMapper' and 'com.example.demo.trainmanage.mapper.CourseMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'courseuserstateMapper' and 'com.example.demo.trainmanage.mapper.CourseuserstateMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'examMapper' and 'com.example.demo.trainmanage.mapper.ExamMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'papersMapper' and 'com.example.demo.trainmanage.mapper.PapersMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'pictureMapper' and 'com.example.demo.trainmanage.mapper.PictureMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'studentMapper' and 'com.example.demo.trainmanage.mapper.StudentMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'studentRoleMapper' and 'com.example.demo.trainmanage.mapper.StudentRoleMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'trainerMapper' and 'com.example.demo.trainmanage.mapper.TrainerMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:10 -Skipping MapperFactoryBean with name 'qzTaskMapper' and 'com.example.demo.workerjob.mapper.qzTaskMapper' mapperInterface. Bean already defined with the same name!
+2025-11-06 10:25:11 -BeanFactory id=96adc273-b795-3668-a281-926c25bf5008
+2025-11-06 10:25:11 -No bean named 'errorChannel' has been explicitly defined. Therefore, a default PublishSubscribeChannel will be created.
+2025-11-06 10:25:11 -No bean named 'integrationHeaderChannelRegistry' has been explicitly defined. Therefore, a default DefaultHeaderChannelRegistry will be created.
+2025-11-06 10:25:11 -Bean 'asyncPoolConfig' of type [com.csicit.ace.bpm.config.AsyncPoolConfig$$EnhancerBySpringCGLIB$$eaa331f0] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'spring.datasource.dynamic-com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties' of type [com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceAutoConfiguration' of type [com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceAutoConfiguration$$EnhancerBySpringCGLIB$$c24c0228] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'dsProcessor' of type [com.baomidou.dynamic.datasource.processor.DsHeaderProcessor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration' of type [org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'org.springframework.integration.config.IntegrationManagementConfiguration' of type [org.springframework.integration.config.IntegrationManagementConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'integrationChannelResolver' of type [org.springframework.integration.support.channel.BeanFactoryChannelResolver] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'integrationDisposableAutoCreatedBeans' of type [org.springframework.integration.config.annotation.Disposables] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:12 -Bean 'org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration' of type [org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration$$EnhancerBySpringCGLIB$$74d79454] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-11-06 10:25:13 -An incompatible version [1.2.10] of the APR based Apache Tomcat Native library is installed, while Tomcat requires version [1.2.14]
+2025-11-06 10:25:13 -An incompatible version [1.2.10] of the APR based Apache Tomcat Native library is installed, while Tomcat requires version [1.2.14]
+2025-11-06 10:25:13 -Tomcat initialized with port(s): 8081 (http)
+2025-11-06 10:25:13 -An incompatible version [1.2.10] of the APR based Apache Tomcat Native library is installed, while Tomcat requires version [1.2.14]
+2025-11-06 10:25:13 -Starting service [Tomcat]
+2025-11-06 10:25:13 -Starting Servlet engine: [Apache Tomcat/9.0.27]
+2025-11-06 10:25:14 -Initializing Spring embedded WebApplicationContext
+2025-11-06 10:25:14 -Root WebApplicationContext: initialization completed in 6956 ms
+2025-11-06 10:25:35 -MqttException
+org.eclipse.paho.client.mqttv3.MqttException: MqttException
+	at org.eclipse.paho.client.mqttv3.internal.ExceptionHelper.createMqttException(ExceptionHelper.java:38)
+	at org.eclipse.paho.client.mqttv3.internal.ClientComms$ConnectBG.run(ClientComms.java:738)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:81)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:476)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:218)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:200)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:162)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:394)
+	at java.net.Socket.connect(Socket.java:606)
+	at org.eclipse.paho.client.mqttv3.internal.TCPNetworkModule.start(TCPNetworkModule.java:74)
+	at org.eclipse.paho.client.mqttv3.internal.ClientComms$ConnectBG.run(ClientComms.java:724)
+	... 1 common frames omitted
+2025-11-06 10:25:35 -{dataSource-1,master} inited
+2025-11-06 10:25:35 -{dataSource-2,slave1} inited
+2025-11-06 10:25:35 -{dataSource-3,slave2} inited
+2025-11-06 10:25:35 -dynamic-datasource - add a datasource named [slave2] success
+2025-11-06 10:25:35 -dynamic-datasource - add a datasource named [slave1] success
+2025-11-06 10:25:35 -dynamic-datasource - add a datasource named [master] success
+2025-11-06 10:25:35 -dynamic-datasource initial loaded [3] datasource,primary datasource named [master]
+2025-11-06 10:25:57 -create connection SQLException, url: jdbc:oracle:thin:@47.98.242.158:1521:acker, errorCode 17002, state 08006
+java.sql.SQLRecoverableException: IO 错误: The Network Adapter could not establish the connection
+	at oracle.jdbc.driver.T4CConnection.logon(T4CConnection.java:458)
+	at oracle.jdbc.driver.PhysicalConnection.<init>(PhysicalConnection.java:546)
+	at oracle.jdbc.driver.T4CConnection.<init>(T4CConnection.java:236)
+	at oracle.jdbc.driver.T4CDriverExtension.getConnection(T4CDriverExtension.java:32)
+	at oracle.jdbc.driver.OracleDriver.connect(OracleDriver.java:521)
+	at com.alibaba.druid.filter.FilterChainImpl.connection_connect(FilterChainImpl.java:156)
+	at com.alibaba.druid.filter.stat.StatFilter.connection_connect(StatFilter.java:218)
+	at com.alibaba.druid.filter.FilterChainImpl.connection_connect(FilterChainImpl.java:150)
+	at com.alibaba.druid.pool.DruidAbstractDataSource.createPhysicalConnection(DruidAbstractDataSource.java:1580)
+	at com.alibaba.druid.pool.DruidAbstractDataSource.createPhysicalConnection(DruidAbstractDataSource.java:1644)
+	at com.alibaba.druid.pool.DruidDataSource$CreateConnectionThread.run(DruidDataSource.java:2570)
+Caused by: oracle.net.ns.NetException: The Network Adapter could not establish the connection
+	at oracle.net.nt.ConnStrategy.execute(ConnStrategy.java:392)
+	at oracle.net.resolver.AddrResolution.resolveAndExecute(AddrResolution.java:434)
+	at oracle.net.ns.NSProtocol.establishConnection(NSProtocol.java:687)
+	at oracle.net.ns.NSProtocol.connect(NSProtocol.java:247)
+	at oracle.jdbc.driver.T4CConnection.connect(T4CConnection.java:1102)
+	at oracle.jdbc.driver.T4CConnection.logon(T4CConnection.java:320)
+	... 10 common frames omitted
+Caused by: java.net.ConnectException: Connection timed out: connect
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:81)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:476)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:218)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:200)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:162)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:394)
+	at java.net.Socket.connect(Socket.java:606)
+	at oracle.net.nt.TcpNTAdapter.connect(TcpNTAdapter.java:150)
+	at oracle.net.nt.ConnOption.connect(ConnOption.java:133)
+	at oracle.net.nt.ConnStrategy.execute(ConnStrategy.java:370)
+	... 15 common frames omitted

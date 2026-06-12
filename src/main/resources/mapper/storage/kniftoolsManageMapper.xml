@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.kniftoolsManageMapper">
+
+    <select id="getTList" parameterType="com.example.demo.storage.model.kniftoolSerchModel"
+            resultType="com.example.demo.storage.model.kniftoolslyjyModel">
+        select  * from
+        (select t.*,rownum rn from
+        ((
+        SELECT DISTINCT
+        BW.ERP_CODE,
+        BW.MAN,
+        BW.JY_QTY,
+        BW.LY_QTY,
+        KT.MA_NUMBER,
+        KT.WL_TOOL_XH,
+        KT.WL_TOOL_GG,
+        BW.ALTERTIME AS CREATE_DATE,
+        ST.CREATE_USER,
+        BP.NAME
+        FROM
+        ZNZZ_SZF_A.ST_BORROWINFO BW
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON BW.AR_CODICE = KT.MATERIAL_NUMBER
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC BP ON BP.CODE= BW.MAN and BP.IS_DELETE=0
+        LEFT JOIN ZNZZ_SZF_A.ST_STOCKINFO ST ON BW.AR_CODICE = ST.AR_CODICE AND BW.MAN = ST.FS_USER
+        AND BW.ERP_CODE = ST.ERP_CODE AND ST.DGJ_OUT_STATUS IN (2,3) AND ST.WS_STATUS = 2 AND ST.WH_ID = 8
+        WHERE ST.DEPARTMENT=#{fsearchModel.DEPARTMENT}
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND BW.ERP_CODE LIKE ('%' || #{fsearchModel.ERPCODE} || '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND BW.MAN LIKE ('%' || #{fsearchModel.FSUSER} || '%')
+        </if>
+        <if test="fsearchModel.MANUMBER != null and fsearchModel.MANUMBER != ''">
+            AND KT.MA_NUMBER LIKE ('%' || #{fsearchModel.MANUMBER} || '%')
+        </if>
+        <if test="fsearchModel.WLTOOLXH != null and fsearchModel.WLTOOLXH != ''">
+            AND KT.WL_TOOL_XH LIKE ('%' || #{fsearchModel.WLTOOLXH} || '%')
+        </if>
+        <if test="fsearchModel.WLTOOLGG != null and fsearchModel.WLTOOLGG != ''">
+            AND KT.WL_TOOL_GG LIKE ('%' || #{fsearchModel.WLTOOLGG} || '%')
+        </if>
+        )t)
+        where rownum <![CDATA[<=]]> #{fsearchModel.endNum})
+        where rn>= #{fsearchModel.startNum}
+    </select>
+
+    <select id="totalTList" parameterType="com.example.demo.storage.model.kniftoolSerchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT DISTINCT
+        BW.ERP_CODE,
+        BW.MAN,
+        BW.JY_QTY,
+        BW.LY_QTY,
+        KT.MA_NUMBER,
+        KT.WL_TOOL_XH,
+        KT.WL_TOOL_GG,
+        ST.CREATE_DATE,
+        ST.CREATE_USER
+        FROM
+        ZNZZ_SZF_A.ST_BORROWINFO BW
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON BW.AR_CODICE = KT.MATERIAL_NUMBER
+        LEFT JOIN ZNZZ_SZF_A.ST_STOCKINFO ST ON BW.AR_CODICE = ST.AR_CODICE AND BW.MAN = ST.FS_USER
+        AND BW.ERP_CODE = ST.ERP_CODE AND ST.DGJ_OUT_STATUS IN (2,3) AND ST.WS_STATUS = 2 AND ST.WH_ID = 8
+        WHERE ST.DEPARTMENT=#{fsearchModel.DEPARTMENT}
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND BW.ERP_CODE LIKE ('%' || #{fsearchModel.ERPCODE} || '%')
+        </if>
+        <if test="fsearchModel.FSUSER != null and fsearchModel.FSUSER != ''">
+            AND BW.MAN LIKE ('%' || #{fsearchModel.FSUSER} || '%')
+        </if>
+        <if test="fsearchModel.MANUMBER != null and fsearchModel.MANUMBER != ''">
+            AND KT.MA_NUMBER LIKE ('%' || #{fsearchModel.MANUMBER} || '%')
+        </if>
+        <if test="fsearchModel.WLTOOLXH != null and fsearchModel.WLTOOLXH != ''">
+            AND KT.WL_TOOL_XH LIKE ('%' || #{fsearchModel.WLTOOLXH} || '%')
+        </if>
+        <if test="fsearchModel.WLTOOLGG != null and fsearchModel.WLTOOLGG != ''">
+            AND KT.WL_TOOL_GG LIKE ('%' || #{fsearchModel.WLTOOLGG} || '%')
+        </if>
+        ) t
+    </select>
+
+    <select id="geterpcode" parameterType="com.example.demo.storage.model.materialSerchModel"
+            resultType="com.example.demo.storage.model.kniftoolsModel">
+        SELECT LT.M_NAME,LT.ERP_CODE,KT.WL_TOOL_XH || '-' ||KT.WL_TOOL_GG AS GGXH, LT.AR_CODICE,LT.PS_NAME,LT.QTY
+        FROM ZNZZ_SZF_A.ST_LOSTOCKTOTALS LT
+        INNER JOIN ZNZZ_SZF_A.ST_STOCKTOTALS ST ON ST.AR_CODICE = LT.AR_CODICE AND ST.WH_ID = LT.WH_ID AND ST.DEPARTMENT = LT.DEPARTMENT
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON KT.MATERIAL_NUMBER = LT.AR_CODICE
+        WHERE LT.WH_ID='8'
+        AND LT.DEPARTMENT=#{fsearchModel.DEPARTMENT}
+        <if test="fsearchModel.ERPCODE != null and fsearchModel.ERPCODE != ''">
+            AND LT.ERP_CODE LIKE ('%' || #{fsearchModel.ERPCODE} || '%')
+        </if>
+        <if test="fsearchModel.MNAME != null and fsearchModel.MNAME != ''">
+            AND LT.M_NAME LIKE ('%' || #{fsearchModel.MNAME} || '%')
+        </if>
+        <if test="fsearchModel.GGXH != null and fsearchModel.GGXH != ''">
+            AND (KT.WL_TOOL_XH LIKE ('%' || #{fsearchModel.GGXH} || '%') OR KT.WL_TOOL_GG LIKE ('%' ||
+            #{fsearchModel.GGXH} || '%'))
+        </if>
+    </select>
+
+    <select id="selectInfo" parameterType="String" resultType="map">
+        SELECT CODE.M_NUM, KT.MA_NUMBER, NVL( CODE.CO_CODICE, ' ' ) AS CO_CODICE,
+	    NVL( CODE.AR_CODICE, ' ' ) AS AR_CODICE, NVL( CODE.OL_CODICE, '无' ) AS OL_CODICE,
+	    NVL( KT.WL_TOOL_GG, ' ' ) AS WL_TOOL_GG, NVL( KT.WL_TOOL_XH, ' ' ) AS WL_TOOL_XH,
+	    NVL( KT.WL_TOOL_DW, ' ' ) AS WL_TOOL_DW, NVL( KT.WL_TOOL_DEPT, ' ' ) AS WL_TOOL_DEPT,
+	    NVL( KT.ISUSED, 0 ) AS ISUSED, NVL( KP.LINGYONG_FLAG, 2 ) AS LINGYONG_FLAG
+        FROM ST_MATERIALQCODE CODE
+	    INNER JOIN BAS_KNIFTOOLS KT ON CODE.M_NUM = KT.MATERIAL_NUMBER
+	    LEFT JOIN  BAS_KNIFTOOLSTYPE KP ON KT.NUM4_TYPE=KP.MT_CODICE
+        WHERE CODE.ERP_CODE=#{erpcode}
+    </select>
+
+    <select id="getname" parameterType="String" resultType="String">
+         SELECT DISTINCT NAME  FROM ZNZZ_SZF.BD_PERSON_DOC WHERE CODE=#{userId} and IS_DELETE=0
+    </select>
+
+    <insert id="inshs">
+        INSERT  INTO ZNZZ_SZF_A.ST_RECOVERINFO
+        ( ERP_CODE , BMMC , BMBM , WLBM , WLMC , GG , XH , SL , JLDW , PP , HSRGH , HSRMC , HSSJ , KGY , KGYMC  )
+        VALUES  ( #{param1} ,  '' ,  #{param2} , #{param3} ,  #{param4} , #{param5} ,  #{param6} , #{param7} ,
+                  #{param8} ,  #{param9} , #{param10} ,  #{param11} , TO_DATE(#{param12}, 'yyyy-mm-dd hh24:mi:ss') ,
+                   #{param13} ,  #{param14} )
+    </insert>
+
+    <select id="isRk" parameterType="String" resultType="int">
+        SELECT  count(*) FROM ZNZZ_SZF_A.ST_STOCKINFO
+        WHERE   WH_ID = 8 AND WS_STATUS = 1 AND ERP_CODE = #{erpcode} AND DEPARTMENT = #{department} AND ISVALUE = 1 AND ISPREVIEW=2
+    </select>
+
+    <select id="countly" parameterType="String" resultType="int">
+        SELECT COUNT(*)  FROM  ZNZZ_SZF_A.ST_BORROWINFO
+        WHERE  AR_CODICE = #{wlbm} AND MAN = #{FSUSER} AND DEPARTMENT = #{department} AND ERP_CODE = #{erpcode}
+    </select>
+
+    <insert id="insly">
+        INSERT  INTO ZNZZ_SZF_A.ST_BORROWINFO ( AR_CODICE , ERP_CODE , MAN , LY_QTY , ALTERTIME , DEPARTMENT )
+        VALUES  (  #{param1} , #{param2} , #{param3} , #{param4} , TO_DATE(#{param5}, 'yyyy-mm-dd hh24:mi:ss') , #{param6} )
+    </insert>
+
+    <insert id="insjy">
+        INSERT  INTO ZNZZ_SZF_A.ST_BORROWINFO ( AR_CODICE , ERP_CODE , MAN , JY_QTY , ALTERTIME , DEPARTMENT )
+        VALUES  (  #{param1} , #{param2} , #{param3} , #{param4} , TO_DATE(#{param5}, 'yyyy-mm-dd hh24:mi:ss') , #{param6} )
+    </insert>
+
+    <update id="uply">
+         UPDATE  ZNZZ_SZF_A.ST_BORROWINFO SET LY_QTY = LY_QTY+#{param1}, alterTime = TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss')
+         WHERE   AR_CODICE = #{param3} AND MAN = #{param4} AND DEPARTMENT = #{param5} AND ERP_CODE=#{param6}
+    </update>
+
+    <update id="upjy">
+         UPDATE  ZNZZ_SZF_A.ST_BORROWINFO SET JY_QTY = JY_QTY+#{param1}, alterTime = TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss')
+         WHERE   AR_CODICE = #{param3} AND MAN = #{param4} AND DEPARTMENT = #{param5} AND ERP_CODE=#{param6}
+    </update>
+
+    <insert id="insSTOCKINFO">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKINFO(AR_CODICE,FS_USER,CREATE_DATE,QTY,CREATE_USER,WS_STATUS,WH_ID,
+        PS_NAME,ERP_CODE,CO_CODICE,PROJECTNUMBER,DEPARTMENT,OL_CODICE,DGJ_OUT_STATUS,IS_TEMPORARY_STATUS,
+        ISVALUE,START_POSITION,TP,ORDER_WMS,ISPREVIEW)
+        VALUES(#{param1},#{param12},TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),#{param3},#{param4},
+        2,#{param5},#{param6},#{param7},#{param8},#{param9},#{param10},#{param11},
+        3 ,0,1,null ,null,#{param13},2)
+    </insert>
+
+    <insert id="insSTOCKINFO2">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKINFO(AR_CODICE,FS_USER,CREATE_DATE,QTY,CREATE_USER,WS_STATUS,WH_ID,
+        PS_NAME,ERP_CODE,CO_CODICE,PROJECTNUMBER,DEPARTMENT,OL_CODICE,DGJ_OUT_STATUS,IS_TEMPORARY_STATUS,
+        ISVALUE,START_POSITION,TP,ORDER_WMS,ISPREVIEW)
+        VALUES(#{param1},#{param12},TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),#{param3},#{param4},
+        2,#{param5},#{param6},#{param7},#{param8},#{param9},#{param10},#{param11},
+        2 ,0,1,null ,null,#{param13},2)
+    </insert>
+
+    <insert id="insSTOCKINFO3">
+        INSERT INTO ZNZZ_SZF_A.ST_STOCKINFO(AR_CODICE,FS_USER,CREATE_DATE,QTY,CREATE_USER,WS_STATUS,WH_ID,
+        PS_NAME,ERP_CODE,CO_CODICE,PROJECTNUMBER,DEPARTMENT,OL_CODICE,DGJ_OUT_STATUS,IS_TEMPORARY_STATUS,
+        ISVALUE,START_POSITION,TP,ORDER_WMS,ISPREVIEW)
+        VALUES(#{param1},#{param12},TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss'),#{param3},#{param4},
+        1,#{param5},#{param6},#{param7},#{param8},#{param9},#{param10},#{param11},
+        4 ,0,1,null ,null,#{param13},2)
+    </insert>
+
+    <insert id="inswcs">
+        INSERT  INTO ZNZZ_SZF_A.ST_WCSCONTROLTASK (STATIONID,STOCKADDRESS,
+        TASKSTATE,CREATEDATE,ORDERID,TASKTYPE)
+        VALUES ( '01', #{bh}, '2',TO_DATE(#{nowdate}, 'yyyy-mm-dd hh24:mi:ss'),#{OrderWms} , '2')
+    </insert>
+
+    <select id="maxQty" parameterType="String" resultType="String">
+        SELECT  NVL(NICK_NAME, '0' ) FROM ZNZZ_SZF.BD_PERSON_DOC WHERE CODE =#{FSUSER} and IS_DELETE=0
+    </select>
+
+    <select id="getJyqty" resultType="String">
+        SELECT NVL(SUM(NVL(JY_QTY, 0)), 0) FROM ZNZZ_SZF_A.ST_BORROWINFO
+        WHERE  MAN = #{FSUSER} AND DEPARTMENT = #{department} AND JY_QTY > 0
+    </select>
+
+    <select id="grtGHinfo" parameterType="String" resultType="com.example.demo.storage.model.kniftoolsModel">
+        SELECT KT.MA_NUMBER AS M_NAME,LYJY.ERP_CODE,KT.WL_TOOL_XH || '-' ||KT.WL_TOOL_GG AS GGXH,LYJY.JY_QTY AS QTY, '-' AS PSNAME
+        FROM ZNZZ_SZF_A.ST_BORROWINFO LYJY
+        LEFT JOIN ZNZZ_SZF_A.BAS_KNIFTOOLS KT ON KT.MATERIAL_NUMBER = LYJY.AR_CODICE
+        WHERE LYJY.MAN = #{FSUSER} AND NVL(LYJY.JY_QTY, 0) > 0
+    </select>
+
+    <select id="selectpsname" parameterType="String" resultType="map">
+        SELECT PS_NAME AS PSNAME ,PS_NAME || '-' || PS_DESC AS PSDESC
+        FROM    ( SELECT  DISTINCT
+                            WS.WH_ID ,
+                            WS.DEPARTMENT ,
+                            WS.PS_NAME ,
+                            KW.PS_DESC ,
+                            WS.ERP_CODE ,
+                            WS.WS_STATUS ,
+                            WS.DGJ_OUT_STATUS ,
+                            WS.FS_USER
+                  FROM      ZNZZ_SZF_A.ST_STOCKINFO WS
+                            LEFT JOIN ZNZZ_SZF_A.ST_LOCATORCONFIG KW ON WS.PS_NAME = KW.PS_NAME ) MSG
+        WHERE   WH_ID ='8'
+                AND DEPARTMENT = #{department}
+                AND ERP_CODE = #{erpcode}
+                AND WS_STATUS = 2
+                AND DGJ_OUT_STATUS = 2
+                AND FS_USER = #{FSUSER}
+    </select>
+
+    <select id="isCk" parameterType="String" resultType="int">
+        SELECT  count(*) FROM ZNZZ_SZF_A.ST_STOCKINFO
+        WHERE   WH_ID = 8 AND WS_STATUS = 2 AND ERP_CODE = #{erpcode} AND DEPARTMENT = #{department} AND ISVALUE = 1 AND ISPREVIEW=2
+    </select>
+
+    <update id="upgh">
+         UPDATE  ZNZZ_SZF_A.ST_BORROWINFO SET JY_QTY = JY_QTY-#{param1}, alterTime = TO_DATE(#{param2}, 'yyyy-mm-dd hh24:mi:ss')
+         WHERE   AR_CODICE = #{param3} AND MAN = #{param4} AND DEPARTMENT = #{param5} AND ERP_CODE=#{param6}
+    </update>
+
+
+</mapper>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.technology.mapper.TechnologyManagementMapper">
+
+    <select id="selectTec" parameterType="String" resultType="com.example.demo.technology.model.TechnologyManagementProcessModel">
+        select d.id ,PROCESS_ID ,inventory_id, process_no,process_name,RATED_HOUR,sequence, BOM_NODE_ID as "selfmade_Id" from(
+        select a.id ,a.BOM_NODE_ID,PROCESS_ID ,inventory_id, process_no,process_name,RATED_HOUR,a.sequence from TEC_ROUTE a JOIN TEC_BOM b on a.BOM_NODE_ID=b.idwhere b.id=#{boomId}) d join  BAS_INVENTORY e
+        on  d.inventory_id=e.ID
+    </select>
+
+</mapper>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.station.mapper.WsWorkChangeMapper">
+    <!--//修改交接班记录任务的下班时间-->
+    <update id="upWorkChanges" parameterType="String">
+         UPDATE  WS_WORKCHANGE_L
+            SET  time_end_la = sysdate,time_end = sysdate
+        <where>  gf_id = #{gfId} AND time_end IS NULL AND time_begin IS NOT NULL
+        </where>
+    </update>
+
+    <!--//添加交接班记录-->
+    <insert id="insWorkChangesByLaid" parameterType="String">
+        INSERT  INTO WS_WORKCHANGE_L
+        ( gf_id ,
+        la_id ,
+        time_begin_la ,
+        time_end_la ,
+        time_begin ,
+        time_end ,
+        time_duration ,
+        acquire_hour ,
+        di_matrico_begin
+        )
+        SELECT  gf_id ,
+        la_id ,
+        time_begin_la ,
+        time_end_la ,
+        time_begin ,
+        time_end ,
+        time_duration ,
+        acquire_hour ,
+        di_matrico_begin
+        FROM    WS_WORKCHANGE_LL
+        WHERE   la_id = #{laId}
+        AND TYPE = 0
+        AND gf_id is not null and gf_id <![CDATA[!=]]> ''
+    </insert>
+
+</mapper>

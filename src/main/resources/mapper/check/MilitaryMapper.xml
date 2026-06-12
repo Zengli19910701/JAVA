@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.check.mapper.MilitaryMapper">
+
+    <select id="queryMilitaryList" resultType="com.example.demo.check.entity.Military">
+        select a.*,
+        b.project_code,b.order_no,b.inventory_id,b.qty,b.state,
+        c.code as inventory_no,c.inventory_name
+        from qms_military_record a
+        left join erp_order b on a.joint_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        left join bas_inventory_category d on c.category_id = d.id
+        <where>
+            <if test="idList != null and idList.size() != 0">
+                and c.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and(c.code like concat(concat('%', #{search}), '%')
+                or c.inventory_name like concat(concat('%', #{search}), '%')
+                or b.order_no like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="getMilitaryInfo" resultType="com.example.demo.check.entity.Military">
+        select a.*,b.project_code,b.order_no,b.inventory_id,b.qty,b.state,
+        c.code as inventory_no,c.inventory_name
+        from qms_military_record a
+        left join erp_order b on a.joint_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        <where>
+            a.id = #{id}
+        </where>
+    </select>
+
+</mapper>

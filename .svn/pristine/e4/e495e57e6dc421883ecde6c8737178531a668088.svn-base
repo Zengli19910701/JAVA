@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--<mapper namespace="com.example.demo.storage.mapper.InStorageDetailMapper">-->
+<mapper namespace="com.example.demo.production.mapper.ManufOrderDetailsMapper">
+    <resultMap type="com.example.demo.production.entity.ManufOrderDetails" id="ManufOrderDetailsMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryManufOrderDetailsList" parameterType="map" resultType="com.example.demo.production.model.ManufOrderDetailsListModel">
+        select * from
+        (select t.*,rownum rn from
+        ((select id,prodNumber,deptName,batchNumber,lineNumber,resoNumber,ordeNumber,mateSpec,techPictNumb,clientName,needDelitime,contDelitime,actualDelitime,mateCode,mateName,sellNumber,preFiniDate,unfinishNumb,asseLine,planType,orderState,remarks,createdBy,
+        createdTime,updateBy,UpdateTime from PRODPLAN
+        <where>
+            <if test="search != null and search != ''">
+                and (prodNumber like concat(concat('%', #{search}), '%')
+                or deptName like concat(concat('%', #{search}), '%')
+                or resoNumber like concat(concat('%', #{search}), '%')
+                or sellNumber like concat(concat('%', #{search}), '%')
+                or mateName like concat(concat('%', #{search}), '%')
+                or mateCode like concat(concat('%', #{search}), '%'))
+            </if>
+            <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+                and contDelitime between to_date(#{startDate},'yyyy-MM-dd') and to_date(#{endDate},'yyyy-MM-dd')
+            </if>
+            <if test="workShop != null and workShop != ''">
+                and deptName = #{workShop}
+            </if>
+            <if test="orderState != null and orderState != ''">
+                and orderState = #{orderState}
+            </if>
+            <if test="clientName != null and clientName != ''">
+                and clientName like concat(concat('%', #{clientName}), '%')
+            </if>
+        </where>
+        order by id
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+    <select id="totalManufOrderDetails" parameterType="map" resultType="Integer">
+        select count (*) from PRODPLAN a
+        <where>
+            <if test="search != null and search != ''">
+                and (a.prodNumber like concat(concat('%', #{search}), '%')
+                or a.deptName like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="GetManufOrderDetails" resultType="com.example.demo.production.model.ManufOrderDetailsModel">
+        select id,prodNumber,deptName,batchNumber,lineNumber,resoNumber,ordeNumber,mateSpec,techPictNumb,clientName,needDelitime,contDelitime,actualDelitime,mateCode,mateName,sellNumber,preFiniDate,unfinishNumb,asseLine,planType,orderState,remarks,createdBy,
+        createdTime,updateBy,UpdateTime from PRODPLAN
+        <where>
+                id = #{id}
+        </where>
+    </select>
+<!--子见清单关联现存量currentstock-->
+    <select id="GetMoallocateDetail" parameterType="map" resultType="map">
+        select mom_moallocate.*,currentstock.iQuantity Quantity from mom_moallocate
+        left join currentstock on currentstock.cInvCode=mom_moallocate.InvCode and mom_moallocate.WhCode=currentstock.cWhCode
+        <where>
+            MoDId = #{prodNumber}
+        </where>
+         order by mom_moallocate.SortSeq
+    </select>
+
+    <select id="getcompletenum" parameterType="map" resultType="map">
+        select min(ISNULL(currentstock.iQuantity, 0)/(CASE WHEN mom_moallocate.Qty=0 then 1 ELSE mom_moallocate.Qty END)) dd from mom_moallocate
+        left join currentstock on currentstock.cInvCode=mom_moallocate.InvCode and mom_moallocate.WhCode=currentstock.cWhCode
+        <where>
+            MoDId = #{id}
+        </where>
+    </select>
+
+
+    <select id="queryManufOrderByIds" parameterType="map" resultType="com.example.demo.production.model.ManufOrderDetailsListModel">
+        select * from
+        (select t.*,rownum rn from
+        ((select id,prodNumber,deptName,batchNumber,lineNumber,resoNumber,ordeNumber,mateSpec,techPictNumb,clientName,needDelitime,contDelitime,actualDelitime,mateCode,mateName,sellNumber,preFiniDate,unfinishNumb,asseLine,planType,orderState,remarks,createdBy,
+        createdTime,updateBy,UpdateTime from PRODPLAN
+        <where>
+            1=1
+
+            <if test="Ids != null and Ids.size() != 0">
+                and id  in
+                <foreach collection="Ids" index="index" item="id" separator="," open="(" close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+        ORDER BY instr(
+        <foreach item="id" collection="Ids" separator="," open="'" close="'">
+            ${id}
+        </foreach>
+        ,id)
+    </select>
+    <select id="queryMatterInfo" parameterType="map" resultType="map">
+        select WhCode,InvCode,sum(currentstock.iQuantity) Quantity,sum(currentstock.iQuantity) tempqty from mom_moallocate
+        left join currentstock on currentstock.cInvCode=mom_moallocate.InvCode and mom_moallocate.WhCode=currentstock.cWhCode
+        <where>
+            1=1
+            <if test="Ids != null and Ids.size() != 0">
+                and MoDId  in
+                <foreach collection="Numbers" index="index" item="Number" separator="," open="(" close=")">
+                    #{Number}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY WhCode,InvCode
+    </select>
+
+    <insert id="insertMatterInfo" parameterType="list">
+        BEGIN
+        insert all
+        <foreach collection="list" item="item" separator=" ">
+            <foreach collection="item" item="map" index="key" open="into COMPLETESET (&quot;WhCode&quot;,&quot;tempstock&quot;,&quot;InvCode&quot;,&quot;currentstock&quot;)
+        values(" close=")" separator=",">
+                #{map}
+            </foreach>
+        </foreach>
+        SELECT 1 FROM DUAL;
+        END;
+    </insert>
+
+    <delete id="deleteMatterInfo">
+    delete from COMPLETESET
+    </delete>
+
+    <select id="getcompletestat" parameterType="map" resultType="Integer">
+      select a."tempstock"-#{Qty} from COMPLETESET a
+        <where>
+            a."WhCode"= #{WhCode} and a."InvCode"=#{InvCode}
+        </where>
+    </select>
+
+    <update id="updateTempStocks" parameterType="map">
+       update COMPLETESET a set a."tempstock"=a."tempstock"-#{Qty}
+        <where>
+            a."WhCode"= #{WhCode} and a."InvCode"=#{InvCode}
+        </where>
+    </update>
+    <select id="getOrderFormErp" parameterType="map" resultType="map">
+        select
+        mom_order.MoCode mocode,
+        mom_orderdetail.SoCode SoCode
+        mom_orderdetail.Qty Qty,
+        mom_orderdetail.SortSeq SortSeq,
+        mom_orderdetail.define30 define30,
+        mom_orderdetail.define31 define31,
+        Department.cDepName DepName,
+        customer.cCusName CusName,
+        inventory.cInvName InvName,
+        inventory.cInvStd InvStd,
+        mom_orderdetail.define36 define36
+        from mom_orderdetail
+        left join  Department on mom_orderdetail.MDeptCode=Department.cDepCode
+        left join mom_order on mom_orderdetail.MoId=mom_order.MoId
+        left join customer on mom_orderdetail.CustCode=customer.cCusCode
+        left join inventory on mom_orderdetail.InvCode=inventory.cInvCode
+        <where>
+            1=1
+            <if test="Ids != null and Ids.size() != 0">
+                and mocode  in
+                <foreach collection="Numbers" index="index" item="Number" separator="," open="(" close=")">
+                    #{Number}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <insert id="insertMesOrder" parameterType="list">
+        BEGIN
+        insert all
+        <foreach collection="list" item="item" separator=" ">
+            <foreach collection="item" item="map" index="key" open="into PRODPLAN (&quot;PRODNUMBER&quot;,&quot;RESONUMBER&quot;,&quot;ORDENUMBER&quot;,&quot;TECHREQUEST&quot;,&quot;TECHPICTNUMB&quot;,
+               &quot;DEPTNAME&quot;,&quot;CLIENTNAME&quot;,&quot;MATENAME&quot;,&quot;MATESPEC&quot;,&quot;ACTUALDELITIME&quot;)
+        values(" close=")" separator=",">
+                #{map}
+            </foreach>
+        </foreach>
+        SELECT 1 FROM DUAL;
+        END;
+    </insert>
+    <update id="updateMesOrder" parameterType="map">
+        update COMPLETESET a set a."tempstock"=a."tempstock"-#{Qty}
+        <where>
+            a."WhCode"= #{WhCode} and a."InvCode"=#{InvCode}
+        </where>
+    </update>
+
+</mapper>

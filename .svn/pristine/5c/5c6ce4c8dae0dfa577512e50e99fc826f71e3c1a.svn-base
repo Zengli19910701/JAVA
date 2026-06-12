@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.device.mapper.MaintainMapper">
+
+    <select id="queryMaintainList" parameterType="map" resultType="com.example.demo.device.model.MaintainModel">
+        select a.*,b.device_no,b.device_name,c.workshop_no,c.workshop_name,c.workshop_no||' '||c.workshop_name as workshop_combin from dev_maintain a
+        left join dev_device b on a.device_id = b.id
+        left join bas_workshop c on b.workshop_id = c.id
+        <where>
+            1=1
+            <if test="deviceId != null and deviceId !=''">
+                and a.device_id = #{deviceId}
+            </if>
+            <if test="search!=null and search!=''">
+                and (b.device_no like concat(concat('%', #{search}), '%')
+                or b.device_name like concat(concat('%', #{search}), '%')
+                or c.workshop_name like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+</mapper>

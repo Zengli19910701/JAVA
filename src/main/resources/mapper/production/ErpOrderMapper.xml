@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.ErpOrderMapper">
+
+    <select id="queryErpOrderList" resultType="com.example.demo.production.model.ErpOrderModel">
+        select
+        a.id,a.order_no,a.qty,remain_qty,a.so_code,a.inventory_id,a.plan_start_time,
+               a.plan_end_time,a.state,a.origin_flag,a.hide_flag,a.remark,a.actual_start_time,
+               a.actual_end_time,a.tec_version_id,a.project_code,a.purchase_time,a.contract_price,
+        b.code as inventory_no,b.inventory_name,c.id as version_id,c.version_no
+        from erp_order a
+        left join bas_inventory b on a.inventory_id = b.id
+        left join tec_version c on a.tec_version_id = c.id
+        <where>
+        a.hide_flag = 0
+            <if test="idList != null and idList.size() != 0">
+                and b.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and (a.order_no like concat(concat('%', #{search}), '%')
+                or a.so_code like concat(concat('%', #{search}), '%')
+                or b.code like concat(concat('%', #{search}), '%')
+                or b.inventory_name like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+            order by a.create_time desc
+    </select>
+
+    <select id="findErpOrderInfo" resultType="com.example.demo.production.model.ErpOrderModel">
+        select
+        a.id,a.order_no,a.qty,remain_qty,a.so_code,a.inventory_id,a.plan_start_time,
+        a.plan_end_time,a.state,a.origin_flag,a.hide_flag,a.remark,a.actual_start_time,
+        a.actual_end_time,a.tec_version_id,a.project_code,a.purchase_time,a.contract_price,a.team_id,
+        b.code as inventory_no,b.inventory_name,c.id as version_id,c.version_no from erp_order a
+        left join bas_inventory b on a.inventory_id = b.id
+        left join tec_version c on a.tec_version_id = c.id
+        where a.id = #{id}
+    </select>
+
+</mapper>

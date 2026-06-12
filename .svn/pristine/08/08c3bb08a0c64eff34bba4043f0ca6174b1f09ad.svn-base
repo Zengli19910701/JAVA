@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.trainmanage.mapper.TrainerMapper">
+
+    <select id="queryTrainerList" resultType="com.example.demo.trainmanage.model.TrainerModel">
+        select t.*,u.user_name trainusername,d.dept_name trainuserdept,c.course_number coursenum,c.course_name coursename
+        from spring_trainmanage.t_trainer t
+        left join spring_base.t_user u on t.trainuser_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_trainmanage.t_course c on t.course_id=c.course_id
+        <where>
+            1=1
+            <if test="searchModel.trainusername != null and searchModel.trainusername != ''">
+                and (u.user_name like concat(concat('%', #{searchModel.trainusername}), '%')
+                     or d.dept_name like concat(concat('%', #{searchModel.trainusername}), '%')
+                     or c.course_number like concat(concat('%', #{searchModel.trainusername}), '%')
+                     or c.course_name like concat(concat('%', #{searchModel.trainusername}), '%'))
+            </if>
+            <!--<if test="searchModel.datelist != null">-->
+                <!--and t.total_finishe_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')-->
+                                 <!--and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')-->
+            <!--</if>-->
+        </where>
+        order by t.trainer_id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.trainmanage.model.TrainerModel">
+        select t.*,u.user_name trainusername,d.dept_name trainuserdept,c.course_number coursenum,c.course_name coursename
+        from spring_trainmanage.t_trainer t
+        left join spring_base.t_user u on t.trainuser_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_trainmanage.t_course c on t.course_id=c.course_id
+        <where>
+            1=1
+            <if test="searchModel.trainusername != null and searchModel.trainusername != ''">
+                and (u.user_name like concat(concat('%', #{searchModel.trainusername}), '%')
+                or d.dept_name like concat(concat('%', #{searchModel.trainusername}), '%')
+                or c.course_number like concat(concat('%', #{searchModel.trainusername}), '%')
+                or c.course_name like concat(concat('%', #{searchModel.trainusername}), '%'))
+            </if>
+            <!--<if test="searchModel.datelist != null">-->
+            <!--and t.total_finishe_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')-->
+            <!--and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')-->
+            <!--</if>-->
+        </where>
+        order by t.trainer_id desc
+    </select>
+
+</mapper>

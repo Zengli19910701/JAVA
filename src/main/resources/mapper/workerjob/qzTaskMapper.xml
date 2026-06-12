@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.workerjob.mapper.qzTaskMapper">
+
+    <select id="queryQZTaskList(弃用)" resultType="com.example.demo.workerjob.model.qzTaskModel">
+        select t.* ,
+               u.user_name user,d.dept_name dept,ujsr.user_name jsr,
+               r.finished_order_count,r.response_duration,r.crane_duration,r.statistics_date
+        from spring_workerjob.t_task t
+        left join spring_base.t_user u on t.user_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_workerjob.t_taskdatastatistics r on CONCAT(';', r.task_ids, ';') LIKE CONCAT('%;', t.task_id, ';%')
+        left join spring_base.t_user ujsr on r.user_id=ujsr.user_id
+        <where>
+            t.call_finished_time is not null
+            and (t.task_status = 'LANUCHFINISHED' or t.task_status = 'CRANEFINISHED' or t.task_status = 'ALLFINISHED')
+            <if test="searchModel.user != null and searchModel.user != ''">
+                and (u.user_name like concat(concat('%', #{searchModel.user}), '%')
+                or (ujsr.user_name like concat(concat('%', #{searchModel.user}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (t.call_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by t.task_id desc
+    </select>
+    <select id="queryQZTaskList" resultType="com.example.demo.workerjob.model.qzTaskModel">
+        select t.* ,
+                u.user_name user,d.dept_name dept,ujsr.user_name jsr,ar.shift_id shiftId,
+                r.response_duration/3600000 as responseDuration,r.crane_duration/3600000 as craneDuration,r.order_time,r.crane_finished_time
+        from spring_workerjob.t_task t
+        left join spring_base.t_user u on t.user_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_workerjob.t_taskreceive r on t.task_id=r.task_id
+        left join spring_base.t_user ujsr on r.user_id=ujsr.user_id
+        left join spring_base.t_arrangerecord ar ON ar.user_id=r.user_id and date(ar.arrange_date) = date(t.call_time)
+        <where>
+            r.receive_status='CRANEFINISHED'
+            <if test="searchModel.dept != null and searchModel.dept != ''">
+                and d.dept_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.user != null and searchModel.user != ''">
+                and u.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.jsr != null and searchModel.jsr != ''">
+                and ujsr.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (r.crane_finished_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by t.task_id desc
+    </select>
+
+    <select id="getAlltoExcel" resultType="com.example.demo.workerjob.model.qzTaskModel">
+        select t.* ,
+        u.user_name user,d.dept_name dept,ujsr.user_name jsr,ar.shift_id shiftId,
+        r.response_duration/3600000 as responseDuration,r.crane_duration/3600000 as craneDuration,r.order_time,r.crane_finished_time
+        from spring_workerjob.t_task t
+        left join spring_base.t_user u on t.user_id=u.user_id
+        left join spring_base.t_deptment d on u.dept_id=d.dept_id
+        left join spring_workerjob.t_taskreceive r on t.task_id=r.task_id
+        left join spring_base.t_user ujsr on r.user_id=ujsr.user_id
+        left join spring_base.t_arrangerecord ar ON ar.user_id=r.user_id and date(ar.arrange_date) = date(t.call_time)
+        <where>
+            r.receive_status='CRANEFINISHED'
+            <if test="searchModel.dept != null and searchModel.dept != ''">
+                and d.dept_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.user != null and searchModel.user != ''">
+                and u.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.jsr != null and searchModel.jsr != ''">
+                and ujsr.user_name like concat(concat('%', #{searchModel.user}), '%')
+            </if>
+            <if test="searchModel.datelist != null">
+                and (r.crane_finished_time between STR_TO_DATE(CONCAT(#{searchModel.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and STR_TO_DATE(CONCAT(#{searchModel.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+        </where>
+        order by t.task_id desc
+    </select>
+
+</mapper>

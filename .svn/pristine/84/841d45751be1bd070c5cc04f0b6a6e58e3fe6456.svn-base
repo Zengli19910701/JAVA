@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.djgl.mapper.StandardmanualMapper">
+
+    <select id="queryFileList" resultType="com.example.demo.djgl.model.StandardmanualModel">
+        SELECT f.file_id fileId,f.file_name fileName,f.file_url fileUrl,
+                f.file_type fileType,f.file_size fileSize,f.create_time createTime,
+                s.manual_category fileAaa
+        FROM spring_partyaffair.t_file f
+        left join spring_partyaffair.t_standardmanual s on s.file_id = f.file_id
+        <where>
+            s.manual_category!=null or s.manual_category!=''
+            <if test="searchModel.remark != null and searchModel.remark != ''">
+                and (f.file_name like concat(concat('%', #{searchModel.remark}), '%')
+                or f.file_type like concat(concat('%', #{searchModel.remark}), '%')
+                or s.manual_category like concat(concat('%', #{searchModel.remark}), '%'))
+            </if>
+            <if test="searchModel.fileName != null and searchModel.fileName != ''">
+                and (f.file_name like concat(concat('%', #{searchModel.fileName}), '%'))
+            </if>
+        </where>
+        order by f.file_id
+    </select>
+
+    <insert id="insertFilelb">
+        insert into spring_partyaffair.t_standardmanual
+                    (remark,file_id,manual_category)
+        values (#{remark},#{fileId},#{manualCategory})
+    </insert>
+    <delete id="deleteFilelb">
+        delete
+        from spring_partyaffair.t_standardmanual
+        where file_id = #{fileId}
+    </delete>
+
+</mapper>

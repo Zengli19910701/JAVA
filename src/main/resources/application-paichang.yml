@@ -1,0 +1,59 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+#         内网使用192.168.19.8
+#        server-addr: 192.168.19.8:8848
+#        ip: 127.0.0.1
+#        ip: 192.168.19.80
+#        namespace: 05bddde5-d88a-41c1-ba78-ad091d6b2933
+  redis:
+    #open: true  ## 是否开启redis缓存  true开启   false关闭
+    database: 0
+    host: 127.0.0.1
+    ## 内网使用192.168.19.7
+    port: 6379
+    password:
+    timeout: 6000ms
+    ## 连接超时时长（毫秒）
+    jedis:
+      pool:
+        max-active: 1000
+        ## 连接池最大连接数（使用负值表示没有限制）
+        max-wait: -1ms
+        ## 连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-idle: 10
+        ## 连接池中的最大空闲连接
+        min-idle: 5
+        ## 连接池中的最小空闲连接
+
+#  datasource:
+#    driver-class-name: dm.jdbc.driver.DmDriver
+#    url: jdbc:dm://192.168.19.9:5236
+#    username: JARITEMP
+#    password: jarisoft11
+#    druid:
+#      validation-query: select 1
+#      test-while-idle: true
+#
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: jdbc:oracle:thin:@47.114.96.228:1521:orcl
+    username: ZNZZ_TOT
+    password: wmmp
+    druid:
+      validation-query: select 1 from dual
+      test-while-idle: true
+#  datasource:
+#    driver-class-name: com.mysql.jdbc.Driver
+#    url: jdbc:mysql://127.0.0.1:3306/test?characterEncoding=UTF-8&useUnicode=true&useSSL=false&serverTimezone=UTC
+#    username: root
+#    password: root
+#    druid:
+#      validation-query: select 1
+#      test-while-idle: true
+ace:
+  top:
+    package:
+      name: com.example.demo

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.storage.mapper.MesDispatchInfoMapper">
+
+    <select id="getDispatchByDcList" resultType="com.example.demo.storage.model.MesDispatchModel">
+        select * from ST_DISPATCHINFO
+        <where>
+            DEPARTMENT like concat(concat('%', #{deptcode}), '%')
+        </where>
+        order by CREATETIME
+    </select>
+
+    <select id="getDispatchByid" resultType="com.example.demo.storage.model.MesDispatchInfoModel">
+        select sd.*,
+        la.OL_CODICE as OLCODICE,
+        la.MA_CODICE as MACODICE,
+        st.ERP_CODE as erpcode,
+        st.FS_USER as fsman,
+        st.PS_NAME as psname,
+        st.TO_POSITION as zd,
+        '1' as outqty,
+        rc.PROJECTNO
+        from ST_DISPATCHINFO sd
+        INNER JOIN WS_ORDERJOBS la ON la.la_id = sd.LA_ID
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        left join ST_STOCKINFO st on st.WS_ID=sd.WS_ID
+        <where>
+            sd.PS_MAINID = #{id}
+        </where>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasKniftoolsMapper">
+
+    <select id="queryKniftoolList" resultType="com.example.demo.basic.model.BasKniftoolsModel">
+        select * from BAS_KNIFTOOLS
+        <where>
+            <if test="search != null and search != ''">
+                and (material_number like concat(concat('%', #{search}), '%')
+                or ma_number like concat(concat('%', #{search}), '%')
+                or wcname like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <select id="queryKniftoolByDeptList" resultType="com.example.demo.basic.model.BasKniftoolsModel">
+        select * from BAS_KNIFTOOLS
+        <where>
+            <if test="search != null and search != ''">
+                and (material_number like concat(concat('%', #{search}), '%')
+                or ma_number like concat(concat('%', #{search}), '%')
+                or wcname like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <select id="getworkcenter" parameterType="String" resultType="map">
+        select wcname from BAS_WORKCENTER
+        group by wcname
+    </select>
+
+    <select id="queryToolById" resultType="com.example.demo.basic.model.BasKniftoolsModel">
+        select dgj.*,wltm.erp_code,wltm.co_descom,wltm.createman
+        from BAS_KNIFTOOLS dgj
+        left join ST_MATERIALQCODE wltm on wltm.m_num = dgj.material_number and wltm.m_name=dgj.ma_number
+        <where>
+            dgj.id=#{id}
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,3352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.OperatorProblemMapper">
+
+    <!--获取所有数据-->
+    <!--fd.di_coddip = #{searchModel.userId,jdbcType=VARCHAR}-->
+    <select id="getAllInfoList" parameterType="com.example.demo.station.model.SearchModel"
+            resultType="com.example.demo.station.model.OperazioniTotalModel">
+        SELECT
+        b.*
+        FROM
+        (
+        SELECT
+        row_number () OVER ( ORDER BY ma_codice ) AS a,
+        t.*
+        FROM
+        (
+        SELECT DISTINCT
+        la.Allow_Flag,
+        la.Is_pause,
+        la.la_id ,
+        la.cp_ra_time ,
+        ol.ol_codice ,
+        CASE
+
+        WHEN la.la_status = 5 THEN
+        N'未计划'
+        WHEN la.la_status = 10 THEN
+        N'已计划'
+        WHEN la.la_status = 15 THEN
+        N'已派工'
+        WHEN la.la_status = 20 THEN
+        N'已领取'
+        WHEN la.la_status = 23 THEN
+        N'暂停'
+        WHEN la.la_status = 25 THEN
+        N'加工开始'
+        WHEN la.la_status = 30 THEN
+        N'提交首检'
+        WHEN la.la_status = 35 THEN
+        N'首检不通过'
+        WHEN la.la_status = 40 THEN
+        N'首检通过'
+        WHEN la.la_status = 45 THEN
+        N'提交专检'
+        WHEN la.la_status = 50 THEN
+        N'任务完成' ELSE N'其它'
+        END AS laStatus,
+        la.la_status la_statuss,
+        rc.rc_cocodice ,
+        fc.co_descom ,
+        rc.cicli_codice ,
+        rc.SNODEID ,
+        rc.rc_codice ,
+        ol.ar_codice ,
+        rc.ar_desart ,
+        CASE
+
+        WHEN rc.Weigh = 4 THEN
+        N'一般件'
+        WHEN rc.Weigh = 3 THEN
+        N'主要件'
+        WHEN rc.Weigh = 1 THEN
+        N'关键件'
+        WHEN rc.Weigh = 2 THEN
+        N'重要件' ELSE N'其它'
+        END Weigh,
+        CONVERT ( INT, la.la_codseq ) la_codseq,
+        op.op_desope op_codice,
+        fm.ma_desmac ,
+        fm.ma_codice ,
+        la.la_dtinprv la_dtinprv,
+        la.la_dtfiprv la_dtfiprv,
+        la.move_Men ,
+        CONVERT(INT, la.la_qntprv) la_qntprv ,
+        ISNULL( sp.FILEPATH, '#' ) spPath,
+        ISNULL( sk.FILEPATH, '#' ) skPath,
+        sp.pdf_name spName,
+        sk.pdf_name skName,
+        la.erpOrImport ,
+        PCL.la_edition ,
+        CASE
+
+        WHEN ljh.orderNo = '/' THEN
+        ljh.orderNo ELSE ljh.orderNo + N'(共' + CAST (
+        CAST ( rc.rc_qta AS INT ) AS NVARCHAR ( 50 )) + N'件)'
+        END AS orderno
+        FROM
+        dbo.OrdiniDiLavoro ol ( NOLOCK ) --( NOLOCK )
+        INNER JOIN dbo.RigheCommessa rc ( NOLOCK ) ON ol.rc_id = rc.rc_id
+        INNER JOIN dbo.FCommesse fc ( NOLOCK ) ON rc.rc_cocodice = fc.co_codice
+        INNER JOIN dbo.Lavori la ( NOLOCK ) ON ol.ol_codice = la.ol_codice
+        AND cp_flag = N'工序'
+        INNER JOIN Fmacchine fm ( NOLOCK ) ON fm.ma_codice = la.ma_codice
+        AND fm.tfm_codice = '01'
+        INNER JOIN Operazioni op ( NOLOCK ) ON la.op_codice = op.op_codice
+        INNER JOIN EquipmentBound eb ( NOLOCK ) ON eb.ma_codice = la.ma_codice --设备与人员绑定表
+        INNER JOIN dbo.FDipendenti fd ( NOLOCK ) ON eb.di_coddip = fd.di_matrico
+        INNER JOIN OL_Single dj ( NOLOCK ) ON la.ol_codice = dj.ol_codice
+        LEFT JOIN pdf_cpp sp WITH ( NOLOCK ) ON sp.la_Id = LA.la_id
+        LEFT JOIN pdf_ck sk WITH ( NOLOCK ) ON sk.la_Id = LA.la_id
+        LEFT JOIN PDM_CL_CHANGE PCL WITH ( NOLOCK ) ON la.la_id = PCL.la_id
+        INNER JOIN (
+        SELECT
+        ol_codice,
+        CASE
+
+        WHEN isfenpi = '1'
+        AND MIN ( orderNo ) != MAX ( orderNo ) THEN
+        N'第' + CAST (
+        MIN ( orderNo ) AS NVARCHAR ( 10 )) + '~' + CAST (
+        MAX ( orderNo ) AS NVARCHAR ( 10 )) + N'件'
+        WHEN isfenpi = '1'
+        AND MIN ( orderNo ) = MAX ( orderNo ) THEN
+        N'第' + CAST (
+        MIN ( orderNo ) AS NVARCHAR ( 10 )) + N'件' ELSE '/'
+        END AS orderNo
+        FROM
+        dbo.OL_Single WITH ( NOLOCK )
+        GROUP BY
+        ol_codice,
+        isfenpi
+        ) ljh ON ljh.ol_codice = ol.ol_codice
+        WHERE
+        fd.di_coddip = #{searchModel.userId}
+        AND la.cp_flag = N'工序'
+        AND la.la_status > 10
+        AND (
+        ( la.la_status = 50 AND la.op_codice = '01001' AND la.checkBefDate > DATEADD( dd, - 1, GETDATE()) )
+        OR la.la_status <![CDATA[<]]> 50
+        ) --huqing 报工页面放出两天以内的完工的划任务，以供重新分配工时
+
+        AND (
+        (
+        la.departmentNo = '01600'
+        AND (
+        la.la_status IN ( '15', '23' )
+        AND (
+        la.la_dtinprv BETWEEN DATEADD(
+        dd, - 7,
+        GETDATE()) --液货任务只看计划开始当前时间前后一周的
+
+        AND DATEADD(
+        dd,
+        7,
+        GETDATE())
+        OR la.la_dtfiprv BETWEEN DATEADD(
+        dd, - 7,
+        GETDATE())
+        AND DATEADD(
+        dd,
+        7,
+        GETDATE())
+        )
+        OR la.la_status NOT IN ( '15', '23' )
+        )
+        )
+        OR la.departmentNo != '01600'
+        )
+        AND la.la_audit_status = 1 --当前人
+        <if test="searchModel.co_descom != null and searchModel.co_descom != ''">
+            and fc.co_descom like ('%'+ #{searchModel.co_descom} +'%')
+        </if>
+        <if test="searchModel.ol_codice != null and searchModel.ol_codice != ''">
+            and ol.ol_codice like ('%'+ #{searchModel.ol_codice}+ '%')
+        </if>
+        <if test="searchModel.ar_codice != null and searchModel.ar_codice != ''">
+            and ol.ar_codice like ('%'+ #{searchModel.ar_codice} + '%')
+        </if>
+        <if test="searchModel.ar_desart != null and searchModel.ar_desart != ''">
+            and rc.ar_desart like ('%'+ #{searchModel.ar_desart} + '%')
+        </if>
+        <if test="searchModel.ma_desmac != null and searchModel.ma_desmac != ''">
+            and fm.ma_desmac like ('%'+ #{searchModel.ma_desmac} + '%')
+        </if>
+
+        ) t
+        ) b
+        WHERE
+        a >= #{searchModel.startNum} and a <![CDATA[<=]]> #{searchModel.endNum}
+        ORDER BY ma_codice ,
+        la_dtinprv,
+        rc_cocodice,
+        rc_codice,
+        CONVERT (
+        INT,
+        la_codseq)
+    </select>
+
+    <!--数据总数-->
+    <select id="getTotal" parameterType="com.example.demo.station.model.SearchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT DISTINCT
+        la.Allow_Flag,
+        la.Is_pause,
+        la.la_id ,
+        la.cp_ra_time ,
+        ol.ol_codice ,
+        CASE
+
+        WHEN la.la_status = 5 THEN
+        N'未计划'
+        WHEN la.la_status = 10 THEN
+        N'已计划'
+        WHEN la.la_status = 15 THEN
+        N'已派工'
+        WHEN la.la_status = 20 THEN
+        N'已领取'
+        WHEN la.la_status = 23 THEN
+        N'暂停'
+        WHEN la.la_status = 25 THEN
+        N'加工开始'
+        WHEN la.la_status = 30 THEN
+        N'提交首检'
+        WHEN la.la_status = 35 THEN
+        N'首检不通过'
+        WHEN la.la_status = 40 THEN
+        N'首检通过'
+        WHEN la.la_status = 45 THEN
+        N'提交专检'
+        WHEN la.la_status = 50 THEN
+        N'任务完成' ELSE N'其它'
+        END AS laStatus,
+        la.la_status la_statuss,
+        rc.rc_cocodice ,
+        fc.co_descom ,
+        rc.cicli_codice ,
+        rc.SNODEID ,
+        rc.rc_codice ,
+        ol.ar_codice ,
+        rc.ar_desart ,
+        CASE
+
+        WHEN rc.Weigh = 4 THEN
+        N'一般件'
+        WHEN rc.Weigh = 3 THEN
+        N'主要件'
+        WHEN rc.Weigh = 1 THEN
+        N'关键件'
+        WHEN rc.Weigh = 2 THEN
+        N'重要件' ELSE N'其它'
+        END Weigh,
+        CONVERT ( INT, la.la_codseq ) la_codseq,
+        op.op_desope op_codice,
+        fm.ma_desmac ,
+        fm.ma_codice ,
+        la.la_dtinprv la_dtinprv,
+        la.la_dtfiprv la_dtfiprv,
+        la.move_Men ,
+        CONVERT ( INT, la.la_qntprv ) rc_qta,
+        ISNULL( sp.FILEPATH, '#' ) spPath,
+        ISNULL( sk.FILEPATH, '#' ) skPath,
+        sp.pdf_name spName,
+        sk.pdf_name skName,
+        la.erpOrImport ,
+        PCL.la_edition ,
+        CASE
+
+        WHEN ljh.orderNo = '/' THEN
+        ljh.orderNo ELSE ljh.orderNo + N'(共' + CAST (
+        CAST ( rc.rc_qta AS INT ) AS NVARCHAR ( 50 )) + N'件)'
+        END AS orderno
+        FROM
+        dbo.OrdiniDiLavoro ol ( NOLOCK ) --( NOLOCK )
+        INNER JOIN dbo.RigheCommessa rc ( NOLOCK ) ON ol.rc_id = rc.rc_id
+        INNER JOIN dbo.FCommesse fc ( NOLOCK ) ON rc.rc_cocodice = fc.co_codice
+        INNER JOIN dbo.Lavori la ( NOLOCK ) ON ol.ol_codice = la.ol_codice
+        AND cp_flag = N'工序'
+        INNER JOIN Fmacchine fm ( NOLOCK ) ON fm.ma_codice = la.ma_codice
+        AND fm.tfm_codice = '01'
+        INNER JOIN Operazioni op ( NOLOCK ) ON la.op_codice = op.op_codice
+        INNER JOIN EquipmentBound eb ( NOLOCK ) ON eb.ma_codice = la.ma_codice --设备与人员绑定表
+        INNER JOIN dbo.FDipendenti fd ( NOLOCK ) ON eb.di_coddip = fd.di_matrico
+        INNER JOIN OL_Single dj ( NOLOCK ) ON la.ol_codice = dj.ol_codice
+        LEFT JOIN pdf_cpp sp WITH ( NOLOCK ) ON sp.la_Id = LA.la_id
+        LEFT JOIN pdf_ck sk WITH ( NOLOCK ) ON sk.la_Id = LA.la_id
+        LEFT JOIN PDM_CL_CHANGE PCL WITH ( NOLOCK ) ON la.la_id = PCL.la_id
+        INNER JOIN (
+        SELECT
+        ol_codice,
+        CASE
+
+        WHEN isfenpi = '1'
+        AND MIN ( orderNo ) != MAX ( orderNo ) THEN
+        N'第' + CAST (
+        MIN ( orderNo ) AS NVARCHAR ( 10 )) + '~' + CAST (
+        MAX ( orderNo ) AS NVARCHAR ( 10 )) + N'件'
+        WHEN isfenpi = '1'
+        AND MIN ( orderNo ) = MAX ( orderNo ) THEN
+        N'第' + CAST (
+        MIN ( orderNo ) AS NVARCHAR ( 10 )) + N'件' ELSE '/'
+        END AS orderNo
+        FROM
+        dbo.OL_Single WITH ( NOLOCK )
+        GROUP BY
+        ol_codice,
+        isfenpi
+        ) ljh ON ljh.ol_codice = ol.ol_codice
+        WHERE
+        fd.di_coddip = #{searchModel.userId}
+        AND la.cp_flag = N'工序'
+        AND la.la_status > 10
+        AND (
+        ( la.la_status = 50 AND la.op_codice = '01001' AND la.checkBefDate > DATEADD( dd, - 1, GETDATE()) )
+        OR la.la_status <![CDATA[<]]> 50
+        ) --huqing 报工页面放出两天以内的完工的划任务，以供重新分配工时
+
+        AND (
+        (
+        la.departmentNo = #{searchModel.userId}
+        AND (
+        la.la_status IN ( '15', '23' )
+        AND (
+        la.la_dtinprv BETWEEN DATEADD(
+        dd, - 7,
+        GETDATE()) --液货任务只看计划开始当前时间前后一周的
+
+        AND DATEADD(
+        dd,
+        7,
+        GETDATE())
+        OR la.la_dtfiprv BETWEEN DATEADD(
+        dd, - 7,
+        GETDATE())
+        AND DATEADD(
+        dd,
+        7,
+        GETDATE())
+        )
+        OR la.la_status NOT IN ( '15', '23' )
+        )
+        )
+        OR la.departmentNo != '01600'
+        )
+        AND la.la_audit_status = 1 --当前人
+        <if test="searchModel.co_descom != null and searchModel.co_descom != ''">
+            and fc.co_descom like ('%'+ #{searchModel.co_descom} +'%')
+        </if>
+        <if test="searchModel.ol_codice != null and searchModel.ol_codice != ''">
+            and ol.ol_codice like ('%'+ #{searchModel.ol_codice}+ '%')
+        </if>
+        <if test="searchModel.ar_codice != null and searchModel.ar_codice != ''">
+            and ol.ar_codice like ('%'+ #{searchModel.ar_codice} + '%')
+        </if>
+        <if test="searchModel.ar_desart != null and searchModel.ar_desart != ''">
+            and rc.ar_desart like ('%'+ #{searchModel.ar_desart} + '%')
+        </if>
+        <if test="searchModel.ma_desmac != null and searchModel.ma_desmac != ''">
+            and fm.ma_desmac like ('%'+ #{searchModel.ma_desmac} + '%')
+        </if>
+        ) t
+    </select>
+
+    <!--
+        //工艺备注
+    -->
+    <select id="artRemark" parameterType="Integer" resultType="String">
+        SELECT cp_attribute FROM Lavori WHERE la_id=#{laId}
+    </select>
+    <!--
+        //零件备注
+    -->
+    <select id="partRemark" parameterType="Integer" resultType="String">
+        SELECT c.beizhu  FROM Lavori a
+        INNER JOIN OrdiniDiLavoro b ON a.ol_codice = b.ol_codice
+        INNER JOIN dbo.RigheCommessa c ON c.rc_id = b.rc_id
+        WHERE a.la_id =#{laId}
+    </select>
+    <!--//工艺路线-->
+    <select id="artBus" parameterType="String" resultType="String">
+        SELECT TOP 100 la.la_codseq+op.op_desope craft FROM Lavori la
+		INNER JOIN OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+		INNER JOIN RigheCommessa rc ON ol.rc_id = rc.rc_id
+		LEFT JOIN Operazioni op ON la.op_codice = op.op_codice
+		WHERE la.ol_codice=#{ol_codice} ORDER BY CAST(la_codseq AS FLOAT ) ASC
+    </select>
+    <!--//派工备注-->
+    <select id="delegateRemark" parameterType="Integer" resultType="String">
+        SELECT a.bz  FROM Lavori a   WHERE a.la_id = #{laId}
+    </select>
+    <!--//显示界面-->
+    <!--//1,查询dbo.Reparti  re_codrep 部门-->
+    <select id="getdepartment" parameterType="String" resultType="String">
+        SELECT   re.re_codrep
+        FROM     FDipendenti a
+        INNER JOIN Reparti re ON a.re_codice = re.re_codice
+        WHERE    a.di_coddip = #{userName}
+    </select>
+    <!--//2,查询分类等级-->
+    <select id="getLevel" parameterType="String" resultType="Integer">
+        SELECT   re.deptlevel
+        FROM     FDipendenti a
+        INNER JOIN Reparti re ON a.re_codice = re.re_codice
+        WHERE    a.di_coddip =  #{userName}
+    </select>
+    <!--//3,查父部门-->
+    <select id="getParentDeperment5" parameterType="String" resultType="String">
+        SELECT   parent_re_codrep
+        FROM    Reparti
+        WHERE   re_codrep IN(SELECT   parent_re_codrep
+        FROM     Reparti
+        WHERE    re_codrep = #{department} )
+    </select>
+    <select id="getParentDeperment4" parameterType="String" resultType="String">
+       SELECT   parent_re_codrep
+        FROM    Reparti
+        WHERE    re_codrep = #{department}
+    </select>
+    <select id="totalInfo" resultType="Map">
+       SELECT DISTINCT
+                la.la_id ,
+                sczb.ID Sczb_Dj_id ,
+                la.ol_codice ,
+                sczb.MoveMan ,
+                ols.os_id ,
+                ols.single_No ,
+                kw.ps_desc ,
+                N'第'+CAST(ols.orderno AS NVARCHAR(10))+ N'件' order_no ,
+        CASE WHEN (sczb.ID =''
+        OR sczb.ID IS NULL )
+        THEN N'否'
+        ELSE N'是'
+        END is_check ,
+        CASE
+         WHEN zy.real_demandtime IS NULL THEN N'待呼叫'
+         WHEN zy.Tr_status ='0'THEN N'已呼叫'
+        WHEN zy.Tr_status ='5'THEN N'配送中'
+        WHEN zy.Tr_status ='10'THEN N'已完成'
+        WHEN zy.Tr_status ='7'THEN N'已暂停'
+        else N'其他'
+        END AS Tr_status
+        FROM    dbo.Lavori la
+        INNER JOIN dbo.OL_Single ols ON la.ol_codice = ols.ol_codice
+        LEFT JOIN dbo.Sczb_Dj sczb ON ols.os_id = sczb.os_id
+        AND sczb.la_id = la.la_id
+        LEFT JOIN(SELECT  crk.erp_code ,
+        SUM(CASE WHEN crk.ws_status = 1 THEN qty
+        WHEN crk.ws_status = 2 THEN-qty
+        ELSE 0
+        END) sl ,kw.ps_desc
+        FROM    dbo.Ware_Storage crk
+        LEFT JOIN dbo.WareHouseLocation_Config kw ON kw.ps_name = crk.ps_name
+        WHERE   crk.department = #{param1}
+        GROUP BY crk.erp_code ,
+        kw.ps_desc
+        ) kw ON kw.ERP_Code = ols.single_No
+        AND kw.sl > 0
+        LEFT JOIN dbo.la_transport zy ON zy.La_id = la.la_id
+        WHERE   la.la_id = #{param2}
+        ORDER BY ols.os_id
+
+    </select>
+
+    <!--校验员工-->
+    <select id="getEmployee" parameterType="Integer" resultType="String">
+        SELECT di_nomina FROM FDipendenti fd
+        INNER JOIN Reparti rp ON rp.re_codice=fd.re_codice
+        WHERE(fd.mn_codice=N'转运工'or fd.mn_codice=N'计调员'or fd.mn_codice=N'库管员')
+        AND rp.parent_re_codrep=(SELECT departmentNo FROM Lavori WHERE la_Id= #{laId})
+    </select>
+
+    <!--//验证条码-->
+    <select id="getERP" parameterType="String" resultType="com.example.demo.station.entity.ERPCode">
+         SELECT M_No,M_Num,ar_codice,ERP_Code,qty,ol_codice,Co_codice FROM ERP_Code WHERE ERP_Code= #{ERP_Code}
+     </select>
+
+
+    <!--校验批量条码2-->
+    <select id="barCodeIsTrueB2" parameterType="String" resultType="String">
+    SELECT ol_codice FROM dbo.OL_Single WHERE single_No=#{ERP_CodeP}
+    </select>
+
+    <!--//保存按钮
+    //1,查询ol_codice-->
+    <select id="getOlCodice" parameterType="Integer" resultType="String">
+        SELECT TOP 1
+                ol_codice
+        FROM    dbo.Lavori
+        WHERE   la_id =  #{laId}
+    </select>
+    <!--//所有的单件数量-->
+    <select id="getOlCodiceCount" parameterType="String" resultType="Integer">
+         SELECT   COUNT(*)
+        FROM    dbo.OL_Single
+        WHERE   ol_codice = #{ol_codice}
+    </select>
+    <!--//&#45;&#45;该工序生产准备好的单件数量-->
+    <select id="getReadyCount" resultType="Integer">
+        SELECT   COUNT(*)
+        FROM    Sczb_Dj
+        WHERE   la_id = #{param1}
+                AND ol_codice = #{param2}
+    </select>
+    <!--//修改Sczb_Dj_ready-->
+    <update id="upSD" parameterType="Integer">
+         UPDATE  Lavori
+                SET     Sczb_Dj_ready = 1
+                WHERE   la_id =  #{laId}
+    </update>
+    <update id="upSQ" parameterType="Integer">
+         UPDATE  dbo.Lavori
+                SET     Sczb_Qt_ready = 1
+                WHERE   la_id =  #{laId}
+    </update>
+    <!-- //修改Sczb_Dj_ready-->
+    <update id="upSD1" parameterType="Integer">
+         UPDATE  Lavori
+                SET     Sczb_Dj_ready = 0
+                WHERE   la_id =  #{laId}
+    </update>
+    <update id="upSQ1" parameterType="Integer">
+         UPDATE  dbo.Lavori
+                SET     Sczb_Qt_ready = 0
+                WHERE   la_id =  #{laId}
+    </update>
+
+
+    <!--//字段is_checkis_check == "否" 判断是否在库房：搜索有数据表示在库房-->
+    <select id="getWareLibKW" parameterType="String" resultType="com.example.demo.station.entity.WareLibKW">
+        SELECT TOP 1
+        ss.qty ,
+        ss.ps_name
+        FROM(SELECT SUM(CASE WHEN kcmx.ws_status = 1 THEN kcmx.qty
+        ELSE-kcmx.qty
+        END) qty ,
+                            kw.ps_name
+        FROM      dbo.Ware_Lib_KW kw
+        INNER JOIN dbo.Ware_Storage kcmx ON kw.ar_codice = kcmx.ar_codice
+        AND kw.Co_codice = kcmx.Co_codice
+        AND kw.ps_name = kcmx.ps_name
+        AND kw.wh_Id = kcmx.wh_Id
+        INNER JOIN dbo.ERP_Code code ON kw.ar_codice = code.M_Num
+        AND code.ERP_Code = kcmx.ERP_Code
+        WHERE     kw.qty != 0
+        AND kw.wh_Id = 11
+        AND kcmx.ERP_Code =#{ERP_Code}
+        GROUP BY  kw.ps_name
+        ) ss
+        WHERE   ss.qty != 0
+    </select>
+
+
+    <!-- 出库
+     查询库位编码ps_name ，状态（出库/入库/申请退料/已退料）ws_status ，qty数量-->
+    <select id="getPsName" parameterType="String" resultType="com.example.demo.station.entity.WareLibKW">
+       SELECT row_number() OVER (order by ps_name) as id, t.*  FROM ( SELECT DISTINCT kw.ps_name ,
+        SUM ( CASE WHEN kcmx.ws_status = 1 THEN kcmx.qty ELSE - kcmx.qty END ) qty
+        FROM
+            AND code.ERP_Code = kcmx.ERP_Code
+        WHERE
+            kw.qty != 0
+            Ware_Lib_KW kw
+            INNER JOIN Ware_Storage kcmx ON kw.ar_codice = kcmx.ar_codice
+            AND kw.Co_codice = kcmx.Co_codice
+            AND kw.ps_name = kcmx.ps_name
+            AND kw.wh_Id = kcmx.wh_Id
+            AND kw.department = kcmx.department
+            INNER JOIN ERP_Code code ON kw.ar_codice = code.M_Num
+            AND kw.wh_Id = 11
+            AND kcmx.ERP_Code = #{ERP_Code} GROUP BY kw.ps_name) t
+    </select>
+
+
+    <!--//查询库位编码和状态库位-->
+    <select id="getPsNameAanS" parameterType="String" resultType="com.example.demo.station.entity.WareStorage">
+        SELECT TOP 1  ws_status , ps_name
+        FROM    Ware_Storage
+        WHERE   ERP_Code = #{ERP_Code}
+                AND department = #{department}
+                AND wh_Id = N'11'
+        ORDER BY Create_date DESC
+    </select>
+
+    <!--修改控制出库数量-->
+    <select id="getQty" parameterType="String" resultType="Float">
+        SELECT   kw.qty
+               FROM     Ware_Lib_KW kw
+               WHERE    ar_codice = ( SELECT    M_Num
+                                      FROM      ERP_Code
+                                      WHERE     ERP_Code = #{ERP_Code}
+                                    )
+                        AND department = #{department}
+                        AND wh_Id = N'11'
+                        AND ps_name = #{ps_name}
+    </select>
+
+    <!--查询总数-->
+    <select id="getWareLibraryCount" parameterType="String" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   Ware_Library
+             WHERE  ar_codice = #{mNum}
+                    AND wh_Id = N'11'
+                    AND department = #{department}
+    </select>
+
+
+    <!--获取库位编码-->
+    <select id="getPN" parameterType="Integer" resultType="String">
+         SELECT    ps_name
+                                  FROM      WareHouseLocation_Config
+                                  WHERE     ps_Note = ( SELECT
+                                                              ma_codice
+                                                        FROM  Lavori
+                                                        WHERE la_id = #{laId})
+    </select>
+    <!--//库位验证-->
+    <select id="getR" parameterType="String" resultType="Integer">
+         SELECT  count(1)
+                        FROM    dbo.WareHouseLocation_Config
+                        WHERE   ps_name = #{ps_name2}
+                                AND WH_id = '11'
+    </select>
+    <!--//员工验证-->
+    <select id="getU" parameterType="String" resultType="Integer">
+        SELECT  count(1)
+                        FROM    dbo.FDipendenti
+                        WHERE   di_coddip = #{userName}
+    </select>
+    <!--//erp验证1-->
+    <select id="getE1" parameterType="String" resultType="Integer">
+        SELECT  count(1)
+                        FROM    dbo.FDipendenti
+                        WHERE   di_coddip = #{ERP_Code}
+    </select>
+    <!-- //erp验证2-->
+    <select id="getE2" parameterType="String" resultType="Integer">
+        SELECT  count(1)
+                        FROM    dbo.FDipendenti
+                        WHERE   di_coddip = #{ERP_Code}
+    </select>
+    <!--// 查询部门表-->
+    <select id="getPart" parameterType="String" resultType="com.example.demo.station.entity.Reparti">
+        	 SELECT   re.re_codrep  ,re.deptlevel
+                           FROM     Reparti re
+                                    INNER JOIN  FDipendenti a ON a.re_codice = re.re_codice
+                           WHERE    a.di_coddip = #{userName}
+    </select>
+    <!--//查询状态总和-->
+    <select id="getStatusTotal" parameterType="String" resultType="Integer">
+         SELECT SUM(CASE WHEN ws_status = 1 THEN 1
+                                 WHEN ws_status = 2 THEN -1
+                            END)
+                 FROM   Ware_Storage
+                 WHERE  ERP_Code = #{ERP_Code}
+                        AND department = #{department}
+                        AND wh_Id = N'11'
+                 GROUP BY ERP_Code
+    </select>
+    <!--//复查状态-->
+    <select id="getStatus2" parameterType="String" resultType="Integer">
+         SELECT TOP 1
+                    ws_status
+             FROM   Ware_Storage
+             WHERE  ERP_Code = #{ERP_Code}
+                    AND department = #{department}
+                    AND wh_Id = N'11'
+             ORDER BY Create_date DESC
+    </select>
+    <!--zzx复查库位-->
+    <!--<select id="getStatus2" parameterType="String" resultType="String">-->
+    <!--SELECT kc.ps_name-->
+    <!--FROM   ( SELECT    SUM(CASE WHEN kw.ws_status = 1-->
+    <!--THEN qty-->
+    <!--WHEN kw.ws_status = 2-->
+    <!--THEN -qty-->
+    <!--ELSE 0-->
+    <!--END) sl ,-->
+    <!--ps_name-->
+    <!--FROM      dbo.Ware_Storage kw-->
+    <!--WHERE     kw.ERP_Code = #{ERP_Code}-->
+    <!--GROUP BY  ps_name-->
+    <!--) kc-->
+    <!--WHERE  kc.sl > 0-->
+    <!--</select>-->
+    <!--//查出库数量-->
+    <select id="getQTY" parameterType="String" resultType="Float">
+        SELECT   Ware_Lib_KW.qty
+               FROM     Ware_Lib_KW
+               WHERE    ar_codice = ( SELECT    M_Num
+                                      FROM      ERP_Code
+                                      WHERE     ERP_Code = #{ERP_Code}
+                                    )
+                        AND department = #{department}
+                        AND wh_Id = 11
+                        AND ps_name = #{pSname}
+    </select>
+    <!--//查询Ware_Library的qty-->
+    <select id="getQTY2" parameterType="String" resultType="float">
+         SELECT qty
+                         FROM   dbo.Ware_Library
+                         WHERE  ar_codice = #{mNum}
+                                AND wh_Id = N'11'
+                                AND department = #{department}
+    </select>
+
+
+    <!--查询表-->
+    <select id="getOLSingle" parameterType="String" resultType="com.example.demo.station.entity.OLSingle">
+        SELECT  os_id ,
+                ol_codice
+        FROM    OL_Single
+        WHERE   single_No = #{ERP_Code}
+    </select>
+    <!--查询表-->
+    <select id="getLavori" parameterType="Integer" resultType="com.example.demo.station.entity.Lavori">
+        SELECT TOP 1
+                                    ol_codice
+                            FROM    dbo.Lavori
+                            WHERE   la_id = #{laId}
+    </select>
+    <select id="getSDCount" resultType="Integer">
+        SELECT COUNT(*)
+                     FROM   dbo.Sczb_Dj
+                     WHERE  la_id = #{param1}
+                            AND os_id = #{param2}
+                            AND single_No = #{param3}
+    </select>
+
+    <!--//添加Sczb_Dj数据-->
+    <insert id="insertSczbDj" parameterType="com.example.demo.station.entity.SczbDj">
+          INSERT  INTO dbo.Sczb_Dj
+                                ( ol_codice ,
+                                  la_id ,
+                                  os_id ,
+                                  single_No ,
+                                  MoveMan ,
+                                  createtime
+                                )
+                        VALUES  ( #{sczbDj.olCodice} ,
+                                  #{sczbDj.laId} ,
+                                  #{sczbDj.osId} ,
+                                  #{sczbDj.singleNo} ,
+                                  #{sczbDj.MoveMan} ,
+                                  #{sczbDj.createtime}
+                                )
+    </insert>
+    <!--//修改Sczb_Dj-->
+    <update id="upSczbDj" parameterType="com.example.demo.station.entity.SczbDj">
+           UPDATE  Sczb_Dj
+                        SET     MoveMan =  #{SczbDj.Man_Code}
+                        WHERE   la_id = #{SczbDj.laid}
+                                AND os_id =  #{SczbDj.osid}
+                                AND single_No =  #{SczbDj.ERP_Code}
+    </update>
+    <!--//所有需要零件齐套的数量-->
+    <select id="selectCount1" parameterType="Integer" resultType="Integer">
+        SELECT   COUNT(*)
+            FROM    ( SELECT DISTINCT
+                                bom.id
+                      FROM      LA_DistintaBase bom
+                                INNER JOIN dbo.Lavori la ON bom.La_id = la.la_id
+                                INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                                INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+                                INNER JOIN dbo.RigheCommessa rc2 ON bom.ar_udm2 = rc2.ar_udm2
+                                                              AND rc.rc_cocodice = rc2.rc_cocodice
+                                                              AND rc2.bom_url LIKE rc.bom_url
+                                                              + '%'
+                                INNER JOIN dbo.OrdiniDiLavoro ol2 ON ol2.rc_id = rc2.rc_id
+                                INNER JOIN dbo.OL_Single os ON os.ol_codice = ol2.ol_codice
+                      WHERE     la.la_id = #{laId}
+                    ) ss
+    </select>
+
+    <!--已经零件齐套的数量-->
+    <select id="selectCount2" parameterType="Integer" resultType="Integer">
+        SELECT   COUNT(*)
+            FROM    ( SELECT DISTINCT
+                                bom.id
+                      FROM      LA_DistintaBase bom
+                                INNER JOIN Lavori la ON bom.La_id = la.la_id
+                                INNER JOIN OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                                INNER JOIN RigheCommessa rc ON ol.rc_id = rc.rc_id
+                                INNER JOIN RigheCommessa rc2 ON bom.ar_udm2 = rc2.ar_udm2
+                                                              AND rc.rc_cocodice = rc2.rc_cocodice
+                                                              AND rc2.bom_url LIKE rc.bom_url
+                                                              + '%'
+                                INNER JOIN OrdiniDiLavoro ol2 ON ol2.rc_id = rc2.rc_id
+                                INNER JOIN OL_Single os ON os.ol_codice = ol2.ol_codice
+                                INNER JOIN Sczb_Lj lj ON lj.la_id = la.la_id
+                                                             AND lj.os_id = os.os_id
+                      WHERE     la.la_id = #{laId}
+                    ) sm
+    </select>
+    <!--修改Sczb_Qt_ready-->
+    <update id="upLavori1" parameterType="Integer">
+         UPDATE  dbo.Lavori
+                    SET     Sczb_Qt_ready = 1
+                    WHERE   la_id = #{laId}
+    </update>
+    <!--修改Sczb_Qt_ready-->
+    <update id="upLavori2" parameterType="Integer">
+         UPDATE  dbo.Lavori
+                    SET     Sczb_Qt_ready = 0
+                    WHERE   la_id = #{laId}
+    </update>
+
+    <!--//电子跟道卡：-->
+    <select id="getPici" parameterType="String" resultType="String">
+       SELECT  ISNULL(pici,'')
+                     FROM   dbo.ERP_Code
+                     WHERE  ERP_Code = ( SELECT  ERP_Code
+                                         FROM   dbo.OL_Single
+                                         WHERE  single_No = #{single_No})
+
+
+    </select>
+    <select id="getPociAll" resultType="Map">
+        SELECT  os.single_No ,
+            ( SELECT TOP 1
+                        tt.ps_desc
+              FROM      ( SELECT    SUM(CASE WHEN crk.ws_status = 1 THEN qty
+                                             WHEN crk.ws_status = 2 THEN -qty
+                                             ELSE 0
+                                        END) sl ,
+                                    kw.ps_desc
+                          FROM      dbo.Ware_Storage crk
+                                    LEFT JOIN dbo.WareHouseLocation_Config kw ON kw.ps_name = crk.ps_name
+                          WHERE     crk.ERP_Code =  #{single_No}
+
+                          GROUP BY  kw.ps_desc
+                        ) tt
+              WHERE     tt.sl > 0
+            ) ps_name ,
+            ISNULL(fc.co_descom, '') projectNo ,
+            ISNULL(er.ar_desart, '') projectName ,
+            ISNULL(er.rc_arcodice, '') ar_codice ,
+            ISNULL(rc1.rc_arcodice, '') ar_codice1 ,
+            ISNULL(#{pici}, '') BatchNo ,
+            CAST(ISNULL(er.rc_qta, '0') AS INT) rc_qta ,
+            ISNULL(dep.re_desrep, '') + '		' + N'产品零件跟道卡' Dept_name ,
+            CASE WHEN fc.JP_MP_status = 0 THEN N'军品'
+                 ELSE N'民品'
+            END Is_Mp ,
+            ISNULL(fd.di_nomina, '') Distapcher ,
+            ISNULL(os.ol_codice, '') lotno ,
+            CASE WHEN rc1.Weigh = 4 THEN N'一般件'
+                 WHEN rc1.Weigh = 3 THEN N'主要件'
+                 WHEN rc1.Weigh = 1 THEN N'关键件'
+                 WHEN rc1.Weigh = 2 THEN N'重要件'
+                 ELSE N'其它'
+            END Weigh ,
+            CASE WHEN ol.ol_qta > 3 THEN N'≥件报首检'
+                 ELSE N''
+            END ZY1 ,
+            CASE WHEN rc1.BoatCheck_State = 'null' THEN ''
+                 ELSE rc1.BoatCheck_State
+            END ZY2
+        FROM    dbo.OL_Single os
+            INNER JOIN dbo.OrdiniDiLavoro ol ON os.ol_codice = ol.ol_codice
+            INNER JOIN ( SELECT SUBSTRING(bom_order, 1, LEN(bom_order) - 3) fbom ,
+                                *
+                         FROM   dbo.RigheCommessa
+                       ) er ON ol.rc_id = er.rc_id
+            LEFT JOIN dbo.RigheCommessa rc1 ON rc1.rc_cocodice = er.rc_cocodice
+                                               AND rc1.bom_order = er.fbom
+            INNER JOIN dbo.FCommesse fc ON er.rc_cocodice = fc.co_codice
+            LEFT JOIN dbo.Reparti dep ON er.Dept_name = dep.re_codrep
+            LEFT JOIN dbo.FDipendenti fd ON er.Distapcher = fd.di_coddip
+          WHERE   os.single_No = #{single_No}
+    </select>
+
+    <select id="getPociAll1" parameterType="String" resultType="Map">
+         SELECT top 1
+            ec.ERP_Code ,
+            ISNULL(bom.ar_udm2, '') gy_wz_No ,
+            ISNULL(bom.ar_desart, '') ar_Name ,
+            CASE WHEN bom.bom_CLPH = 'NULL'
+                      OR bom.bom_CLPH = ' ' THEN '/'
+                 ELSE ISNULL(bom.bom_CLPH, '')
+            END gy_cl_No ,
+            CASE WHEN bom.Material_Spec = 'NULL' THEN '/'
+                 ELSE ISNULL(bom.Material_Spec, '')
+            END gy_cl_spec ,
+            ISNULL(bom.Material_size, '') gy_xL_spec ,
+            ISNULL(ll.replaceName, '') wd_wz_bh ,
+            ISNULL(ll.replace_ar_desart, '') wd_wz_mc ,
+            ISNULL(ll.replace_CLPH, '') wd_cl_ph ,
+            ISNULL(ll.replace_material_Spec, '') wd_cl_gg ,
+            ISNULL(fd.di_nomina, '') shr ,
+            ISNULL(fd1.di_nomina, '') jyr ,
+            ISNULL(ll.jyTime, '') jyTime
+    FROM    dbo.ERP_Code ec
+            INNER JOIN dbo.Lavori la ON ec.ol_codice = la.ol_codice
+            INNER JOIN dbo.LA_DistintaBase bom ON la.la_id = bom.La_id
+            LEFT JOIN dbo.Picking_List ll ON ll.lb_ID = bom.id
+            LEFT JOIN dbo.FDipendenti fd ON ll.picking_SHR = fd.di_coddip
+            LEFT JOIN dbo.FDipendenti fd1 ON ll.jyr = fd1.di_coddip
+    WHERE   ec.ERP_Code = #{single_No}
+		order by bom.ar_udm2
+
+    </select>
+
+    <!-- //工序表
+     //查询集合-->
+    <select id="getList1" resultType="Map">
+        SELECT
+                        la.la_id ,
+                        CASE WHEN la.la_status = 5 THEN N'未计划'
+                        WHEN la.la_status = 10 THEN N'已计划'
+                        WHEN la.la_status = 15 THEN N'已派工'
+                        WHEN la.la_status = 20 THEN N'已领取'
+                        WHEN la.la_status = 23 THEN N'暂停'
+                        WHEN la.la_status = 25 THEN N'加工开始'
+                        WHEN la.la_status = 30 THEN N'提交首检'
+                        WHEN la.la_status = 35 THEN N'首检不通过'
+                        WHEN la.la_status = 40 THEN N'首检通过'
+                        WHEN la.la_status = 45 THEN N'提交专检'
+                        WHEN la.la_status = 50 THEN N'任务完成'
+                        ELSE N'其它'
+                        END AS la_status ,
+                        la.la_status as la_statuss,
+                        la.la_codseq ,
+                        op.op_desope ,
+                        CASE WHEN la.cp_attribute = 'null'
+                                  AND la.la_status = '50' THEN '/'
+                             WHEN la.cp_attribute = 'null' THEN ''
+                             ELSE la.cp_attribute
+                        END cp_attribute ,
+                        CASE WHEN la.bz = 'null' THEN '/'
+                             ELSE ISNULL(la.bz, '')
+                        END bz ,
+                        '1' ,
+                        fo.create_by + '/'
+                        + CAST(( CAST(la.Fact_end AS DATE) ) AS CHAR(50)) forceman
+                FROM    dbo.OL_Single os
+                        INNER JOIN dbo.Lavori la ON os.ol_codice = la.ol_codice
+                        INNER JOIN dbo.Operazioni op ON la.op_codice = op.op_codice
+                        INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                        INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+                        LEFT JOIN dbo.FDipendenti fd ON rc.Distapcher = fd.di_coddip
+                        LEFT JOIN dbo.la_force_end FO ON FO.la_id = la.la_id
+                WHERE   single_No = #{single_No}
+                        AND la.cp_flag = N'工序'
+                         ORDER BY CAST(la_codseq AS INT)
+    </select>
+
+    <!--//查询@os_id-->
+    <select id="getOsId" parameterType="String" resultType="Integer">
+        SELECT   os_id
+                       FROM     OL_Single
+                       WHERE    single_No = #{single_No}
+    </select>
+
+    <!--//查询@operator_2-->
+    <select id="getOperator2" parameterType="Integer" resultType="String">
+        SELECT  fd2.di_nomina
+                                    FROM    dbo.Lavori a
+                                            LEFT JOIN dbo.FDipendenti fd2 ON a.receive_Man = fd2.di_coddip
+                                    WHERE   a.la_id = #{laId}
+    </select>
+
+    <!--//查询countc_status-->
+    <select id="getCountState" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(DISTINCT c.c_status)
+                     FROM   Lavori a ( NOLOCK )
+                            LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = a.la_id
+                            INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = a.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                              )
+                            LEFT  JOIN dbo.CheckResult c ( NOLOCK ) ON c.lp_Id = lp.ID
+                     WHERE  a.la_id = #{laId}
+                            AND os_Id = #{osId}
+    </select>
+
+    <!--//查询c_status-->
+    <select id="getCstatus" parameterType="Integer" resultType="String">
+        SELECT TOP 1
+                                    c.c_status
+                          FROM      Lavori a ( NOLOCK )
+                                    LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = a.la_id
+                                    INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = a.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                              )
+                                    LEFT  JOIN dbo.CheckResult c ( NOLOCK ) ON c.lp_Id = lp.ID
+                          WHERE    a.la_id = #{laId}
+                            AND os_Id = #{osId}
+                          ORDER BY  c_status
+    </select>
+
+    <!--//查询数据是否存在-->
+    <select id="getCountZize1" parameterType="Integer" resultType="Integer">
+         SELECT  COUNT(1)
+                                FROM    Lavori a ( NOLOCK )
+                                        LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = a.la_id
+                                        INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = a.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                              )
+                                        LEFT  JOIN dbo.CheckResult c ( NOLOCK ) ON c.lp_Id = lp.ID
+                                WHERE  a.la_id = #{laId}
+                            AND os_Id = #{osId}
+                                        AND c_status = N'不合格'
+    </select>
+
+    <!--//查询@CJ_User-->
+    <select id="getCJUser" parameterType="Integer" resultType="String">
+        SELECT DISTINCT TOP 1
+                                        fd.di_nomina
+                                 FROM   dbo.Lavori a
+                                        LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = a.la_id
+                                        INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = a.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                              )
+                                        LEFT  JOIN dbo.CheckResult c ( NOLOCK ) ON c.lp_Id = lp.ID
+                                        LEFT JOIN dbo.FDipendenti fd ON c.c_emp = fd.di_coddip
+                                 WHERE  a.la_id = #{laId}
+                            AND os_Id = #{osId}
+    </select>
+
+    <!--//日期@CJ_date-->
+    <select id="getDate" parameterType="Integer" resultType="String">
+        SELECT  MAX(c_date)
+                                 FROM   dbo.Lavori a
+                                        LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = a.la_id
+                                        INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = a.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                              )
+                                        LEFT  JOIN dbo.CheckResult c ( NOLOCK ) ON c.lp_Id = lp.ID
+                                 WHERE a.la_id = #{laId}
+                            AND os_Id = #{osId}
+    </select>
+
+    <!--//查询表-->
+    <select id="getMap" parameterType="Integer" resultType="Map">
+        SELECT  *
+                                FROM    Lavori a ( NOLOCK )
+                                        LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = a.la_id
+                                        INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = a.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                              )
+                                        LEFT  JOIN dbo.CheckResult c ( NOLOCK ) ON c.lp_Id = lp.ID
+                                WHERE   a.la_id = #{laId}
+                            AND os_Id = #{osId}
+    </select>
+    <!--//查詢數量Out_factory-->
+    <select id="getOutCount" resultType="Integer">
+        SELECT COUNT(Out_factory)
+                     FROM   dbo.LA_NWX
+                     WHERE  la_id =  #{laId}
+    </select>
+    <!--//O查詢ut_factory-->
+    <select id="getO" resultType="String">
+        SELECT Out_factory
+                                             FROM   dbo.LA_NWX
+                                             WHERE  la_id =  #{laId}
+    </select>
+
+    <!-- //检查结果-->
+    <select id="getReshlt" resultType="Map">
+        SELECT  DISTINCT
+            CASE WHEN OS.os_id = c.os_id THEN c.single_No
+                 ELSE OS.single_No
+            END single_No ,  --单件号
+            CAST(pa.la_codseq AS FLOAT) gbh ,
+            ISNULL(pa.la_codseq, '/') step_seq , --工步号
+            ISNULL(OP1.op_desope, '/') op_desope ,--工步
+            ISNULL(FM.ma_desmac, '/') ma_desmac , --设备
+            lp.num la_seq , --序号
+            lp.JY_Info ,--检验要求
+            CASE WHEN ( cr.cs_dclz IS NULL
+                        OR cr.cs_dclz = ' '
+                      )
+                      AND lp.SFTG = 1 THEN cs_Info
+                 WHEN ( cr.cs_dclz IS NULL
+                        OR cr.cs_dclz = ' '
+                      )
+                      AND lp.SFTG = 0
+                      AND cs_Info IS  NULL THEN cs_status
+                 WHEN ( cr.cs_dclz IS NULL
+                        OR cr.cs_dclz = ' '
+                      )
+                      AND cs_Info IS NOT NULL THEN cs_Info
+                 WHEN cr.cs_dclz IS NOT NULL
+                      AND lp.SFTG = 1 THEN cs_dclz
+                 ELSE cs_Result
+            END cs_status ,  --自检值
+            cs_status cs_result ,  --自检结果
+            CASE WHEN ( cr.c_dclz IS NULL
+                        OR cr.c_dclz = ' '
+                      )
+                      AND lp.SFTG = 1 THEN c_Info
+                 WHEN ( cr.c_dclz IS NULL
+                        OR cr.c_dclz = ' '
+                      )
+                      AND lp.SFTG = 0
+                      AND c_Info IS NULL THEN c_status
+                 WHEN ( cr.c_dclz IS NULL
+                        OR cr.c_dclz = ' '
+                      )
+                      AND lp.SFTG = 0
+                      AND c_Info IS NOT  NULL THEN c_Info
+                 WHEN cr.c_dclz IS NOT NULL
+                      AND lp.SFTG = 1 THEN c_dclz
+                 ELSE c_Result
+            END c_status , --专检值
+            c_status c_result   --专检结果
+    FROM    Lavori la ( NOLOCK )
+            LEFT JOIN Lavori pa ( NOLOCK ) ON pa.parent_la_codseq = la.la_id
+                                              AND ( SELECT  COUNT(*)
+                                                    FROM    dbo.LA_Part_Op_Info
+                                                    WHERE   La_id IN (
+                                                            SELECT
+                                                              la_id
+                                                            FROM
+                                                              dbo.Lavori
+                                                            WHERE
+                                                              parent_la_codseq = #{laId} )
+                                                  ) > 0  --工步(不显示工步下无检验的工步)
+            LEFT JOIN dbo.FMacchine FM ( NOLOCK ) ON La.ma_codice = FM.ma_codice
+                                                     AND tfm_codice = '01'
+            INNER JOIN dbo.OrdiniDiLavoro ol ( NOLOCK ) ON lA.ol_codice = ol.ol_codice
+            INNER JOIN dbo.RigheCommessa RC ( NOLOCK ) ON ol.rc_id = RC.rc_id
+            INNER JOIN dbo.FCommesse FC ( NOLOCK ) ON RC.rc_cocodice = FC.co_codice
+            LEFT JOIN dbo.FArticoli FA ( NOLOCK ) ON RC.rc_arcodice = Fa.ar_codice
+            INNER JOIN dbo.OL_Single OS ( NOLOCK ) ON ol.ol_codice = OS.ol_codice
+            INNER JOIN dbo.LA_Part_Op_Info lp ( NOLOCK ) ON ( lp.La_id = la.la_id
+                                                              OR lp.La_id = pa.la_id
+                                                            )
+            LEFT  JOIN dbo.CheckResult cr ( NOLOCK ) ON OS.os_Id = cr.os_Id
+                                                        AND cr.lp_Id = lp.ID
+            LEFT JOIN dbo.Operazioni OP ( NOLOCK ) ON La.op_codice = OP.op_codice
+            LEFT JOIN dbo.Operazioni OP1 ( NOLOCK ) ON pa.op_codice = OP1.op_codice
+            LEFT JOIN ( SELECT  a.la_id ,
+                                a.os_id ,
+                                b.single_No ,
+                                b.cteateTime
+                        FROM    Write_OSID a
+                                LEFT JOIN ( SELECT  la_id ,
+                                                    N'P'
+                                                    + CAST(MIN(os_id) AS NVARCHAR(50))
+                                                    + '-' + N'P'
+                                                    + CAST(MAX(os_id) AS NVARCHAR(50)) single_No ,
+                                                    MIN(cteateTime) cteateTime
+                                            FROM    dbo.Write_OSID
+                                            GROUP BY la_id
+                                          ) b ON a.la_id = b.la_id
+                      ) c ON la.la_id = c.la_id
+                             AND os.os_id = c.os_id
+            LEFT JOIN ( SELECT  a.la_id ,
+                                a.os_id ,
+                                b.single_No ,
+                                b.cteateTime
+                        FROM    Write_OSID a
+                                LEFT JOIN ( SELECT  la_id ,
+                                                    N'P'
+                                                    + CAST(MIN(os_id) AS NVARCHAR(50))
+                                                    + '-' + N'P'
+                                                    + CAST(MAX(os_id) AS NVARCHAR(50)) single_No ,
+                                                    MAX(cteateTime) cteateTime
+                                            FROM    dbo.Write_OSID
+                                            GROUP BY la_id
+                                          ) b ON a.la_id = b.la_id
+                      ) d ON la.la_id = d.la_id
+                             AND os.os_id = d.os_id
+    WHERE   la.cp_flag = N'工序'
+            AND la.la_id = #{laId}
+            AND OS.single_No = #{single_No}
+    ORDER BY single_No ,
+            gbh , lp.num ASC
+
+    </select>
+
+
+    <!-- //判断是否允许领取
+     //当前工序序号-->
+    <select id="getLac" parameterType="Integer" resultType="Integer">
+        SELECT TOP 1
+                                CONVERT(INT, la_codseq)
+                      FROM      dbo.Lavori
+                      WHERE     la_id = #{laId}
+    </select>
+    <!--//获取当前工序设备名称-->
+    <select id="getName" parameterType="Integer" resultType="Map">
+        SELECT  la.ol_codice ,
+                 la.op_codice ,
+                 ma.ma_desmac
+        FROM    dbo.Lavori la
+                LEFT JOIN dbo.Macchine ma ON la.ma_codice = ma.ma_codice
+        WHERE   la.la_id =  #{laId}
+    </select>
+    <!--//获取上一台设备任务编号-->
+    <select id="getLaIdOld" parameterType="String" resultType="Integer">
+         SELECT     ISNULL(la_id,0)
+        FROM    dbo.FMacchine
+        WHERE   ma_codice =#{maCodice}
+    </select>
+
+    <!--//获取上一台设备任务物料编码-->
+    <select id="getArUdm2" parameterType="Integer" resultType="String">
+         SELECT  rc.ar_udm2
+        FROM    RigheCommessa rc
+                INNER JOIN dbo.OrdiniDiLavoro ol ON rc.rc_id = ol.rc_id
+                INNER JOIN dbo.Lavori la ON ol.ol_codice = la.ol_codice
+        WHERE   la.la_id =  #{laIdOld}
+    </select>
+    <!--//获取新任务物料编码-->
+    <select id="getArUdm3" parameterType="Integer" resultType="String">
+        SELECT   rc.ar_udm2
+        FROM    RigheCommessa rc
+                INNER JOIN OrdiniDiLavoro ol ON rc.rc_id = ol.rc_id
+                INNER JOIN Lavori la ON ol.ol_codice = la.ol_codice
+        WHERE   la.la_id =  #{laId}
+    </select>
+    <!--//查询数量-->
+    <select id="getCount1" resultType="Integer">
+        SELECT COUNT(*)
+        FROM   dbo.Lavori
+        WHERE  ol_codice = #{olCodice}
+        AND CONVERT(INT, la_codseq) <![CDATA[<]]> #{lac}
+        AND cp_flag = N'工序'
+        AND la_status <![CDATA[<]]> 48
+    </select>
+    <select id="getCount2" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+        FROM   dbo.Lavori
+        WHERE  la_id = #{laIdOld}
+        AND la_status <![CDATA[<=]]> 45
+    </select>
+    <!--//查询laidold的状态-->
+    <select id="getStatus" parameterType="Integer" resultType="Integer">
+        select ISNULL((SELECT  la_status FROM  Lavori WHERE   la_id = #{laIdOld}), 0)
+    </select>
+    <!--//查询spc_mark-->
+    <select id="getSpcMark" parameterType="String" resultType="Integer">
+    SELECT   ISNULL(spc_mark,0)
+                                  FROM      dbo.FMacchine
+                                  WHERE     ma_codice = #{maCodice}
+    </select>
+
+
+    <!--/领取/-->
+    <!--//1,判断工号是否停工：-->
+    <select id="getCount3" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori WHERE la_id = #{laId} and LockOut_Flag=0
+    </select>
+
+    <!--/判断【准备】按钮中的单件齐套工作是否完成-->
+    <select id="getCount4" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori WHERE la_id = #{laId} AND Sczb_Dj_ready=1
+    </select>
+    <!--//3,判断任务是否绑定检验组：-->
+    <select id="getCount5" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori WHERE ISNULL(check_group,'')!='' AND la_id= #{laId}
+    </select>
+    <!--//4,判断工序生产配送是否完成：-->
+    <select id="getCount6" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori la INNER JOIN dbo.ps_qt_code ps ON la.la_id=ps.la_id WHERE ps.status IN ('0','1') AND la.la_id= #{laId} AND la.departmentNo = '01600'
+    </select>
+    <!--//5,更新任务信息并调用MMC接口-->
+    <!--//5.1 验证设备信息：-->
+    <select id="getCount7" parameterType="Integer" resultType="Integer">
+        SELECT ma_codice FROM dbo.FMacchine
+        WHERE  ma_codice=(SELECT ma_codice FROM dbo.Lavori WHERE la_id= #{laId})
+        and DATEDIFF(s,created_time,GETDATE())>'10'
+    </select>
+    <!--//5.2 更新任务信息：-->
+    <select id="getLaStatus" parameterType="Integer" resultType="Integer">
+        SELECT la_status FROM dbo.Lavori
+        WHERE la_id =  #{laId}
+    </select>
+    <update id="upLa1">
+        UPDATE dbo.Lavori
+        SET la_status=20,receive_Man= #{userId},receiveDate=GETDATE()
+         WHERE la_id= #{laId}
+
+    </update>
+    <update id="upLa2">
+        UPDATE dbo.OrdiniDiLavoro
+        SET current_OP =#{laId} ,current_Man= #{userId}
+        WHERE ol_codice = ( SELECT ol_codice FROM dbo.Lavori WHERE la_id = #{laId})
+    </update>
+    <update id="upLa3">
+        UPDATE dbo.FMacchine
+        SET la_id= #{laId},current_Man= #{userId}  ,created_time=GETDATE()
+        WHERE ma_codice=(SELECT ma_codice FROM dbo.Lavori WHERE la_id= #{laId})
+    </update>
+
+    <!--/设备任务状态信息-->
+    <select id="getInfo" parameterType="Integer" resultType="Map">
+        SELECT  DISTINCT
+                rc.rc_codice Rc_Codice ,  --订单号
+                CONVERT(INT, la.la_codseq) La_Codseq ,--工序号
+                CONVERT(VARCHAR(100), GETDATE(), 20) State_Time ,
+                la.receive_Man Get_Number , --领工人工号
+                la.la_id La_id ,    --工序任务id
+                ol.ol_codice Ol_codice , --批次号
+                fm.ma_codice , --设备编码
+                CONVERT(VARCHAR(100), la.checkBef_startDate, 20) checkBef_startDate , --自检开始时间
+                CONVERT(VARCHAR(100), la.checkZJ_jyy_startDate, 20) checkZJ_jyy_startDate , --检验员点击专检时间
+                la.good_Qty , --合格数量
+                la.Check_Man --专检人工号
+        FROM    dbo.OrdiniDiLavoro ol --( NOLOCK )    --批次
+                INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id    --订单
+                INNER JOIN dbo.Lavori la ON ol.ol_codice = la.ol_codice  --工序任务
+                INNER JOIN Fmacchine fm ON fm.ma_codice = la.ma_codice   --设备/工具
+        WHERE   la.la_id = #{laId}
+    </select>
+
+    <!--//查询ma_codice-->
+    <select id="getMc" parameterType="Integer" resultType="String">
+          SELECT   ma_codice
+        FROM    dbo.Lavori
+        WHERE   la_id = #{laId}
+
+    </select>
+    <!--//查询gf_id-->
+    <select id="getGf" parameterType="String" resultType="Integer">
+         SELECT  ISNULL(MAX(gf_id),0)
+        FROM    S_GroupShift_Fm
+        WHERE   time_begin IS NOT NULL
+                AND time_end IS NULL
+                AND ma_codice = #{maCodice}
+
+    </select>
+    <!--//查询数量-->
+    <select id="getCount8" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(1)
+             FROM   dbo.S_GroupShift_La_LL
+             WHERE  time_begin IS NOT NULL
+                    AND time_end IS NULL
+                    AND gf_id = #{gfId}
+
+    </select>
+
+    <!--//5.5生成工序单件信息：-->
+    <!--//查询ol_codice-->
+    <select id="selectOlCodice" parameterType="Integer" resultType="String">
+         SELECT   ol_codice
+                           FROM     dbo.Lavori
+                           WHERE    la_id = #{laId}
+
+    </select>
+    <!--//查询数量-->
+    <select id="getCount9" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   dbo.OL_La_Single
+             WHERE  la_Id = #{laId}
+
+    </select>
+    <!--//添加数据-->
+    <insert id="insertInfo2">
+         INSERT  INTO dbo.OL_La_Single
+                        ( os_Id ,
+                          la_Id ,
+                          fb_Id ,
+                          ols_status ,
+                          Is_Flag
+	                  )
+                        SELECT  os_id ,
+                                #{param1} ,
+                                NULL ,
+                                NULL ,
+                                1
+                        FROM    dbo.OL_Single
+                        WHERE   ol_codice = #{param2}
+                                AND is_bad != 1
+
+    </insert>
+    <!--//查询数量-->
+    <select id="getCount10" parameterType="Integer" resultType="Integer">
+      SELECT COUNT(*)
+                     FROM   dbo.Lavori
+                     WHERE  parent_la_codseq = #{laId}
+
+    </select>
+    <!--//添加数据-->
+    <insert id="insertInfo3">
+        INSERT  INTO dbo.OL_La_Single
+                                ( os_Id ,
+                                  la_Id ,
+                                  fb_Id ,
+                                  ols_status ,
+                                  Is_Flag
+	                          )
+                                SELECT  os_id ,
+                                        la.la_id ,
+                                        NULL ,
+                                        NULL ,
+                                        1
+                                FROM    dbo.OL_Single ol
+                                        INNER JOIN dbo.Lavori la ON la.parent_la_codseq = #{param1}
+                                                              AND ol.ol_codice = la.ol_codice
+                                WHERE   ol.ol_codice = #{param2}
+                                        AND ol.is_bad != 1
+
+    </insert>
+
+    <!--//5.6每领取一条往表中插入数据：-->
+    <!--//删除la_id-->
+    <delete id="deleteLaid">
+        DELETE  FROM dbo.MES_MDC_Machine_La_List
+        WHERE
+        la_id IN ( SELECT   la_id
+        FROM     dbo.Lavori
+        WHERE    la_status <![CDATA[<=]]> 15 )
+        and
+        la_id IN ( SELECT   la_id
+        FROM     dbo.Lavori
+        WHERE    la_status >= 45 )
+
+    </delete>
+    <!--//查询@macodice-->
+    <select id="selectMaCodice" parameterType="Integer" resultType="String">
+         SELECT   ma_codice
+        FROM    dbo.Lavori
+        WHERE   la_id = #{laId}
+
+    </select>
+    <!--//查询数量-->
+    <select id="getCount11" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   dbo.MES_MDC_Machine_La_List
+             WHERE  la_id = #{param1}
+                    AND macodice = #{param2}
+
+    </select>
+    <!--//添加数据-->
+    <insert id="insertInfo4">
+  INSERT  INTO dbo.MES_MDC_Machine_La_List
+                        ( macodice, la_id, alterTime )
+                VALUES  ( #{param2}, -- macodice - nvarchar(50)
+                          #{param1}, -- la_id - int
+                          GETDATE()  -- alterTime - datetime
+                          )
+
+    </insert>
+    <!--//修改数据-->
+    <update id="updateMes">
+        UPDATE  dbo.MES_MDC_Machine_La_List
+                SET     alterTime = GETDATE()
+                WHERE   la_id = #{param1}
+                        AND macodice = #{param2}
+
+    </update>
+
+    <!--//判断工号是否停工：-->
+    <select id="getCount12" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori WHERE la_id = #{laId} and LockOut_Flag=0
+    </select>
+
+    <!--更新任务信息：-->
+    <update id="upLaStatus" parameterType="Integer">
+        UPDATE dbo.Lavori SET la_status=25, Fact_start=GETDATE() WHERE la_id= #{laId}
+    </update>
+    <update id="upOrdiniDiLavoro" parameterType="Integer">
+        UPDATE dbo.OrdiniDiLavoro SET fact_start = getdate(),ol_status = 15
+        WHERE ol_codice=(SELECT ol_codice FROM dbo.Lavori  WHERE la_id=#{laId})
+    </update>
+    <!--//5.2更新任务信息-->
+    <select id="getMaCodice" parameterType="Integer" resultType="String">
+         SELECT  ma_codice
+        FROM    dbo.Lavori
+        WHERE   la_id = #{laId}
+    </select>
+    <!-- //查询数量-->
+    <select id="getCount13" parameterType="String" resultType="Integer">
+        SELECT COUNT(1)
+             FROM   dbo.S_GroupShift_Fm
+             WHERE  time_begin IS NOT NULL
+                    AND time_end IS NULL
+                    AND ma_codice = #{maCodice}
+    </select>
+    <!--//查询gf_id-->
+    <select id="getGfId" parameterType="String" resultType="Integer">
+        SELECT   ISNULL(MAX(gf_id),0)
+                FROM    S_GroupShift_Fm
+                WHERE   time_begin IS NOT NULL
+                        AND time_end IS NULL
+                        AND ma_codice = #{maCodice}
+    </select>
+    <!--//查询数量-->
+    <select id="getCount14" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(1)
+                     FROM   dbo.S_GroupShift_La
+                     WHERE  time_begin IS NOT NULL
+                            AND time_end IS NULL
+                            AND gf_id = #{gfId}
+    </select>
+    <!--//添加S_GroupShift_La-->
+    <insert id="insSGroupShiftLa" parameterType="Integer">
+        INSERT  INTO dbo.S_GroupShift_La
+                                ( gf_id ,
+                                  la_id ,
+                                  time_begin_la ,
+                                  time_end_la ,
+                                  time_begin ,
+                                  time_end ,
+                                  time_duration ,
+                                  acquire_hour ,
+                                  di_matrico_begin
+
+                                )
+                        VALUES  ( #{gfId}, -- gf_id - int
+                                  #{laId} , -- la_id - int
+                                  GETDATE() , -- time_begin_la - datetime
+                                  NULL , -- time_end_la - datetime
+                                  GETDATE() , -- time_begin - datetime
+                                  NULL , -- time_end - datetime
+                                  NULL , -- time_duration - int
+                                  NULL , -- acquire_hour - float
+                                  0  -- di_matrico_begin - int
+
+                                )
+    </insert>
+
+    <!--//修改S_GroupShift_La-->
+    <update id="upSGroupShiftLa" parameterType="Integer">
+         UPDATE  dbo.S_GroupShift_La
+                        SET     time_end_la = GETDATE() ,
+                                time_end = GETDATE()
+                        WHERE   gf_id = #{gfId}
+                                AND time_end IS NULL
+                                AND time_begin IS NOT NULL
+    </update>
+    <!--//修改S_GroupShift_La_LL-->
+    <update id="upSGroupShiftLaLL" parameterType="Integer">
+         UPDATE  S_GroupShift_La_LL
+        SET     time_end = GETDATE() ,
+                time_end_la = GETDATE() ,
+                TYPE = 0
+        WHERE   la_id = #{laId}
+                AND time_end IS NULL
+    </update>
+    <!--//添加S_GroupShift_La-->
+    <insert id="insSGroupShiftLa1" parameterType="Integer">
+        INSERT  INTO S_GroupShift_La
+        ( gf_id ,
+        la_id ,
+        time_begin_la ,
+        time_end_la ,
+        time_begin ,
+        time_end ,
+        time_duration ,
+        acquire_hour ,
+        di_matrico_begin
+        )
+        SELECT  gf_id ,
+        la_id ,
+        time_begin_la ,
+        time_end_la ,
+        time_begin ,
+        time_end ,
+        time_duration ,
+        acquire_hour ,
+        di_matrico_begin
+        FROM    S_GroupShift_La_LL
+        WHERE   la_id = #{laId}
+        AND TYPE = 0
+        AND gf_id != ''
+    </insert>
+    <!--//修改S_GroupShift_La_LL-->
+    <update id="upSGroupShiftLaLL1" parameterType="Integer">
+         UPDATE  S_GroupShift_La_LL
+        SET     TYPE = 1
+        WHERE   la_id = #{laId}
+    </update>
+
+
+    <!-- //查询数量-->
+    <select id="getCount15" parameterType="Integer" resultType="Integer">
+          SELECT  COUNT(1)
+        FROM    dbo.OL_Single (NOLOCK) os
+                INNER JOIN dbo.OrdiniDiLavoro ol ON os.ol_codice = ol.ol_codice
+                INNER JOIN dbo.Lavori la ON ol.ol_codice = la.ol_codice
+                INNER JOIN dbo.OL_La_Single a ON os.os_id = a.os_id
+                                                 AND la.la_id = a.la_id
+        WHERE   la.la_id = #{laId}
+    </select>
+    <!--//查询时间，&#45;&#45;已报时间@time2fb_time  &#45;&#45;总时间@time3cp_ra_time  &#45;&#45;定额时间@time1cp_ra_time-->
+    <select id="gettime1" parameterType="Integer" resultType="Float">
+         SELECT  CAST(ISNULL(cp_ra_time, 0) AS FLOAT)
+        FROM    dbo.Lavori
+        WHERE   la_id = #{laId}
+
+    </select>
+
+    <!--查询是否有已报工记录-zm-->
+    <select id="gettime2CNT" parameterType="Integer" resultType="Integer">
+          SELECT   count(1) ct FROM dbo.FeedBack  WHERE la_Id = #{laId}
+    </select>
+
+    <select id="gettime2" parameterType="Integer" resultType="Float">
+          SELECT   CAST(SUM(CAST(ISNULL(fb_time, 0) AS FLOAT)) AS FLOAT)
+        FROM    dbo.FeedBack
+        WHERE   la_Id = #{laId}
+
+
+    </select>
+    <select id="gettime3" parameterType="Integer" resultType="Float">
+         SELECT  ( CAST(cp_ra_time AS FLOAT)
+                           * CAST(la_qntprv AS FLOAT) )
+        FROM    dbo.Lavori
+        WHERE   la_id = #{laId}
+    </select>
+    <select id="getFGTimes" parameterType="Integer" resultType="Integer">
+          SELECT  FG_times
+        FROM    dbo.Lavori
+        WHERE   la_id = #{laId}
+
+    </select>
+
+    <!--//查询报工数据-->
+    <select id="selBG" parameterType="map" resultType="map">
+        SELECT  DISTINCT
+        fc.co_descom ,
+        rc.ar_desart ,
+        os.os_id ,
+        la.la_id ,
+        ol.ol_codice ,
+        os.single_No ,
+        olla.FG_times ,
+        os.orderNo ,
+        ol.ar_codice ,
+        la.la_status ,
+        ck.Check_group_name ,
+        CAST(ol.ol_qta AS INT) ol_qta ,
+        olla.ols_status ols_status ,--提交首检的件
+        fd.di_nomina cs_emp ,
+        #{map.count15} flag ,
+        #{map.v}  sy_time ,
+        #{map.v1} de_time ,
+        #{map.fgTimes} FG_times1 ,
+        0 NoSJ_Flag ,
+        ( SELECT TOP 1
+        CASE WHEN ws_status = 2 THEN NULL
+        ELSE ps_name
+        END
+        FROM      dbo.Ware_Storage
+        WHERE     ERP_Code = os.single_No
+        ORDER BY  Create_date DESC
+        ) ps_name
+        FROM    dbo.OL_Single (NOLOCK) os
+        INNER JOIN dbo.OrdiniDiLavoro ol ON os.ol_codice = ol.ol_codice
+        INNER JOIN dbo.RigheCommessa rc ON rc.rc_id = ol.rc_id
+        INNER JOIN dbo.FCommesse fc ON rc.rc_cocodice = fc.co_codice
+        INNER JOIN dbo.Lavori la ON ol.ol_codice = la.ol_codice
+        LEFT JOIN dbo.CheckGroup ck ON ck.Check_group_ID = la.check_group
+        LEFT JOIN OL_La_Single olla ON olla.la_id = la.la_id
+        AND olla.os_id = os.os_id
+        LEFT JOIN LA_Part_OP_Info g ON g.la_id = la.la_id
+        LEFT JOIN FristCheck f ON f.os_id = os.os_id
+        AND f.lp_id = g.id
+        LEFT JOIN CheckResult c ON os.os_id = c.os_id
+        AND c.lp_id = g.id
+        LEFT JOIN FDipendenti fd ON c.cs_emp = fd.di_coddip
+        WHERE   la.la_id =  #{map.laId}
+        AND ( ( ( ( SELECT  COUNT(1)
+        FROM    dbo.CheckResult cr1
+        INNER JOIN dbo.LA_Part_Op_Info lp ON cr1.lp_Id = lp.ID
+        WHERE   os.os_id = cr1.os_id
+        AND lp.La_id = la.la_id
+        ) > 0 )
+        AND ( c.cr_id != '' )
+        )
+        OR ( (( SELECT    COUNT(1)
+        FROM      dbo.CheckResult cr1
+        INNER JOIN dbo.LA_Part_Op_Info lp ON cr1.lp_Id = lp.ID
+        WHERE     os.os_id = cr1.os_id
+        AND lp.La_id = la.la_id
+        ) = 0) )
+        )ORDER BY os.single_No
+
+    </select>
+
+    <!--//报工工时-->
+    <select id="selGs" parameterType="Integer" resultType="map">
+      SELECT  a.fd_Id ,
+                a.OL_Single_single_No single_No ,
+                ( a.fb_man + fd.di_nomina ) fb_man ,
+                a.fb_time ,
+                a.fb_date
+        FROM    dbo.FeedBack a
+                LEFT JOIN dbo.FDipendenti fd ON fd.di_coddip = a.fb_man
+        WHERE   a.la_Id = #{laId}
+        ORDER BY fd_Id
+
+    </select>
+
+    <!--//&#45;&#45;获取该工序的检验数-->
+    <select id="getCount16" parameterType="Integer" resultType="Integer">
+        SELECT   COUNT(*)
+        FROM    LA_Part_Op_Info
+        WHERE   La_id = #{laId}
+    </select>
+    <!--//&#45;&#45;获取该单件该工序的自检合格数-->
+    <select id="getCount17" parameterType="Integer" resultType="Integer">
+       SELECT   COUNT(*)
+        FROM    dbo.LA_Part_Op_Info a
+                INNER JOIN dbo.Lavori la ON a.La_id = la.la_id
+                INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                LEFT  JOIN OL_Single c ON c.ol_codice = ol.ol_codice
+                LEFT JOIN dbo.CheckResult b ON b.os_Id = c.os_Id
+                                               AND a.ID = b.lp_Id
+                                               AND b.FG_times = #{fg_times}
+        WHERE   a.La_id = #{laId}
+                AND b.cs_status = N'合格'    --自检合格
+        AND c.os_id = #{os_id}
+
+    </select>
+    <!--//&#45;&#45;获取该单件该工序的未自检数-->
+    <select id="getCount18" parameterType="Integer" resultType="Integer">
+          SELECT   COUNT(*)
+        FROM    dbo.LA_Part_Op_Info a
+                INNER JOIN dbo.Lavori la ON a.La_id = la.la_id
+                INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                LEFT  JOIN OL_Single c ON c.ol_codice = ol.ol_codice
+                LEFT JOIN dbo.CheckResult b ON b.os_Id = c.os_Id
+                                               AND a.ID = b.lp_Id
+                                               AND b.FG_times = #{fg_times}
+        WHERE   a.La_id = #{laId}
+                AND b.cs_status IS NULL
+                AND c.os_id = #{os_id}
+
+    </select>
+
+    <!--报工人-->
+    <select id="getMen" parameterType="String" resultType="map">
+      SELECT c.di_coddip,c.di_nomina
+      FROM EquipmentBound AS a
+      LEFT JOIN FMacchine AS b ON a.ma_codice = b.ma_codice
+      LEFT JOIN dbo.FDipendenti AS c ON a.di_coddip = c.di_matrico
+      WHERE a.ma_codice = #{maCodice}
+
+    </select>
+
+    <!--库位下拉框-->
+    <select id="getPSnameSel" parameterType="String" resultType="map">
+        SELECT DISTINCT
+        kwkc.ps_name ,
+        kw.ps_desc ,
+        kwkc.qty
+        FROM    dbo.ERP_Code code
+        LEFT JOIN dbo.Ware_Lib_KW kwkc ON code.M_Num = kwkc.ar_codice
+        LEFT JOIN WareHouseLocation_Config kw ON kwkc.ps_name = kw.ps_name
+        WHERE   kw.department = #{deparment}
+        AND kw.wh_id = 11
+        AND kw.k_type = '1'
+    </select>
+    <!-- //1.5.1获取跨月工时：（下文称为KY_Rtime）-->
+    <select id="getKY" resultType="Integer">
+        SELECT Value FROM dbo.States WHERE TableName='KY_Rtime_Range' AND FieldName='KY_Rtime_Range'
+    </select>
+    <!-- //1.5.2获取工序总工时：总工时= la_qntprv* cp_ra_time（下文称为La_Time）-->
+    <select id="selLaTime" parameterType="Integer" resultType="Integer">
+        SELECT la_qntprv*cp_ra_time a FROM dbo.Lavori WHERE cp_flag =N'工序' AND la_id = #{laId}
+    </select>
+    <!--//1.5.3 判断是否提交了专检：-->
+    <select id="getCount19" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori WHERE cp_flag =N'工序' AND la_status >= '45' AND la_id =#{laId}
+    </select>
+
+    <!-- //框2模糊搜索功能-->
+    <select id="getPSnameSel1" parameterType="String" resultType="map">
+                SELECT DISTINCT
+                kwkc.ps_name ,
+                kw.ps_desc
+                 FROM    dbo.ERP_Code code
+                LEFT JOIN dbo.Ware_Lib_KW kwkc ON code.M_Num = kwkc.ar_codice
+                LEFT JOIN WareHouseLocation_Config kw ON kwkc.ps_name = kw.ps_name
+                WHERE   kw.department = #{deparment}
+                AND kw.wh_id = 11
+                AND kw.k_type = '1'
+                AND kw.ps_desc LIKE  ('%'+ #{psN} + '%')
+        ORDER BY kw.ps_desc
+    </select>
+
+    <insert id="insErrorLog">
+        insert into PUT_STORAGE_LOG (LA_ID,USER_NAME,SINGLE_NO,CREATE_TIME,ERROR_CONTENT)VALUES (#{param1},#{param2},#{param3}，sysdate，#{param4})
+    </insert>
+    <!--//判断库位是否正确-->
+    <select id="getCount20" parameterType="String" resultType="Integer">
+        SELECT  count(1) FROM    dbo.WareHouseLocation_Config
+                        WHERE   ps_name = #{ps_name}
+                                AND WH_id = '11'
+    </select>
+    <!-- //判断人员是否正确-->
+    <select id="getCount21" parameterType="String" resultType="Integer">
+        SELECT count(1)
+                        FROM    dbo.FDipendenti
+                        WHERE   di_coddip = #{userName}
+    </select>
+    <!--//判断半成品条码-->
+    <select id="getCount22" parameterType="String" resultType="Integer">
+      SELECT  count(1)
+                        FROM    dbo.OL_Single
+                        WHERE   single_No = #{ERP_Code}
+    </select>
+    <!--//判断条码-->
+    <select id="getCount23" parameterType="String" resultType="Integer">
+       SELECT  count(1)
+                        FROM    dbo.ERP_Code
+                                LEFT  JOIN dbo.FArticoli ON dbo.ERP_Code.M_No = dbo.FArticoli.ar_codice
+                        WHERE   ERP_Code = #{ERP_Code}
+    </select>
+
+    <!--//查询sum（ws_status）-->
+    <select id="selSumW" parameterType="String" resultType="Integer">
+        SELECT SUM(CASE WHEN ws_status = 1 THEN 1
+                             WHEN ws_status = 2 THEN -1
+                        END)
+             FROM   Ware_Storage
+             WHERE  ERP_Code = #{ERP_Code}
+                    AND department = #{department}
+                    AND wh_Id = 11
+                    AND ( is_rk IS NULL
+                          OR is_rk != 0
+                        )
+             GROUP BY ERP_Code
+    </select>
+    <!--//ws_status-->
+    <select id="selWsStatus" parameterType="String" resultType="Integer">
+       SELECT TOP 1
+                    ws_status
+             FROM   Ware_Storage
+             WHERE  ERP_Code = #{ERP_Code}
+                    AND department = #{department}
+                    AND wh_Id = 11
+                    AND ( is_rk IS NULL
+                          OR is_rk != 0
+                        )
+             ORDER BY Create_date DESC
+    </select>
+    <!--//查询pa_name1-->
+    <select id="selPsName1" parameterType="String" resultType="String">
+          SELECT  kc.ps_name
+                FROM
+                    (SELECT SUM( CASE WHEN kw.ws_status = 1 THEN qty WHEN kw.ws_status = 2 THEN - qty ELSE 0 END ) sl,ps_name
+            FROM dbo.Ware_Storage kw
+            WHERE  kw.ERP_Code = #{ERP_Code} AND ( is_rk IS NULL OR is_rk != 0 )
+            GROUP BY ps_name ) kc
+              WHERE  kc.sl > 0
+    </select>
+    <!--//查询出库数量qty-->
+    <select id="selQty" parameterType="String" resultType="Integer">
+
+      SELECT
+			Ware_Lib_KW.qty
+
+		FROM
+			dbo.Ware_Lib_KW
+		WHERE
+			ar_codice = ( SELECT M_Num FROM dbo.ERP_Code WHERE ERP_Code =  #{ERP_Code} )
+			AND department = #{department}
+			AND wh_Id = 11
+			AND ps_name = #{psName1}
+    </select>
+    <!--//查询num_out-->
+    <select id="selNumOut" parameterType="String" resultType="Integer">
+        SELECT qty FROM dbo.Ware_Library WHERE ar_codice = #{mNum} AND wh_Id = 11 AND department = #{department}
+    </select>
+    <!--出库-->
+    <insert id="inserWareStorage" parameterType="String">
+        INSERT INTO dbo.Ware_Storage (
+				ar_codice,
+				FS_user,
+				Create_date,
+				qty,
+				Create_user,
+				ws_status,
+				wh_Id,
+				ps_name,
+				ERP_Code,
+				picking_No,
+				Co_codice,
+				projectNumber,
+				OL_codice,
+				Note,
+				Back_qty,
+				Back_Man,
+				Back_date,
+				isvalue,
+				department,
+				bz_zrgh
+			)
+		VALUES
+			(
+				#{mNum},
+			    #{userName},
+				GETDATE(),
+				1,
+				#{userName},
+				2,
+				11,
+				#{psName1},
+				#{ERP_Code},
+				NULL,
+				#{coCodice},
+				#{mNum},
+				#{olCodice},
+				NULL,
+				NULL,
+				NULL,
+				NULL,
+				1,
+				 #{department},
+			    ''
+			)
+    </insert>
+    <!--//更新库存表数据-->
+    <update id="upWareLibrary" parameterType="String">
+         UPDATE  Ware_Library
+                SET     qty = qty - 1 ,
+                        Last_Modify = GETDATE()
+                WHERE   ar_codice = #{mNum}
+                        AND wh_Id = N'11'
+                        AND department = #{department}
+    </update>
+    <update id="upWareLibKW" parameterType="String">
+         UPDATE  Ware_Lib_KW
+         SET     qty = qty - 1 ,
+                  Last_date = GETDATE()
+         WHERE   ar_codice = #{mNum}
+                        AND ps_name = #{ps_name}
+                        AND department = #{department}
+                        AND wh_Id = N'11'
+                        AND Co_codice = #{coCodice}
+    </update>
+    <!--//更新库存明细记录的Is_value为，置为无效记录-->
+    <update id="updaIs" parameterType="String">
+        UPDATE dbo.Ware_Lib_KC
+			SET qty = qty - 1
+		WHERE
+			ar_codice = #{mNum}
+			AND ps_name = #{ps_name1}
+			AND department = #{department}
+			AND wh_Id = 11
+			AND erp_Code = #{ERP_Code}
+    </update>
+    <!--//入库添加Ware_Storager-->
+    <insert id="inserWareStorager" parameterType="String">
+         --插入入库记录
+        INSERT  INTO dbo.Ware_Storage
+                ( ar_codice ,
+                  FS_user ,
+                  Create_date ,
+                  qty ,
+                  Create_user ,
+                  ws_status ,
+                  wh_Id ,
+                  ps_name ,
+                  ERP_Code ,
+                  picking_No ,
+                  Co_codice ,
+                  projectNumber ,
+                  OL_codice ,
+                  Note ,
+                  Back_qty ,
+                  Back_Man ,
+                  Back_date ,
+                  isvalue ,
+                  department
+                )
+        VALUES  ( #{mNum},
+                  #{userName},
+                  GETDATE() , -- Create_date - datetime
+                  1 , -- qty - int
+                 #{userName},
+                  1 , -- ws_status - int
+                  11 , -- wh_Id - int
+                #{psName1},
+				#{ERP_Code},
+                  NULL , -- picking_No - TipoChiave
+                #{coCodice},
+				#{mNum},
+				#{olCodice},
+                  NULL , -- Note - TipoChiave
+                  NULL , -- Back_qty - int
+                  NULL , -- Back_Man - TipoChiave
+                  NULL , -- Back_date - datetime
+                  1 ,
+                   #{department}
+                )
+    </insert>
+    <!--////获取库存表数据-->
+    <select id="getSize" parameterType="String" resultType="Integer">
+        SELECT  count(1)
+                        FROM    Ware_Library
+                        WHERE   ar_codice = #{mNum}
+                                AND wh_Id = 11
+                                AND department = #{department}
+    </select>
+    <insert id="insertWareLibrary" parameterType="com.example.demo.station.entity.WareLibrary">
+          INSERT  INTO dbo.Ware_Library
+                        (   wh_Id ,
+                            ar_codice ,
+                            qty ,
+                            create_date ,
+                            Last_Modify ,
+                            note ,
+                            department
+                        )
+                VALUES  ( WareLibrary.whId ,
+                          WareLibrary.arCodice ,
+                          WareLibrary.qty ,
+                          WareLibrary.createDate ,
+                          WareLibrary.LastModify ,
+                          WareLibrary.note ,
+                          WareLibrary.department ,
+                            )
+
+    </insert>
+
+    <!--//添加数据-->
+    <insert id="insertInfo" parameterType="com.example.demo.station.entity.SGroupShiftLaLL">
+        INSERT  INTO dbo.S_GroupShift_La_LL
+                        ( gf_id ,
+                          la_id ,
+                          time_begin_la ,
+                          time_end_la ,
+                          time_begin ,
+                          time_end ,
+                          time_duration ,
+                          acquire_hour ,
+                          di_matrico_begin
+
+                        )
+                VALUES  ( #{SGroupShiftLaLL.gfId}, -- gf_id - int
+                          #{SGroupShiftLaLL.laId}, -- la_id - int
+                          GETDATE() , -- time_begin_la - datetime
+                          NULL , -- time_end_la - datetime
+                          GETDATE() , -- time_begin - datetime
+                          NULL , -- time_end - datetime
+                          NULL , -- time_duration - int
+                          NULL , -- acquire_hour - float
+                          0)
+
+    </insert>
+
+
+    <!-- 修改数据-->
+    <update id="upWareLibrary1" parameterType="com.example.demo.station.entity.WareLibrary">
+          UPDATE  Ware_Library
+                SET     qty = qty + 1 ,
+                        Last_Modify = GETDATE()
+                WHERE   ar_codice = #{wareLibrary.arCodice}
+                        AND department = #{wareLibrary.department}
+                        AND wh_Id = N'11'
+    </update>
+
+    <!--//查询总数-->
+    <select id="getWLKtotal" parameterType="String" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   Ware_Lib_KW
+             WHERE  ar_codice = #{mNum}
+                    AND ps_name = #{ps_name2}
+                    AND wh_Id = N'11'
+                    AND Co_codice =#{coCodice}
+                    AND department = #{department}
+    </select>
+    <!--//添加数据-->
+    <insert id="insertInfo1" parameterType="com.example.demo.station.entity.WareLibKW">
+        INSERT  INTO Ware_Lib_KW
+                        ( wh_Id ,
+                          ps_name ,
+                          ar_codice ,
+                          qty ,
+                          Co_codice ,
+                          create_date ,
+                          Last_date ,
+                          note ,
+                          department
+                        )
+                VALUES  ( #{wareLibKW.whId},
+                         #{wareLibKW.psName},
+                        #{wareLibKW.arCodice}  ,
+                        #{wareLibKW.qty}   ,
+                         #{wareLibKW.CoCodice} ,
+                         #{wareLibKW.createDate} ,
+                         #{wareLibKW.LastDate}  ,
+                         #{wareLibKW.note}  ,
+                          #{wareLibKW.department}
+                        )
+    </insert>
+    <!--修改数据-->
+    <update id="updateWLK" parameterType="com.example.demo.station.entity.WareLibKW">
+         UPDATE  dbo.Ware_Lib_KW
+                SET     qty = qty + 1 ,
+                        Last_date = GETDATE()
+                WHERE   ar_codice = #{wareLibKW.arCodice}
+                        AND ps_name = #{wareLibKW.psName}
+                        AND wh_Id = #{wareLibKW.whId}
+                        AND department =#{wareLibKW.department}
+                        AND Co_codice = #{wareLibKW.CoCodice}
+    </update>
+    <!--//查询Ware_Lib_KC-->
+    <select id="seleWareLibKC" parameterType="String" resultType="Integer">
+        SELECT  count(1)
+                    FROM    dbo.Ware_Lib_KC
+                    WHERE   ar_codice = #{mNum}
+                            AND ps_name = #{psName1}
+                            AND wh_Id = 11
+                            AND department = #{department}
+                            AND erp_Code = #{ERP_Code}
+    </select>
+
+    <!--//修改Ware_Lib_KC-->
+    <update id="updaWareLibKC" parameterType="String">
+         UPDATE  dbo.Ware_Lib_KC
+                SET     qty = qty + 1
+                WHERE   ar_codice =  #{mNum}
+                        AND ps_name = #{psName1}
+                        AND wh_Id = 11
+                        AND department =  #{department}
+                        AND erp_Code = #{ERP_Code}
+    </update>
+    <!--//添加Ware_Lib_KC-->
+    <insert id="inseWareLibKC" parameterType="String">
+          INSERT  INTO dbo.Ware_Lib_KC
+                        ( wh_Id ,
+                          Department ,
+                          ps_Name ,
+                          ar_Codice ,
+                          m_No ,
+                          m_Name ,
+                          co_Codice ,
+                          ol_Codice ,
+                          erp_Code ,
+                          qty ,
+                          jldw ,
+                          createTime ,
+                          lastTime
+                        )
+                VALUES  ( 11,
+                          #{department} ,
+                          #{psName1} ,
+                          #{mNum},
+                          #{mNo},
+                          #{mName},
+                           #{coCodice},
+                          #{olCodice},
+                          #{ERP_Code},
+                          1,
+                          #{jldw},
+                          GETDATE(),
+                          GETDATE()
+                        )
+    </insert>
+    <!--//添加数据FeedBack-->
+    <insert id="insFeedBack">
+            INSERT  INTO dbo.FeedBack
+                ( la_Id,
+                  qty,
+                  la_qty,
+                  fb_time,
+                  fb_man,
+                  fb_date,
+                  OL_Single_single_No,
+                  createMan
+                )
+            VALUES  (#{param1},
+                   #{param2},
+                  ( SELECT  CAST(la_qntprv AS INT) la_qntprv
+                    FROM    dbo.Lavori
+                    WHERE   la_Id = #{param1}
+                  ) ,
+                  CAST(#{param3} AS FLOAT),
+                  #{param4},
+                  GETDATE(),
+                   #{param5},
+                   #{param6}
+                )
+
+    </insert>
+    <!--//跨月报工添加数据FeedBack-->
+    <insert id="insKYFeedBack">
+        INSERT  INTO dbo.FeedBack
+            ( la_Id ,
+              qty ,
+              la_qty ,
+              fb_time ,
+              fb_man ,
+              fb_date ,
+              OL_Single_single_No ,
+              createMan ,
+              Is_KY
+            )
+        VALUES  (#{param1},
+                   #{param2},
+                  ( SELECT  CAST(la_qntprv AS INT) la_qntprv
+                    FROM    dbo.Lavori
+                    WHERE   la_Id = #{param1}
+                  ) ,
+                  CAST(#{param3} AS FLOAT),
+                  #{param4},
+                  GETDATE(),
+                   #{param5},
+                   #{param6},
+                   1
+                )
+
+    </insert>
+    <!--//查询fd_Id-->
+    <select id="selFdId" parameterType="Integer" resultType="String">
+        SELECT  MAX(fd_Id)
+        FROM    dbo.FeedBack
+        WHERE   la_Id =  #{laId}
+    </select>
+    <select id="selOLLaSingles" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM OL_La_Single WHERE os_Id=#{os_id} AND la_Id=#{laId}
+
+    </select>
+    <!--//添加数据-->
+    <insert id="insOLLaSingle">
+        INSERT INTO dbo.OL_La_Single( os_Id ,la_Id ,fb_Id )VALUES (#{param1},#{param2},#{param3})
+    </insert>
+
+    <!--//修改数据-->
+    <update id="update">
+        UPDATE dbo.OL_La_Single SET fb_Id=#{param1} WHERE os_Id=#{param2} AND la_Id=#{param3}
+    </update>
+    <!--//判断任务是否暂停-->
+    <select id="getCount24" parameterType="Integer" resultType="Integer">
+        SELECT count(1) FROM dbo.Lavori WHERE la_id = #{laId} and Is_pause=0
+    </select>
+    <!--//判断任务是否满足撤销条件-->
+    <select id="selFeedBack" resultType="map">
+        SELECT Is_KY,* FROM dbo.FeedBack WHERE fd_Id = #{param1} AND createMan = #{param2}
+    </select>
+    <!--//删除FeedBack-->
+    <delete id="deleFeedBack">
+        DELETE FROM dbo.FeedBack WHERE fd_Id=#{param1} AND createMan = #{param2}
+    </delete>
+    <!--//检验量具插入界面-->
+    <select id="selLJ" parameterType="String" resultType="map">
+
+        SELECT  a.la_id ,
+                a.ID ,
+                b.ERP_Code ,
+                c.ma_desmac ,
+                c.wl_tool_gg ,
+                c.wl_tool_xh ,
+                lj.checkperiod + N'个月' checkperiod ,
+                CONVERT(VARCHAR(100), lj.LASTCHECKDATE, 23) LASTCHECKDATE ,
+                CONVERT(VARCHAR(100), lj.NEXTCHECKDATE, 23) NEXTCHECKDATE ,
+                a.createdate
+        FROM    dbo.CheckMachine_List a
+                INNER JOIN dbo.ERP_Code b ON a.CheckM_Code = b.ERP_Code
+                INNER JOIN dbo.FMacchine c ON b.ar_codice = c.ma_codice
+                LEFT JOIN BD_MeaJD_CheckConfig lj ON a.CheckM_Code = lj.barcode
+        WHERE   a.la_id = #{laId}
+        ORDER BY a.id
+    </select>
+
+    <!--//查询BD_MeaJD_CheckConfig-->
+    <select id="getCount25" parameterType="String" resultType="Integer">
+     SELECT  count(1)
+                    FROM    dbo.BD_MeaJD_CheckConfig
+                    WHERE   BARCODE = #{ERP_Code}
+    </select>
+    <!-- //查询CheckMachine_List-->
+    <select id="getCount26" parameterType="String" resultType="Integer">
+      SELECT COUNT(*)
+                     FROM   dbo.CheckMachine_List
+                     WHERE  la_id = #{laId}
+                            AND CheckM_Code = #{ERP_Code}
+    </select>
+    <!--//查询BD_MeaJD_CheckConfig-->
+    <select id="selBDMeaJDCheckConfig" parameterType="String" resultType="map">
+         SELECT     *
+                                               FROM     dbo.BD_MeaJD_CheckConfig
+                                               WHERE    BARCODE = #{ERP_Code}
+    </select>
+    <!--//添加数据CheckMachine_List-->
+    <insert id="insCheckMachineList">
+         INSERT  INTO dbo.CheckMachine_List
+                                ( la_id ,
+                                  create_man ,
+                                  CheckM_Code ,
+                                  createdate ,
+                                  LastCheckDate ,
+                                  NextCheckDate ,
+                                  Checkperiod ,
+                                  comefrom
+
+
+                                )
+                        VALUES  (#{param1},
+                                  #{param2},
+                                  #{param3},
+                                  GETDATE() ,
+                                  CONVERT(VARCHAR(100), #{param4}, 23) ,
+                                  CONVERT(VARCHAR(100), #{param5}, 23) ,
+                                  #{param6},
+                                  N'自检'
+
+                                )
+    </insert>
+    <!-- //修改CheckMachine_List-->
+    <update id="upCheckMachineList" parameterType="String">
+         UPDATE  dbo.CheckMachine_List
+                        SET     createdate = GETDATE()
+                        WHERE   la_id =  #{laId}
+                                AND CheckM_Code = #{ERP_Code}
+    </update>
+    <!--//删除CheckMachine_List-->
+    <delete id="deleteCheckMachineList" parameterType="String">
+        DELETE FROM dbo.CheckMachine_List WHERE ID=#{id}
+    </delete>
+    <!--//首检界面数据-->
+    <select id="seleSJ" resultType="map">
+        SELECT  a.ID lp_Id ,
+                JY_Info ,
+                la.cp_flag + ':' + ISNULL(la.la_codseq, '') AS c_la_codseq ,
+                JY_Info_min ,
+                JY_Info_max ,
+                SFTG ,--定性定量
+                num ,--序号
+                b.fc_Id ,
+                b.os_id ,
+                fcs_symbol ,
+                fcs_Info ,--测量值
+                fcs_Result ,--结果
+                ISNULL(fcs_status, N'') fcs_status--状态:合格/不合格
+        FROM    dbo.LA_Part_Op_Info a
+                LEFT JOIN dbo.Lavori la ON a.La_id = la.la_id
+                LEFT JOIN dbo.FristCheck b ON a.ID = b.lp_Id
+                                              AND os_Id = #{param2}
+        WHERE   a.La_id = #{param1}
+                OR la.parent_la_codseq = #{param1}
+        ORDER BY la.cp_flag ,
+                la.la_codseq ,
+                a.num
+    </select>
+    <!--//修改首检时间Checkfirst-->
+    <update id="upCheckfirst" parameterType="Integer">
+        UPDATE dbo.Lavori SET Checkfirst_GRDate = GETDATE() WHERE la_id=#{laId}
+    </update>
+
+    <!-- //炉批号pici-->
+    <select id="selecpici" parameterType="Integer" resultType="String">
+          SELECT TOP 1 pici FROM dbo.OL_Single WHERE ol_codice=( SELECT ol_codice FROM dbo.Lavori WHERE la_id=#{laId})
+    </select>
+    <!--//下拉框可选值的SQL-->
+    <select id="selSql" resultType="map">
+        SELECT  Value as value, Label as label FROM dbo.States WHERE FieldName='symbol'
+    </select>
+    <!--//查询数量-->
+    <select id="getCount27" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   LA_Part_Op_Info
+             WHERE  La_id = #{laId}
+    </select>
+    <!--/查询最大值@num-->
+    <select id="getNum" parameterType="Integer" resultType="Integer">
+         SELECT MAX(num)
+                         FROM   LA_Part_Op_Info
+                         WHERE  La_id = #{laId}
+    </select>
+    <!--//添加数据LA_Part_Op_Info-->
+    <insert id="insLAPartOpInfo">
+         INSERT  INTO dbo.LA_Part_Op_Info
+                ( La_id,
+                  JY_Info,
+                  SFTG,
+                  Status,
+                  num,
+                  Is_Flag
+                )
+        VALUES  (#{laId},
+                  #{JY_Info},
+                  0,
+                  0,
+                   #{num},
+                  1
+                )
+    </insert>
+
+    <!--//查询lp_id-->
+    <select id="selLpid" resultType="Integer">
+        SELECT IDENT_CURRENT('LA_Part_Op_Info')
+    </select>
+    <!--//添加FristCheck-->
+    <insert id="insFristCheck">
+         INSERT  INTO dbo.FristCheck
+                ( lp_Id ,
+                  os_Id ,
+                  fcs_emp ,
+                  fcs_date ,
+                  fcs_Result ,
+                  fcs_status
+                )
+        VALUES  ( #{param1},
+                  #{param2},
+                 #{param3},
+                  GETDATE() ,
+                  #{param4},
+                 #{param5}
+                )
+    </insert>
+    <select id="getCount28" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   dbo.OL_La_Single
+             WHERE  os_Id = #{param1}
+                    AND la_Id = #{param2}
+    </select>
+
+    <!--//添加数据OL_La_Single-->
+    <insert id="instOLLaSingle">
+         INSERT  INTO dbo.OL_La_Single
+                        ( os_Id, la_Id, Is_Flag )
+                VALUES  (#{param1},
+                          #{param2},
+                          1 )
+    </insert>
+    <select id="getCount29" parameterType="Integer" resultType="Integer">
+         SELECT COUNT(*)
+             FROM   dbo.LA_Part_Op_Info
+             WHERE  id = #{lp_Id}
+                    AND La_id =  #{laId}
+                    AND Is_Flag = 1
+    </select>
+
+    <!-- //删除表-->
+    <delete id="delFristCheckItem">
+         DELETE  FROM dbo.FristCheckItem
+                WHERE   lp_Id =  #{param1}
+                        AND os_Id = #{param2}
+    </delete>
+    <delete id="delFristCheck">
+                        DELETE  FROM dbo.FristCheck
+                WHERE   lp_Id = #{param1}
+                        AND os_Id =  #{param2}
+    </delete>
+    <delete id="delLAPartOpInfo" parameterType="Integer">
+                        DELETE  FROM dbo.LA_Part_Op_Info
+                WHERE   id = #{lp_Id}
+                        AND La_id = #{laId}
+                        AND Is_Flag = 1
+    </delete>
+    <delete id="delOLLaSingle">
+         DELETE  FROM OL_La_Single
+                WHERE   os_Id =  #{param1}
+                        AND la_Id = #{param2}
+                        AND Is_Flag = 1
+    </delete>
+    <!-- //laStatus-->
+    <select id="selLastatu" parameterType="Integer" resultType="String">
+        SELECT la_status FROM dbo.Lavori WHERE la_id=#{laId}
+    </select>
+    <select id="getCount30" parameterType="Integer" resultType="Integer">
+         SELECT COUNT(*)
+             FROM   FristCheck
+             WHERE  lp_Id = #{lp_id}
+                    AND os_Id = #{os_id}
+    </select>
+    <!--//添加FristCheck-->
+    <insert id="instFristCheck">
+      INSERT  INTO dbo.FristCheck
+                        ( lp_Id ,
+                          os_Id ,
+                          fcs_emp ,
+                          fcs_date ,
+                          fcs_Info ,
+                          fcs_Result ,
+                          fcs_status ,
+                          fcs_symbol
+                        )
+                VALUES  ( #{param1},
+                          #{param2},
+                           #{param3},
+                          GETDATE() ,
+                          #{param4},
+                          #{param5},
+                          #{param6},
+                          #{param7}
+                        )
+    </insert>
+    <select id="getCount31" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+                     FROM   CheckResult
+                     WHERE  lp_Id = #{lp_id}
+                            AND os_Id = #{os_id}
+    </select>
+    <insert id="instCheckResult">
+         INSERT  INTO dbo.CheckResult
+                                ( lp_Id ,
+                                  os_Id ,
+                                  cs_emp ,
+                                  cs_date ,
+                                  cs_Info ,
+                                  cs_Result ,
+                                  cs_status ,
+                                  cs_symbol
+                                 )
+                         VALUES ( #{param1},
+                          #{param2},
+                           #{param3},
+                          GETDATE() ,
+                          #{param4},
+                          #{param5},
+                          #{param6},
+                          #{param7}
+                        )
+    </insert>
+    <insert id="iCheckResul">
+          INSERT  INTO dbo.CheckResult
+                ( lp_Id ,
+                  os_Id ,
+                  cs_emp ,
+                  cs_date ,
+                  cs_Result ,
+                  cs_status ,
+                  FG_times
+                )
+        VALUES  ( #{param1},
+                 #{param2},
+                  #{param3},
+                  GETDATE() ,
+                  #{param4},
+                  #{param5},
+                  #{param6}
+                )
+
+    </insert>
+    <update id="updaCheckResult">
+         UPDATE  dbo.CheckResult
+                        SET     cs_Info =  #{param1},
+                                cs_Result = #{param2},
+                                cs_status = #{param3},
+                                cs_symbol =  #{param4},
+                                cs_date = GETDATE()
+                        WHERE   lp_Id = #{param5}
+                                AND os_Id = #{param6}
+    </update>
+    <update id="updatFristCheck">
+
+          UPDATE  FristCheck
+                SET     fcs_Info =  #{param1},
+                        fcs_Result = #{param2},
+                        fcs_status = #{param3},
+                        fcs_symbol =#{param4},
+                        fcs_date = GETDATE()
+
+                WHERE    lp_Id = #{param5}
+                                AND os_Id = #{param6}
+
+    </update>
+    <!-- <select id="getCount32" parameterType="map" resultType="Integer">
+         SELECT COUNT(*)
+                      FROM   CheckResult
+                      WHERE  lp_Id = #{map.lp_id}
+                             AND os_Id =#{map.os_id}
+     </select>-->
+
+    <select id="seOLLaSingle" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+             FROM   dbo.OL_La_Single
+             WHERE  os_Id =  #{os_id}
+                    AND la_Id =  #{laId}
+    </select>
+    <insert id="inOLLaSingle" parameterType="Integer">
+        INSERT  INTO dbo.OL_La_Single
+                        ( os_Id, la_Id )
+                VALUES  (  #{os_id},
+                         #{laId}
+                          )
+    </insert>
+
+    <!--——————————————————————————————-->
+    <select id="selOLLaSingle" parameterType="Integer" resultType="com.example.demo.station.entity.OLLaSingle">
+        SELECT *  FROM dbo.OL_La_Single  WHERE la_Id=#{laId} AND os_Id= #{os_id}
+    </select>
+
+    <update id="updaLavori" parameterType="Integer">
+        UPDATE  dbo.Lavori SET  la_status = 30,checkfirstDate=Getdate() WHERE   la_id =#{laId}
+    </update>
+    <select id="getCount01" parameterType="Integer" resultType="Integer">
+         SELECT    COUNT(*)  FROM      dbo.OL_La_Single  WHERE     os_Id =#{os_id} AND la_Id = #{laId}
+    </select>
+    <insert id="inserOLLaSingle" parameterType="Integer">
+     INSERT  INTO dbo.OL_La_Single ( os_Id ,la_Id ,ols_status  ) VALUES  ( #{os_id},#{laId},0 )
+    </insert>
+    <update id="updatOLLaSingle" parameterType="Integer">
+         UPDATE  dbo.OL_La_Single SET     ols_status = 0 WHERE   la_Id = #{laId}  AND os_Id = #{os_id}
+    </update>
+    <!-- //自检
+     //查询FG_times-->
+    <select id="selFGtimes" resultType="Integer">
+        SELECT  ISNULL((select distinct FG_times  FROM   dbo.OL_La_Single
+                                 WHERE  la_id = #{param1}
+                                        AND os_Id = #{param2}), 0)
+
+    </select>
+    <!--
+        //界面显示数据Sub_ministry_1_bg2_zj_select
+    -->
+    <select id="selSubMinistry" resultType="map">
+        SELECT  a.ID lp_Id ,
+                    b.os_id ,
+                    JY_Info ,
+                    la1.cp_flag + ':' + ISNULL(la1.la_codseq, '') AS c_la_codseq ,
+                    JY_Info_min ,
+                    JY_Info_max ,
+                    la1.cp_flag,--工序/工步标识
+                    la1.la_codseq,--工序号
+                    la1.op_codice,--工序名称
+                    SFTG ,--定性定量
+                    num ,
+                    b.cr_Id ,
+                    b.cs_symbol ,
+                    b.cs_Info ,--测量值
+
+                    b.cs_Result ,--结果
+                    ol.ar_codice, --图号
+                    ISNULL(cs_status, N'') cs_status ,--状态:合格/不合格
+                     #{param2} as FG_times
+            FROM    dbo.LA_Part_Op_Info a
+                    INNER JOIN dbo.Lavori la ON a.La_id = la.la_id
+                    INNER JOIN OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                    LEFT  JOIN OL_Single c ON c.ol_codice = ol.ol_codice
+                                              AND c.os_Id =  #{param1}
+                    LEFT JOIN dbo.CheckResult b ON b.os_Id = c.os_Id
+                                                   AND a.ID = b.lp_Id
+                                                   AND b.FG_times = #{param2}
+                    LEFT JOIN dbo.Lavori la1 ON a.La_id = la1.la_id
+            WHERE   ( a.La_id =#{param3}
+                      OR la1.parent_la_codseq = #{param3}
+                    )
+            ORDER BY
+                    la1.cp_flag ,
+                    CONVERT(INT, ISNULL(la1.la_codseq, 0)),
+                    a.num
+    </select>
+    <insert id="inseCheckResult">
+         INSERT  INTO dbo.CheckResult
+                ( lp_Id ,
+                  os_Id ,
+                  cs_emp ,
+                  cs_date ,
+                  cs_Result ,
+                  cs_status ,
+                  FG_times
+                )
+        VALUES  ( #{param1},
+                   #{param2},
+                   #{param3},
+                  GETDATE() ,
+                   #{param4},
+                   #{param5},
+                   #{param6}
+                )
+    </insert>
+    <insert id="sOL_La_Single">
+          INSERT  INTO dbo.OL_La_Single
+                        ( os_Id ,
+                          la_Id ,
+                          ols_status ,
+                          Is_Flag ,
+                          FG_times
+                        )
+                VALUES  ( #{param1}, -- os_Id - int
+                         #{param2}, -- la_Id - int
+                          15 , -- ols_status - int
+                          1 ,
+                         #{param3}
+                        )
+    </insert>
+    <!--//自检删除-->
+    <delete id="deCheckResultItem">
+          DELETE  FROM dbo.CheckResultItem
+                WHERE   lp_Id = #{param1}
+                        AND os_Id = #{param2}
+    </delete>
+    <delete id="deCheckResult">
+               DELETE  FROM dbo.CheckResult
+                WHERE   lp_Id = #{param1}
+                        AND os_Id = #{param2}
+                        AND FG_times = #{param3}
+
+    </delete>
+    <delete id="deLAPartOpInfo">
+              DELETE  FROM dbo.LA_Part_Op_Info
+                WHERE   id = #{param1}
+                        AND La_id = #{param2}
+                        AND Is_Flag = 1
+
+    </delete>
+
+    <!--//自检保存-->
+    <select id="getCount33" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(1)
+             FROM   CheckResult with(nolock)
+             WHERE  lp_Id = #{lp_id}
+                    AND os_Id = #{os_id}
+                    AND FG_times = #{FG_times}
+    </select>
+    <!--//添加CheckResult-->
+    <insert id="insertCheckResult">
+        INSERT  INTO dbo.CheckResult with(rowlock)
+                        ( lp_Id ,
+                          os_Id ,
+                          cs_Info ,
+                          cs_Result ,
+                          cs_status ,
+                          cs_emp ,
+                          cs_date ,
+                          cs_symbol ,
+                          FG_times
+                        )
+                VALUES  ( #{param1},
+                           #{param2},
+                          #{param3},
+                          #{param4},
+                          #{param5},
+                          #{param6},
+                          GETDATE() ,
+                          #{param7},
+                          #{param8}
+                        )
+    </insert>
+    <update id="updateCheckResult">
+         UPDATE  CheckResult with(updlock)
+                SET     cs_Info = #{param1},
+                        cs_Result =  #{param2},
+                        cs_status =  #{param3},
+                        cs_date = GETDATE() ,
+                        cs_symbol = #{param4}
+                WHERE   lp_Id =  #{param5}
+                        AND os_Id =  #{param6}
+                        AND FG_times = #{param7}
+    </update>
+    <select id="selOLLaSingl" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(1)
+             FROM   dbo.OL_La_Single with(nolock)
+             WHERE  os_Id = #{os_id}
+                    AND la_Id = #{laId}
+
+    </select>
+    <insert id="insertOLLaSingle" parameterType="Integer">
+        INSERT  INTO dbo.OL_La_Single with(rowlock)
+                        ( os_Id ,
+                          la_Id ,
+                          ols_status ,
+                          Is_Flag ,
+                          FG_times
+                        )
+                VALUES  ( #{os_id},
+                          #{laId},
+                          15 ,
+                          1 ,
+                          0
+                        )
+    </insert>
+    <update id="updateOLLaSingle" parameterType="Integer">
+         UPDATE  dbo.OL_La_Single with(updlock)
+                SET     ols_status = 15
+                WHERE   os_Id = #{os_id}
+                        AND la_Id =  #{laId}
+    </update>
+    <update id="upUnqualifiedList" parameterType="Integer">
+          UPDATE  dbo.UnqualifiedList with(updlock)
+                SET     WorkFlowStatus = '10'
+                WHERE   la_id = #{laId}
+                        AND la_id_singNo2_ID = #{os_id}
+    </update>
+    <!--//查询哪些单件没有首检和自检-&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;-->
+    <select id="selOLSingle" resultType="Integer">
+        SELECT os.os_id FROM dbo.OL_Single os WHERE os.ol_codice= #{param1} AND  os.os_id NOT IN (SELECT os_Id FROM dbo.OL_La_Single WHERE la_Id=#{param2})
+
+    </select>
+
+    <!--//记录日志-->
+    <insert id="insWriteOSID">
+        INSERT INTO dbo.Write_OSID ( la_id, os_id, cteateTime ) VALUES  (#{param1},#{param2}, GETDATE())
+
+    </insert>
+    <!--提交专检该位置后新增-->
+    <select id="selectosidone" parameterType="Integer" resultType="Integer">
+        SELECT DISTINCT TOP 1 os_id FROM OL_Single
+        where ol_codice =(SELECT DISTINCT ol_codice FROM Lavori where la_id=#{laId}) ORDER BY os_id
+    </select>
+    <select id="selectosid" parameterType="Integer" resultType="map">
+        SELECT DISTINCT os_id FROM OL_Single
+        where ol_codice =(SELECT DISTINCT ol_codice FROM Lavori where la_id=#{laId})
+    </select>
+    <!--//提交专检
+    //&#45;&#45;判断该工序下所有工序和工步的单件是否自检完成-->
+    <select id="getCount34" resultType="Integer">
+        SELECT COUNT(1)
+             FROM
+                    dbo.LA_Part_Op_Info a with(nolock)
+                    INNER JOIN dbo.Lavori la with(nolock) ON a.La_id = la.la_id
+                    INNER JOIN dbo.OrdiniDiLavoro ol with(nolock) ON la.ol_codice = ol.ol_codice
+                    LEFT  JOIN OL_Single c with(nolock) ON c.ol_codice = ol.ol_codice
+                    LEFT JOIN dbo.CheckResult b with(nolock) ON b.os_Id = c.os_Id
+                                                   AND a.ID = b.lp_Id
+
+             WHERE  a.La_id IN ( SELECT la1.la_id
+                                 FROM   dbo.Lavori la1 with(nolock)
+                                 WHERE  la_id = #{param1}
+                                        OR la1.parent_la_codseq = #{param1})
+                    AND ISNULL(b.cs_status, '') = ''
+                    AND ISNULL(b.FG_times, 0) = #{param2}
+    </select>
+    <!-- //&#45;&#45;民品划线工序不走专检
+     //&#45;&#45;单件是否合格-->
+    <select id="getCount35" parameterType="Integer" resultType="Integer">
+         SELECT  count(1)
+                            FROM    dbo.Lavori la with(nolock)
+                                    INNER JOIN dbo.OrdiniDiLavoro ol with(nolock) ON la.ol_codice = ol.ol_codice
+                                    INNER JOIN dbo.RigheCommessa rc with(nolock) ON ol.rc_id = rc.rc_id
+                                    INNER JOIN dbo.Operazioni op with(nolock) ON la.op_codice = op.op_codice
+                                    INNER JOIN dbo.FCommesse fc with(nolock) ON fc.co_codice = rc.rc_cocodice
+                            WHERE   --rc.rc_cocodice NOT LIKE N'J%'
+                                    fc.JP_MP_status = 1  --20180122 曹杰
+                                    AND op.op_desope LIKE N'划'
+                                    AND la.la_id = #{laId}
+    </select>
+
+    <select id="getCount36" resultType="Integer">
+        SELECT   count(1)
+                                    FROM    dbo.CheckResult cr with(nolock)
+                                            INNER JOIN dbo.LA_Part_Op_Info lp with(nolock) ON cr.lp_Id = lp.ID
+                                    WHERE   lp.la_id IN (
+                                            SELECT  #{param1} la_id
+                                            UNION
+                                            SELECT  La_id
+                                            FROM    dbo.Lavori with(nolock)
+                                            WHERE   parent_la_codseq = #{param1} )
+                                            AND FG_times = #{param2}
+                                            AND cs_status = N'不合格'
+                                            AND os_Id = #{param3}
+    </select>
+    <!--//修改OL_La_Single-->
+    <update id="upOLLaSinglea">
+         UPDATE  dbo.OL_La_Single with(updlock)
+                                SET     Ols_Result = N'不合格' ,
+                                        BH_times = ( ISNULL(BH_times, 0) + 1 )
+                                WHERE   os_Id = #{param1}
+                                        AND la_Id = #{param2}
+    </update>
+    <update id="upOLLaSingleb">
+        UPDATE  dbo.OL_La_Single with(updlock)
+                                SET     Ols_Result = N'合格'
+                                WHERE   os_Id = #{param1}
+                                        AND la_Id = #{param2}
+    </update>
+    <update id="upLavoria" parameterType="Integer">
+        UPDATE  dbo.Lavori with(updlock)
+                        SET     la_status = 50 ,
+                                checkBefDate = GETDATE() , --自检时间
+                                --checkDate = GETDATE() ,--专检时间
+                                Fact_end = GETDATE()--完工时间
+                        WHERE   la_id = #{laId}
+    </update>
+
+    <select id="getCount37" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*) FROM OL_la_single WHERE la_id = #{laId}
+    </select>
+    <update id="upLavorib" parameterType="Integer">
+        UPDATE  dbo.Lavori with(updlock)
+															SET     la_status = 45
+																			--checkBefDate = GETDATE() --提交专检时间
+															WHERE   la_id = #{laId}
+    </update>
+    <update id="upLavoric" parameterType="Integer">
+        UPDATE  dbo.Lavori with(updlock)
+															SET     checkBefDate = GETDATE() --提交专检时间
+															WHERE   la_id = #{laId}
+																			AND checkBefDate IS  NULL
+    </update>
+    <!-- //存储过程S_GroupShift_end
+     //查询ma_codice-->
+    <select id="seMacodice" parameterType="Integer" resultType="String">
+        	SELECT ma_codice FROM dbo.Lavori WHERE la_id=#{laId}
+    </select>
+    <select id="getCount38" parameterType="String" resultType="Integer">
+        SELECT COUNT(1) FROM dbo.S_GroupShift_Fm WHERE time_begin IS NOT NULL AND time_end IS NULL AND ma_codice=#{maCodice}
+    </select>
+    <!--//查询gf_id-->
+    <select id="seGfid" parameterType="String" resultType="Integer">
+        SELECT MAX(gf_id) FROM S_GroupShift_Fm WHERE time_begin IS NOT NULL AND time_end IS NULL AND ma_codice=#{maCodice}
+    </select>
+    <select id="getCount39" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(1) FROM dbo.S_GroupShift_La WHERE time_begin IS NOT NULL AND time_end IS NULL AND gf_id=#{gf_id}
+    </select>
+    <insert id="insSGroupShiftLaa" parameterType="Integer">
+        INSERT INTO dbo.S_GroupShift_La
+					        ( gf_id ,
+					          la_id ,
+					          time_begin_la ,
+					          time_end_la ,
+					          time_begin ,
+					          time_end ,
+					          time_duration ,
+					          acquire_hour ,
+					          di_matrico_begin
+					        )
+					VALUES  ( #{gf_id} , -- gf_id - int
+					          NULL , -- la_id - int
+					          GETDATE() , -- time_begin _la - datetime
+					          NULL, -- time_end_la - datetime
+					          GETDATE() , -- time_begin - datetime
+					          NULL , -- time_end - datetime
+					          NULL , -- time_duration - int
+					          NULL , -- acquire_hour - float
+					          0  -- di_matrico_begin - int
+					        )
+    </insert>
+    <update id="upSGroupShiftLaa" parameterType="Integer">
+        UPDATE  dbo.S_GroupShift_La SET  time_end_la=GETDATE(),time_end=GETDATE() WHERE gf_id= #{gf_id} AND time_end IS NULL AND time_begin IS NOT NULL
+    </update>
+    <!--//&#45;&#45;当前设备的下一道工序-->
+    <select id="seLaidshebeinext" parameterType="String" resultType="Integer">
+        SELECT TOP 1
+                                            la_id
+                                  FROM      dbo.Lavori
+                                  WHERE     ma_codice = #{maCodice}
+                                            AND la_status = '15'
+                                  ORDER BY  la_dtinprv ASC
+    </select>
+    <select id="seLaCodseq" parameterType="Integer" resultType="Float">
+         SELECT  la_codseq
+                    FROM    dbo.Lavori
+                    WHERE   la_id = #{laId}
+    </select>
+    <!--// &#45;&#45;当前批次的下一道工序-->
+    <select id="seLaidpicinext" resultType="Integer">
+         SELECT TOP 1
+                                        la_id
+                                FROM    dbo.Lavori la
+                                WHERE   la.ol_codice = ( SELECT
+                                                              ol_codice
+                                                         FROM dbo.Lavori
+                                                         WHERE
+                                                              la_id = #{param1}
+                                                       )
+                                        AND CAST(la.la_codseq AS FLOAT) > #{param2}
+                                ORDER BY CAST(la.la_codseq AS FLOAT) ASC
+    </select>
+    <update id="upTimea" parameterType="Integer">
+       UPDATE  dbo.la_transport
+        SET     real_demandtime = GETDATE()
+        WHERE   la_id = #{laIda}
+                AND real_demandtime IS NULL
+    </update>
+    <update id="upTimeb" parameterType="Integer">
+         UPDATE  dbo.la_transport
+        SET     real_demandtime = GETDATE()
+        WHERE   la_id = #{laIdb}
+                AND real_demandtime IS NULL
+    </update>
+    <!--查询是否暂停过-=======================================================================================zm-->
+    <select id="getIsPaused" parameterType="String" resultType="Integer">
+         SELECT count(1) sl FROM dbo.La_zanting
+         WHERE  la_id = #{laid} and hfsj is null
+    </select>
+
+    <!--添加暂停数据-zm-->
+    <insert id="insPause" parameterType="String">
+        INSERT INTO dbo.La_zanting(la_id,ma_codice,la_status,ztsj,ztyy,zt_operator)
+        VALUES (#{laid},#{maco},#{lastatus},GETDATE(),#{reas},#{usernumber})
+    </insert>
+
+    <!-- 更新任务信息Lavori-zm -->
+    <update id="upLavoriStat" parameterType="String">
+         UPDATE dbo.Lavori SET la_status= #{sta} WHERE la_id= #{laid}
+    </update>
+
+    <!--查询暂停是否合法-zm-->
+    <select id="getIsInGroupShift" parameterType="String" resultType="Integer">
+        SELECT COUNT(1)  FROM   dbo.S_GroupShift_Fm
+         WHERE  time_begin IS NOT NULL and time_end IS NULL AND ma_codice = #{maco}
+    </select>
+
+    <!--查询设备在组里最大值-zm-->
+    <select id="getMaxGroupShift" parameterType="String" resultType="Integer">
+        SELECT MAX(gf_id)  FROM   dbo.S_GroupShift_Fm
+         WHERE  time_begin IS NOT NULL and time_end IS NULL AND ma_codice = #{maco}
+    </select>
+
+    <!--查询分组的数量-zm-->
+    <select id="getCnGroupShiftLa" parameterType="String" resultType="Integer">
+        SELECT COUNT(1)  FROM   dbo.S_GroupShift_La
+         WHERE  time_begin IS NOT NULL and time_end IS NULL AND gf_id = #{gfid}
+    </select>
+
+    <!--添加设备暂停信息GfLa表-zm-->
+    <insert id="insGfLa" parameterType="Integer">
+      INSERT  INTO dbo.S_GroupShift_La(gf_id ,la_id ,time_begin_la ,time_end_la ,time_begin ,time_end ,time_duration ,
+        acquire_hour ,di_matrico_begin)
+        VALUES (#{gfid},#{laid},GETDATE(),NULL,GETDATE(),NULL,NULL,NULL,0)
+    </insert>
+
+    <!-- 更新GfLa表-zm-->
+    <update id="upGfLa" parameterType="Integer">
+         UPDATE  dbo.S_GroupShift_La
+         SET     time_end_la = GETDATE() ,time_end = GETDATE()
+         WHERE gf_id =  #{gfid}
+         AND time_end IS NULL
+         AND time_begin IS NOT NULL
+    </update>
+
+    <!--获取恢复条件-zm-->
+    <select id="getOpcodiecBylaId" parameterType="Integer" resultType="String">
+        SELECT op_codice FROM Lavori WHERE la_id = #{laid}
+    </select>
+
+    <!--获取生产任务恢复前状态-zm-->
+    <select id="getOldStaBylaId" parameterType="String" resultType="String">
+        SELECT la_status FROM dbo.La_zanting WHERE hfsj is null and la_id = #{laid}
+    </select>
+
+    <!-- 更新设备表的任务Id-zm -->
+    <update id="getIsInGroupShift" parameterType="String">
+         UPDATE dbo.FMacchine SET la_id= #{laid} WHERE ma_codice= #{maco}
+    </update>
+
+    <!-- 更新暂停表的恢复时间-zm -->
+    <update id="upLaZThfsj" parameterType="String">
+         UPDATE dbo.La_zanting SET hfsj = GETDATE() WHERE hfsj is null AND la_id=#{laid}
+    </update>
+
+    <!--机加零件配送-->
+    <select id="getlaId" parameterType="Integer" resultType="Integer">
+        SELECT TOP 1 la_id FROM   dbo.Lavori
+        WHERE  ol_codice = ( SELECT DISTINCT ol_codice FROM dbo.Lavori
+                              WHERE  la_id = #{laId})
+        ORDER BY CAST(la_codseq AS INT) ASC
+    </select>
+
+    <select id="getrcId" parameterType="Integer" resultType="Integer">
+        SELECT DISTINCT rc_id FROM OrdiniDiLavoro WHERE ol_codice= (SELECT DISTINCT ol_codice FROM dbo.Lavori WHERE la_id= #{laId})
+    </select>
+
+    <select id="getdispatchJjInfo" parameterType="Integer" resultType="com.example.demo.station.model.DispatchJjModel">
+        SELECT bom.ar_desart ,bom.ar_udm2 ,ol.rc_id ,rc.ar_desart AS ar_desart1 ,
+        bom.ar_figlio drawno ,bom.Material_Spec ,bom.bom_CLPH ,psm.ID,
+        bom.db_qtanec ,la.la_id , bom.db_qtanec AS qty_ps
+        FROM   dbo.LA_DistintaBase bom
+        INNER JOIN dbo.Lavori la ON bom.La_id = la.la_id
+        INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        INNER JOIN dbo.FCommesse fc ON fc.co_codice = rc.rc_cocodice
+        LEFT JOIN PS_List_Item ps ON ps.la_id = la.la_id AND bom.ar_udm2 = ps.arcodice AND ( ps.pstype = 'ZPLJ' OR ps.pstype = 'ZPPT')
+        LEFT JOIN dbo.PS_List_Main psm ON ps.la_id = psm.La_id AND ps.PS_MainID = psm.ID
+        LEFT JOIN ( SELECT  t.co_descom ,
+                            t.ar_codice ,
+                            SUM(t.KW_Qty) KW_Qty ,
+                            dbo.get_view_KF_Info_kw(t.co_descom, t.ar_codice) ps_name
+                    FROM    view_KF_Info_ps t
+                    WHERE   t.KW_Qty > 0
+                            AND t.wh_id IN ( '4', '6' )
+                    GROUP BY t.co_descom ,
+                            t.ar_codice
+                  ) KF_Info ON bom.ar_udm2 = KF_Info.ar_codice
+                               AND fc.co_descom = KF_Info.co_descom
+        WHERE  la.la_id = #{laid} AND ol.rc_id =#{rcid}
+        AND ( bom.ar_udm2 LIKE N'0103%'
+              OR bom.ar_udm2 LIKE N'0104%'
+              OR bom.ar_udm2 LIKE N'0105%'
+              OR bom.ar_udm2 LIKE N'0109%'
+              OR bom.ar_udm2 LIKE N'03%'
+            )
+    </select>
+
+    <select id="getdispatchJjInfoPre" parameterType="Integer"
+            resultType="com.example.demo.station.model.DispatchJjModel">
+        SELECT
+        b.*
+        FROM
+        (
+        SELECT
+        row_number () OVER ( ORDER BY la_id ) AS ca,
+        t.*
+        FROM
+        (
+        SELECT distinct  ps.ar_desart ,ps.arcodice,ol.rc_id ,rc.ar_desart AS ar_desart1 ,
+        ps.drawno ,ps.Material_Spec ,ps.qty,ps.bom_CLPH ,ps.ID,ps.qty_ps,la.la_id
+        FROM  PS_List_Item ps
+        INNER JOIN dbo.Lavori la ON ps.La_id = la.la_id
+        INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        WHERE  ps.la_id = #{laid} AND ol.rc_id =#{rcid} AND ps.isPreview = 1  AND ( ps.pstype = 'ZPLJ' OR ps.pstype = 'ZPPT')
+        ) t
+        ) b
+        WHERE
+        ca >= #{startNum} and ca <![CDATA[<=]]> #{endNum}
+    </select>
+
+    <select id="getTotalPre" parameterType="Integer" resultType="Integer">
+        SELECT COUNT (1) FROM
+        (  SELECT distinct  ps.ar_desart ,ps.arcodice,ol.rc_id ,rc.ar_desart AS ar_desart1 ,
+        ps.drawno ,ps.Material_Spec ,ps.qty,ps.bom_CLPH ,ps.ID,ps.qty_ps,la.la_id
+        FROM  PS_List_Item ps
+        INNER JOIN dbo.Lavori la ON ps.La_id = la.la_id
+        INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        WHERE  ps.la_id = #{laid} AND ol.rc_id =#{rcid} AND ps.isPreview = 1  AND ( ps.pstype = 'ZPLJ' OR ps.pstype = 'ZPPT')) t
+    </select>
+
+    <select id="countPsMain" resultType="Integer">
+        SELECT COUNT(*) FROM dbo.PS_List_Main WHERE La_id=#{laId} AND isPreview=1 and PS_Type=#{pstype}
+    </select>
+
+    <select id="countPsItem" resultType="Integer">
+       SELECT COUNT(*) FROM dbo.PS_List_Item WHERE La_id=#{laId} and pstype=#{pstype}
+    </select>
+
+    <insert id="insPSListMain">
+        INSERT INTO dbo.PS_List_Main
+        ( La_id ,PS_Code , CreateTime ,CreateMan ,PS_Type ,PS_Status ,acceptman,isPreview)
+        VALUES  ( #{param1} ,#{param2} ,GETDATE() , #{param3} ,#{param4} ,0 ,null ,1 )
+    </insert>
+
+    <select id="selectPsMainId" parameterType="String" resultType="Integer">
+       SELECT DISTINCT ID FROM dbo.PS_List_Main WHERE PS_Code=#{psCode} AND isPreview=1
+    </select>
+
+    <select id="selectPsMainpsCode" resultType="String">
+        SELECT DISTINCT TOP 1 PS_Code FROM dbo.PS_List_Main WHERE CreateTime > CONVERT(VARCHAR(10),GETDATE(),120) ORDER BY PS_Code DESC
+    </select>
+
+    <select id="selectPsMainpsCodeold" resultType="String">
+        SELECT DISTINCT TOP 1 PS_Code FROM dbo.PS_List_Main WHERE La_id=#{laId} AND isPreview=1 and PS_Type=#{pstype} ORDER BY PS_Code DESC
+    </select>
+
+    <select id="countPsItemarUdm2" resultType="Integer">
+       SELECT COUNT(*) FROM dbo.PS_List_Item WHERE PS_MainID=#{Id} AND arcodice=#{arUdm2} AND drawno=#{drawno}
+    </select>
+
+    <select id="countPsItemarUdm2Qt" resultType="Integer">
+       SELECT DISTINCT qty_ps FROM dbo.PS_List_Item WHERE La_id=#{laId} AND arcodice=#{arUdm2} AND drawno=#{drawno}
+    </select>
+
+    <insert id="insPSListItem">
+        INSERT INTO dbo.PS_List_Item
+        ( PS_MainID ,qty ,Createdate ,Createman ,arcodice ,la_id ,ar_desart ,Material_Spec ,qty_ps ,drawno,bom_CLPH,isPreview,pstype)
+        VALUES  ( #{param1} ,#{param2},GETDATE(),#{param3},#{param4},#{param5},#{param6},#{param7},#{param8},#{param9},#{param10},1,#{param11})
+    </insert>
+
+    <update id="upPSListItemdate">
+         UPDATE dbo.PS_List_Item SET Createdate=GETDATE(),isPreview=1,qty_ps=#{qtyPs} WHERE PS_MainID=#{Id} AND arcodice=#{arUdm2} AND drawno=#{drawno}
+    </update>
+
+    <update id="upPSItemps" parameterType="Integer">
+         UPDATE dbo.PS_List_Item SET isPreview=2 WHERE La_id=#{laId} AND isPreview=1
+    </update>
+
+    <update id="upPsMainps" parameterType="Integer">
+         UPDATE dbo.PS_List_Main SET isPreview=2 WHERE La_id=#{laId} AND isPreview=1
+    </update>
+
+    <delete id="deletePSItemps">
+        DELETE  FROM dbo.PS_List_Item WHERE ID=#{Id}
+    </delete>
+
+    <!--刀工具配送-->
+    <select id="getdispatchDgjInfolaid" parameterType="Integer"
+            resultType="com.example.demo.station.model.DispatchDgjModel">
+        SELECT
+        b.*
+        FROM
+        (
+        SELECT
+        row_number () OVER ( ORDER BY ma_codice ) AS ca,
+        t.*
+        FROM
+        (
+        SELECT DISTINCT lf.La_id,lf.ma_codice ,lf.Qty,lf.Qty AS Qtyps,fm.ma_desmac,rc.rc_arcodice drawno ,
+        ISNULL(fm.wl_tool_gg, fm.wl_tool_xh) wl_tool_gg ,fm.wl_tool_dept
+        FROM dbo.LA_FA_FM lf
+        LEFT JOIN dbo.FMacchine fm ON lf.ma_codice = fm.ma_codice
+        LEFT JOIN dbo.Lavori la ON lf.La_id = la.la_id
+        LEFT JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        LEFT JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        WHERE  lf.La_id=#{laId}
+        ) t
+        ) b
+        WHERE
+        ca >= #{startNum} and ca <![CDATA[<=]]> #{endNum}
+        ORDER BY ma_codice
+    </select>
+
+    <select id="getdispatchDgjInfolaidtotal" parameterType="Integer" resultType="Integer">
+        SELECT COUNT (1) FROM
+        (SELECT DISTINCT lf.La_id,lf.ma_codice ,lf.Qty,lf.Qty AS Qtyps,fm.ma_desmac,rc.rc_arcodice drawno ,
+        ISNULL(fm.wl_tool_gg, fm.wl_tool_xh) wl_tool_gg ,fm.wl_tool_dept
+        FROM dbo.LA_FA_FM lf
+        LEFT JOIN dbo.FMacchine fm ON lf.ma_codice = fm.ma_codice
+        LEFT JOIN dbo.Lavori la ON lf.La_id = la.la_id
+        LEFT JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        LEFT JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        WHERE  lf.La_id=#{laId}) t
+    </select>
+
+    <select id="getdispatchDgjInfoque" parameterType="com.example.demo.station.model.DgjSearchModel"
+            resultType="com.example.demo.station.model.DispatchDgjModel">
+        SELECT
+        b.*
+        FROM
+        (
+        SELECT
+        row_number () OVER ( ORDER BY ar_codice ) AS ca,
+        t.*
+        FROM
+        (SELECT DISTINCT
+        kw.ar_codice ,fm.ma_desmac ,kw.qty, 1 AS Qtyps ,fm.wl_tool_gg + ' '+fm.wl_tool_xh as wl_tool_gg ,fm.wl_tool_dept
+        FROM dbo.Ware_Lib_KW kw
+        INNER JOIN dbo.FMacchine fm ON kw.ar_codice = fm.ma_codice
+        WHERE wh_Id = '8' and kw.qty>0
+        <if test="dgjSearchModel.department != null and dgjSearchModel.department != ''">
+            and kw.department =#{dgjSearchModel.department}
+        </if>
+        <if test="dgjSearchModel.maDesmac != null and dgjSearchModel.maDesmac != ''">
+            and fm.ma_desmac like (N'%'+ #{dgjSearchModel.maDesmac} +'%')
+        </if>
+        <if test="dgjSearchModel.arCodice != null and dgjSearchModel.arCodice != ''">
+            and kw.ar_codice like (N'%'+ #{dgjSearchModel.arCodice} +'%')
+        </if>
+        <if test="dgjSearchModel.wlToolGg != null and dgjSearchModel.wlToolGg != ''">
+            and (fm.wl_tool_xh like (N'%'+ #{dgjSearchModel.wlToolGg} +'%') or
+            fm.wl_tool_gg like (N'%'+ #{dgjSearchModel.wlToolGg} +'%'))
+        </if>
+        ) t
+        ) b
+        WHERE
+        ca >= #{dgjSearchModel.startNum} and ca <![CDATA[<=]]> #{dgjSearchModel.endNum}
+    </select>
+
+    <select id="getdispatchDgjInfoquetotal" parameterType="com.example.demo.station.model.DgjSearchModel"
+            resultType="Integer">
+        SELECT COUNT (1) FROM
+        (SELECT DISTINCT
+        kw.ar_codice ,fm.ma_desmac ,fm.wl_tool_gg + ' '+fm.wl_tool_xh as wl_tool_gg ,fm.wl_tool_dept
+        FROM dbo.Ware_Lib_KW kw
+        INNER JOIN dbo.FMacchine fm ON kw.ar_codice = fm.ma_codice
+        WHERE wh_Id = '8' and kw.qty>0
+        <if test="dgjSearchModel.department != null and dgjSearchModel.department != ''">
+            and kw.department =#{dgjSearchModel.department}
+        </if>
+        <if test="dgjSearchModel.maDesmac != null and dgjSearchModel.maDesmac != ''">
+            and fm.ma_desmac like (N'%'+ #{dgjSearchModel.maDesmac} +'%')
+        </if>
+        <if test="dgjSearchModel.arCodice != null and dgjSearchModel.arCodice != ''">
+            and kw.ar_codice like (N'%'+ #{dgjSearchModel.arCodice} +'%')
+        </if>
+        <if test="dgjSearchModel.wlToolGg != null and dgjSearchModel.wlToolGg != ''">
+            and (fm.wl_tool_xh like (N'%'+ #{dgjSearchModel.wlToolGg} +'%') or
+            fm.wl_tool_gg like (N'%'+ #{dgjSearchModel.wlToolGg} +'%'))
+        </if>) t
+    </select>
+
+    <insert id="insLAFAFM">
+        INSERT INTO dbo.LA_FA_FM ( La_id ,ma_codice ,Qty ,createUser ,createTime,Is_Flag)
+        VALUES ( #{param1} ,#{param2},#{param3},#{param4},GETDATE(),1)
+    </insert>
+
+    <select id="getdispatchDgjInfoPre" parameterType="Integer"
+            resultType="com.example.demo.station.model.DispatchJjModel">
+        SELECT
+        b.*
+        FROM
+        (
+        SELECT
+        row_number () OVER ( ORDER BY ar_desart ) AS ca,
+        t.*
+        FROM
+        (
+        SELECT DISTINCT  ps.ar_desart ,ps.arcodice,ps.drawno ,ps.Material_Spec,ps.bom_CLPH,ps.qty,ps.qty_ps,ps.ID,
+        ol.rc_id ,rc.ar_desart AS ar_desart1
+        FROM  PS_List_Item ps
+        LEFT JOIN dbo.LA_FA_FM lf ON ps.la_id = lf.La_id
+        INNER JOIN dbo.Lavori la ON ps.La_id = la.la_id
+        INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        WHERE  ps.la_id = #{laId} AND ps.isPreview = 1 AND ps.pstype = N'ZPDGJ'
+        ) t
+        ) b
+        WHERE
+        ca >= #{startNum} and ca <![CDATA[<=]]> #{endNum}
+    </select>
+
+    <select id="getDgjTotalPre" parameterType="Integer" resultType="Integer">
+        SELECT COUNT (1) FROM
+        ( SELECT DISTINCT  ps.ar_desart ,ps.arcodice,ps.drawno ,ps.Material_Spec,ps.bom_CLPH,ps.qty,ps.qty_ps,ps.ID,
+        ol.rc_id ,rc.ar_desart AS ar_desart1
+        FROM  PS_List_Item ps
+        LEFT JOIN dbo.LA_FA_FM lf ON ps.la_id = lf.La_id
+        INNER JOIN dbo.Lavori la ON ps.La_id = la.la_id
+        INNER JOIN dbo.OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN dbo.RigheCommessa rc ON ol.rc_id = rc.rc_id
+        WHERE  ps.la_id = #{laId} AND ps.isPreview = 1 AND ps.pstype = 'ZPDGJ') t
+    </select>
+
+    <!--保存为模板-->
+    <select id="selectarCodice" parameterType="Integer" resultType="String">
+        SELECT DISTINCT ol.ar_codice FROM dbo.Lavori la
+        INNER JOIN OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+        WHERE ( la.La_id = #{laId} OR la.parent_la_codseq = #{laId} )
+    </select>
+    <select id="selectcpFlag" parameterType="Integer" resultType="String">
+        SELECT DISTINCT la1.cp_flag FROM dbo.Lavori la1 WHERE ( la1.La_id = #{laId} OR la1.parent_la_codseq = #{laId} )
+    </select>
+    <select id="selectlaCodseq" parameterType="Integer" resultType="String">
+        SELECT DISTINCT la1.la_codseq FROM dbo.Lavori la1 WHERE ( la1.La_id = #{laId} OR la1.parent_la_codseq = #{laId} )
+    </select>
+    <select id="selectopCodice" parameterType="Integer" resultType="String">
+        SELECT DISTINCT la1.op_codice FROM dbo.Lavori la1 WHERE ( la1.La_id = #{laId} OR la1.parent_la_codseq = #{laId} )
+    </select>
+    <select id="selectCounttemp" resultType="Integer">
+        SELECT COUNT(*) FROM   dbo.LA_Part_Op_temp
+        WHERE  ar_codice = #{arCodice} AND cp_flag = #{cpFlag} AND la_codseq = #{laCodseq} AND op_codice = #{opCodice}
+    </select>
+    <delete id="delTemp">
+        DELETE  FROM dbo.LA_Part_Op_temp
+        WHERE  ar_codice = #{arCodice} AND cp_flag = #{cpFlag} AND la_codseq = #{laCodseq} AND op_codice = #{opCodice}
+    </delete>
+    <insert id="insTemp">
+        INSERT INTO dbo.LA_Part_Op_temp ( JY_Info , JY_Info_min , JY_Info_max , man , createTime , c_la_codseq ,
+                  ar_codice , cp_flag , la_codseq , op_codice , counta )
+        VALUES (#{param1} ,NULL ,NULL ,#{param2},GETDATE() ,#{param3},#{param4},#{param5},#{param6},#{param7}, #{param8})
+    </insert>
+    <delete id="delOldInfo">
+        DELETE  FROM dbo.LA_Part_Op_Info WHERE   La_id = #{laId} AND is_LA_Part_Op_temp = 1
+    </delete>
+    <delete id="delCheckResult">
+        DELETE  FROM dbo.CheckResult WHERE   os_Id = #{os_id} AND is_LA_Part_Op_temp = 1
+    </delete>
+    <select id="selectCounttemp1" resultType="Integer">
+          SELECT count(*)  FROM dbo.LA_Part_Op_temp lt
+          WHERE lt.ar_codice = ( SELECT DISTINCT ol.ar_codice FROM dbo.Lavori la INNER JOIN OrdiniDiLavoro ol ON la.ol_codice = ol.ol_codice
+                                 WHERE  ( la.La_id = #{laId} OR la.parent_la_codseq = #{laId} ) )
+          AND lt.cp_flag = ( SELECT DISTINCT la1.cp_flag FROM dbo.Lavori la1 WHERE ( la1.La_id = #{laId} OR la1.parent_la_codseq = #{laId} ) )
+          AND lt.la_codseq = ( SELECT DISTINCT la1.la_codseq FROM dbo.Lavori la1 WHERE ( la1.La_id = #{laId} OR la1.parent_la_codseq = #{laId} ) )
+          AND lt.op_codice = ( SELECT DISTINCT la1.op_codice FROM dbo.Lavori la1 WHERE ( la1.La_id = #{laId}  OR la1.parent_la_codseq = #{laId} ) )
+    </select>
+    <select id="selectJYInfo" resultType="String">
+       SELECT JY_Info FROM dbo.LA_Part_Op_temp
+       WHERE ar_codice = #{param1} AND cp_flag = #{param2} AND la_codseq = #{param3} AND op_codice = #{param4} AND counta = #{param5}
+    </select>
+    <select id="selectMaxnum" parameterType="Integer" resultType="Integer">
+       SELECT MAX(num) FROM   LA_Part_Op_Info WHERE  La_id = #{laId}
+    </select>
+    <insert id="insLAPartOpInfonew">
+        INSERT  INTO dbo.LA_Part_Op_Info ( La_id , JY_Info , SFTG , num , Status , createUser , createTime , is_LA_Part_Op_temp , Is_Flag  )
+        VALUES  ( #{param1} , #{param2} , 0 , #{param3} , 0 , #{param4} , GETDATE() , 1 , 1 )
+    </insert>
+    <select id="selectLAPartOpInid" resultType="Integer">
+       SELECT DISTINCT ID FROM LA_Part_Op_Info WHERE La_id=#{param1} AND JY_Info=#{param2} AND num=#{param3} AND createUser=#{param4}
+    </select>
+    <insert id="insCheckResultnew">
+        INSERT  INTO dbo.CheckResult ( lp_Id , os_Id , cs_emp , cs_date , cs_Result , cs_status , FG_times  , is_LA_Part_Op_temp )
+        VALUES  ( #{param1} , #{param2} , #{param3} , GETDATE() , #{param4} , N'合格' , #{param5}  , 1 )
+    </insert>
+    <insert id="insOLLaSinglenew">
+        INSERT  INTO dbo.OL_La_Single ( os_Id , la_Id , ols_status , Is_Flag , FG_times  )
+        VALUES  ( #{param1} , #{param2} , 15 , 1 , #{param3} )
+    </insert>
+
+
+
+</mapper>

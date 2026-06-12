@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage_a.mapper.A_StorageCheckMapper">
+
+    <select id="queryStorageCheckList" parameterType="map" resultType="com.example.demo.storage_a.model.A_StorageCheckModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.*,b.room_no,b.room_name,b.room_no || ' '||b.room_name as room_no_name from st_a_storage_check a
+        left join st_a_storage_room b on a.room_id = b.id
+        <where>
+           1=1
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+
+    <select id="totalStorageCheck" parameterType="map" resultType="Integer">
+        select count(*) from st_a_storage_check a
+        left join st_a_storage_room b on a.room_id = b.id
+        <where>
+        1=1
+        </where>
+    </select>
+
+
+    <select id="queryStorageCheckDetailByStorageCheckId" parameterType="map" resultType="com.example.demo.storage_a.model.A_StorageCheckDetailModel">
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.*,c.code,c.inventory_name,c.code || ' '||c.inventory_name as code_name,c.unit,c.specifications from st_a_storage_check_detail a
+        left join st_a_in_storage_detail b on a.in_storage_detail_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        <where>
+            a.storage_check_id = #{storageCheckId}
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+    </select>
+
+
+    <select id="totalStorageCheckDetail" parameterType="map" resultType="Integer">
+        select count(*) from st_a_storage_check_detail a
+        left join st_a_in_storage_detail b on a.in_storage_detail_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        <where>
+            a.storage_check_id = #{storageCheckId}
+        </where>
+    </select>
+
+<!--    <select id="queryRoomIdAndName" resultType="com.example.demo.storage.entity.StorageRoom">-->
+<!--        select id,room_no || ' '|| room_name as room_name from st_storageroom where 1=1-->
+<!--    </select>-->
+
+<!--    <select id="findRoomIdAndNameById" parameterType="String" resultType="com.example.demo.storage.entity.StorageRoom">-->
+<!--        select id,room_no || ' '|| room_name as room_name from st_storageroom where id=#{roomId}-->
+<!--    </select>-->
+<!--    -->
+<!--    <select id="queryInStorageDetailByInStorageId" parameterType="String" resultType="com.example.demo.storage.model.InStorageDetailModel">-->
+<!--        select a.id,a.batch_no,a.quantity,a.location_code,a.storage_code,a.remarks,a.storage_code,b.code,b.inventory_name,b.unit,b.specifications,b.is_single,d.room_no ||' '|| d.room_name as room_name-->
+<!--        from st_instorage_detail a-->
+<!--            left join bas_inventory b on a.inventory_id = b.id-->
+<!--            left join st_instorage c on a.instorage_id = c.id-->
+<!--            left join st_storageroom d on c.room_id = d.id-->
+<!--        <where>-->
+<!--            instorage_id = #{inStorageId}-->
+<!--        </where>-->
+<!--        order by a.inventory_id asc-->
+<!--    </select>-->
+</mapper>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.hourQueryMapper">
+
+    <!--获取界面所有数据-->
+    <select id="getAllInfoList" parameterType="com.example.demo.station.model.FSearchModel"
+            resultType="com.example.demo.station.model.hourQueryModel">
+        SELECT
+        b.*
+        FROM
+        (
+        SELECT
+        row_number () OVER ( ORDER BY ma_codice ) AS ca,
+        t.*
+        FROM
+        (
+        SELECT DISTINCT
+        fc.PROJECT_NAME AS co_descom,
+        ol.ol_codice,
+        rc.ARCODICE AS rc_arcodice,
+        rc.ARDESART AS ar_desart,
+        CAST( ol.ol_qta AS int ) qty,
+        la.la_codseq || op.FNAME AS op_desope,
+        la.ma_codice,
+        fm.FNAME AS ma_desmac,
+        fd2.NAME AS di_nomina,
+        fb.FB_TIME,
+        fb.FB_DATE,
+        la.la_dtinprv,
+        la.la_dtfiprv,
+        la.Fact_end,
+        CASE WHEN fb.ISKY = 0 THEN '否'
+        WHEN fb.ISKY = 1 THEN '是'
+        END Is_KY
+        FROM
+        WS_ORDERJOBS la
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        INNER JOIN BD_PROJECT fc ON rc.PROJECTNO = fc.PROJECT_NO
+        LEFT JOIN WS_PROCESSREP fb ON la.la_id = fb.la_Id
+        INNER JOIN BAS_PROCESSES op ON la.OP_CODICE = op.FNUMBER
+        LEFT JOIN BAS_DEVICE fm ON fm.DEVICEID = la.MA_CODICE
+        LEFT JOIN  ZNZZ_SZF.BD_PERSON_DOC fd2 ON fb.FB_MAN = fd2.CODE and fd2.IS_DELETE=0
+        WHERE fb.FB_MAN = #{fsearchModel.user}
+        <if test="fsearchModel.coDescom != null and fsearchModel.coDescom != ''">
+            AND fc.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.coDescom}), '%')
+        </if>
+        <if test="fsearchModel.maDesmac != null and fsearchModel.maDesmac != ''">
+            AND fm.FNAME LIKE concat(concat('%', #{fsearchModel.maDesmac}), '%')
+        </if>
+        AND fb.FB_DATE BETWEEN TO_DATE(NVL( #{fsearchModel.fbDateBegin}, '1900-01-01 00:00:00'), 'yyyy-mm-dd hh24:mi:ss')
+                   AND TO_DATE(NVL( #{fsearchModel.fbDateEnd}, '5500-01-01 00:00:00'), 'yyyy-mm-dd hh24:mi:ss')
+        ) t
+        ) b
+        WHERE
+        ca >= #{fsearchModel.startNum} and ca <![CDATA[<=]]> #{fsearchModel.endNum}
+        ORDER BY FB_DATE DESC
+    </select>
+
+    <!--数据总数-->
+    <select id="getTotal" parameterType="com.example.demo.station.model.FSearchModel" resultType="Integer">
+        SELECT COUNT (1) FROM
+        (  SELECT DISTINCT
+        fc.PROJECT_NAME AS co_descom,
+        ol.ol_codice,
+        rc.ARCODICE AS rc_arcodice,
+        rc.ARDESART AS ar_desart,
+        CAST( ol.ol_qta AS int ) qty,
+        la.la_codseq || op.FNAME AS op_desope,
+        la.ma_codice,
+        fm.FNAME AS ma_desmac,
+        fd2.NAME AS di_nomina,
+        fb.FB_TIME,
+        fb.FB_DATE,
+        la.la_dtinprv,
+        la.la_dtfiprv,
+        la.Fact_end,
+        CASE WHEN fb.ISKY = 0 THEN '否'
+        WHEN fb.ISKY = 1 THEN '是'
+        END Is_KY
+        FROM
+        WS_ORDERJOBS la
+        INNER JOIN WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        INNER JOIN BD_PROJECT fc ON rc.PROJECTNO = fc.PROJECT_NO
+        LEFT JOIN WS_PROCESSREP fb ON la.la_id = fb.la_Id
+        INNER JOIN BAS_PROCESSES op ON la.OP_CODICE = op.FNUMBER
+        LEFT JOIN BAS_DEVICE fm ON fm.DEVICEID = la.MA_CODICE
+        LEFT JOIN  ZNZZ_SZF.BD_PERSON_DOC fd2 ON fb.FB_MAN = fd2.CODE and fd2.IS_DELETE=0
+        WHERE fb.FB_MAN = #{fsearchModel.user}
+        <if test="fsearchModel.coDescom != null and fsearchModel.coDescom != ''">
+            AND fc.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.coDescom}), '%')
+        </if>
+        <if test="fsearchModel.maDesmac != null and fsearchModel.maDesmac != ''">
+            AND fm.FNAME LIKE concat(concat('%', #{fsearchModel.maDesmac}), '%')
+        </if>
+        AND fb.FB_DATE BETWEEN TO_DATE(NVL( #{fsearchModel.fbDateBegin}, '1900-01-01 00:00:00'), 'yyyy-mm-dd hh24:mi:ss')
+                   AND TO_DATE(NVL( #{fsearchModel.fbDateEnd}, '5500-01-01 00:00:00'), 'yyyy-mm-dd hh24:mi:ss')
+        ) t
+    </select>
+
+    <select id="starttime" resultType="String">
+        SELECT ADD_MONTHS(SYSDATE, -2) from dual
+    </select>
+
+    <!--<select id="endtime" resultType="String">-->
+        <!--SELECT GETDATE()-->
+    <!--</select>-->
+
+    <select id="getSumhour" parameterType="com.example.demo.station.model.FSearchModel" resultType="String">
+        SELECT SUM(fb.FB_TIME) sumfbtime FROM WS_ORDERJOBS la
+        INNER JOIN  WS_MANUBATCHS ol ON la.ol_codice = ol.ol_codice
+        INNER JOIN SC_PLANORDERS rc ON rc.ID = ol.RC_ID
+        INNER JOIN BD_PROJECT fc ON rc.PROJECTNO = fc.PROJECT_NO
+        LEFT JOIN WS_PROCESSREP fb ON la.la_id = fb.la_Id
+        LEFT JOIN BAS_DEVICE fm ON fm.DEVICEID = la.MA_CODICE
+        WHERE fb.FB_MAN = #{fsearchModel.user}
+        <if test="fsearchModel.coDescom != null and fsearchModel.coDescom != ''">
+            AND fc.PROJECT_NAME LIKE concat(concat('%', #{fsearchModel.coDescom}), '%')
+        </if>
+        <if test="fsearchModel.maDesmac != null and fsearchModel.maDesmac != ''">
+            AND fm.FNAME LIKE concat(concat('%', #{fsearchModel.maDesmac}), '%')
+        </if>
+        AND fb.FB_DATE BETWEEN TO_DATE(NVL( #{fsearchModel.fbDateBegin}, '1900-01-01 00:00:00'), 'yyyy-mm-dd hh24:mi:ss')
+                       AND TO_DATE(NVL( #{fsearchModel.fbDateEnd}, '5500-01-01 00:00:00'), 'yyyy-mm-dd hh24:mi:ss')
+    </select>
+
+</mapper>

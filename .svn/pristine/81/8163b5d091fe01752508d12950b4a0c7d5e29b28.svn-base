@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.OperatorHandleMapper">
+    <select id="getHandleTasks" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        A.ROUTE_ID,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PROCESS_ID,
+        D.PROCESS_NAME,
+        D.TEC_VERSION_ID,
+        D.INSPECTION_FLAG,
+        D.PRODUCTION_MODE,
+        A.STATE,
+        A.ISRECEIVE AS IS_RECEIVE,
+        A.TASK_QTY,
+        A.RATED_HOUR,
+        A.INSPECTION_RESULT,
+        A.TASK_TYPE
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        LEFT JOIN WIP_TASK_USER E ON A.ID=E.WIP_TASK_ID
+        WHERE A.state = '生产' AND A.DISPATCH_FLAG = 1
+        <if test="userId != null and userId != ''">
+            AND E.USER_ID=#{userId}
+        </if>
+    </select>
+
+    <select id="getDetail" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        A.PLAN_START_TIME,
+        A.PLAN_END_TIME,
+        A.ACTUAL_START_TIME,
+        A.ACTUAL_END_TIME,
+        A.STATE,
+        E.INSPECTION_RESULT,
+        A.TASK_QTY,
+        B.ID AS ORDER_ID,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PRODUCTION_MODE,
+        D.PROCESS_NAME
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        LEFT JOIN QMS_INSPECTION_SHEET E ON A.ID=E.TASK_ID
+        WHERE A.state = '生产'
+        AND A.DISPATCH_FLAG = 1
+        AND E.CATEGORY=1
+        <if test="id!=null and id!=''">
+            and A.ID=#{id}
+        </if>
+    </select>
+
+    <select id="getInspectionItems" resultType="com.example.demo.station.model.InspectionItemModel">
+        SELECT D.ID,D.DESCRIPTION,D.CATEGORY,D.UNIT,C.STANDARD_CONTENT,C.TOOLS,C.FREQUENCY
+        FROM WIP_TASK A
+        LEFT JOIN TEC_INSPECTION_BIND B ON A.ROUTE_ID=B.TEC_ROUTE_ID
+        LEFT JOIN QMS_INSPECTION_STANDARD C ON B.INSPECTION_STANDARD_ID=C.ID
+        LEFT JOIN QMS_INSPECTION_STANDARD_ITEM D ON C.ID=D.STAND_ID
+        <if test="id!=null and id!=''">
+            WHERE C.INSPECTION_FLAG=1 AND A.ID=#{id}
+        </if>
+    </select>
+
+    <insert id="finishTask" useGeneratedKeys="true" keyColumn="id" keyProperty="id"
+            parameterType="com.example.demo.station.entity.WipTaskEnd">
+        INSERT INTO WIP_TASK_END (
+        ID,
+        TASK_ID,
+        END_TIME,
+        END_USER
+        )
+        VALUES (
+        #{id},
+        #{taskId} ,
+        #{endTime},
+        #{endUser}
+        )
+    </insert>
+
+    <insert id="addOperator" useGeneratedKeys="false" keyColumn="id" keyProperty="id" parameterType="java.util.List">
+        INSERT INTO WIP_TASK_END_USER (
+        ID,
+        TASK_ID,
+        TASK_END_ID,
+        USER_ID
+        )
+        SELECT * FROM
+        <foreach collection="list" item="item" index="index" open="" close="" separator="UNION ALL">
+            (
+            SELECT
+            #{item.id},
+            #{item.taskId},
+            #{item.taskEndId},
+            #{item.userId}
+            FROM dual
+            )
+        </foreach>
+    </insert>
+
+    <select id="getInspectionRecords" resultType="com.example.demo.station.model.InspectionRecordModel">
+        SELECT
+        A.CATEGORY,
+        A.INSPECTION_RESULT,
+        A.INSPECTION_TIME,
+        A.INSPECTOR_NAME,
+        C.ORDER_NO,
+        D.INVENTORY_NAME as PRODUCT_NAME,
+        E.PROCESS_NAME
+        FROM QMS_INSPECTION_SHEET A
+        LEFT JOIN WIP_TASK B ON B.ID=A.TASK_ID
+        LEFT JOIN ERP_ORDER C ON B.ERP_ORDER_ID = C.ID
+        LEFT JOIN BAS_INVENTORY D ON C.INVENTORY_ID = D.ID
+        LEFT JOIN TEC_ROUTE E ON B.ROUTE_ID = E.ID
+        <if test="taskId!=null and taskId!=''">
+            WHERE B.ID=#{taskId}
+            Order by A.INSPECTION_TIME asc
+        </if>
+    </select>
+
+</mapper>

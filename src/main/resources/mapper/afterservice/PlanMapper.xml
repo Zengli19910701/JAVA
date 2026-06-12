@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.afterservice.mapper.PlanMapper">
+
+    <select id="queryTaskList" resultType="com.example.demo.afterservice.model.PlanModel">
+        select p.*,u.user_name,r.area_name,t.service_type_name
+        from spring_afterservice.t_plan p
+        left join spring_base.t_user u on p.user_id=u.user_id
+        left join spring_afterservice.t_areacity a on p.areacity_id = a.city_id
+        left join spring_afterservice.t_area r on a.area_id=r.area_id
+        left join spring_afterservice.t_servicetype t on t.servicetype_id=p.servicetype_id
+        <where>
+            1=1
+            <if test="search.areaName != null and search.areaName != ''">
+                and (r.area_name like concat(concat('%', #{search.areaName}), '%'))
+            </if>
+            <if test="search.serviceTypeName != null and search.serviceTypeName != ''">
+                and (t.servicetype_id = #{search.serviceTypeName})
+            </if>
+            <if test="search.originalProject != null and search.originalProject != ''">
+                and (p.original_project like concat(concat('%', #{search.originalProject}), '%'))
+            </if>
+            <if test="search.serviceProject != null and search.serviceProject != ''">
+                and (p.service_project like concat(concat('%', #{search.serviceProject}), '%'))
+            </if>
+            <if test="search.datelist != null">
+                and (p.plan_date between STR_TO_DATE(CONCAT(#{search.datelist[0]}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                                      and STR_TO_DATE(CONCAT(#{search.datelist[1]}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s'))
+            </if>
+            <if test="search.userId != null and search.userId != ''">
+                and (p.user_id = #{search.userId})
+            </if>
+            <if test="search.planStatusName != null and search.planStatusName != ''">
+                and (p.plan_status = #{search.planStatusName})
+            </if>
+        </where>
+        order by p.plan_date desc,p.plan_id desc
+    </select>
+    <select id="getprovincelist" resultType="com.example.demo.afterservice.entity.AreaCity">
+        SELECT distinct province from spring_afterservice.t_areacity
+        where province is not null
+    </select>
+
+    <select id="getcity" resultType="com.example.demo.afterservice.entity.AreaCity">
+        SELECT distinct city from spring_afterservice.t_areacity
+        where  province = #{areapro} and city is not null
+    </select>
+
+    <select id="getAreabypc" resultType="com.example.demo.afterservice.entity.AreaCity">
+        SELECT * FROM spring_afterservice.t_areacity where province=#{areapro} and  city=#{areac}
+    </select>
+
+    <select id="getAllServiceType" resultType="com.example.demo.afterservice.entity.ServiceType">
+        select * from spring_afterservice.t_servicetype
+    </select>
+
+    <select id="getplannum" resultType="string">
+        select max(CONCAT(YEAR(NOW()),LPAD(SUBSTR(plan_num,9,4)+1,4,'0'))) as num
+        from spring_afterservice.t_plan
+        where YEAR(plan_date) = YEAR(NOW()) and servicetype_id=#{servicetypeId}
+    </select>
+    <select id="getplannum1" resultType="string">
+        select CONCAT(YEAR(NOW()),'0001') as num from DUAL
+    </select>
+
+    <select id="getshadmin" resultType="com.example.demo.afterservice.model.PlanModel">
+        SELECT  us.user_id,us.user_name
+        FROM spring_base.t_user_role_rel re
+        left join spring_base.t_user us on us.user_id=re.user_id where re.role_id=137
+    </select>
+
+    <select id="getUserIdByStaffNo" resultType="long">
+        select user_id from spring_base.t_user where user_number=#{StaffNo}
+    </select>
+
+    <select id="getUserNameByStaffNo" resultType="String">
+        select user_name from spring_base.t_user where user_id=#{StaffNo}
+    </select>
+
+    <select id="getAreaNameByid" resultType="String">
+        select remark from spring_afterservice.t_areacity where city_id=#{cityId}
+    </select>
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuWXInfosMapper">
+
+    <select id="getManuWXinfosList" resultType="com.example.demo.production.model.ManuWXInfosModel">
+        select sm.*,sp.la_codseq gxseq,sp.opname  gxname ,
+        d.name deptname,wc.wcname wcname
+        from sc_manuwxinfos sm
+        left join ws_orderjobs sp on sp.la_id=sm.smpid
+        left join znzz_szf.org_department d on sp.departmentno=d.code
+        left join bas_workcenter wc on wc.wcno=sp.cl_codice
+        <where>
+            wxnum= #{wxnum}
+        </where>
+    </select>
+
+    <select id="getManuWXToERPList" resultType="com.example.demo.production.model.ManuWXInfosModel">
+        select m.*,sp.projectno,sp.scnum,sp.arudm,sp.weights,sp.partnum,
+        s.departmentno,s.cl_codice wcno,s.op_codice gxnum,s.la_codseq gxseq
+        from sc_manuwxinfos m
+        left join WS_ORDERJOBS  s on s.la_id=m.smpid
+        left join WS_MANUBATCHS wm on wm.ol_codice=s.ol_codice
+        left join sc_planorders sp on sp.id=wm.rc_id
+        <where>
+            m.wxnum = #{wxnum}
+        </where>
+    </select>
+
+
+</mapper>

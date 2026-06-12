@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasProducesMapper">
+
+    <select id="queryProducesList" resultType="com.example.demo.basic.model.BasProducesModel">
+        select * from BAS_PRODUCES
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+                and (pronumber  like concat(concat('%', #{search}), '%')
+                or proname like concat(concat('%', #{search}), '%')
+                (typename  like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by pronumber
+    </select>
+
+</mapper>

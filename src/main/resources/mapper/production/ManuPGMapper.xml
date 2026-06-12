@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.production.mapper.ManuPGMapper">
+
+    <select id="getManuPGByUserList" resultType="com.example.demo.production.model.ManuPGModel">
+        select * from sc_manupgreq
+        <where>
+            creater = #{uc}
+        </where>
+        order by createdate desc
+    </select>
+
+    <select id="getManuPGByDeptList" resultType="com.example.demo.production.model.ManuPGModel">
+        select * from sc_manupgreq
+        <where>
+            deptcode like  concat(concat('%', #{dc}), '%')
+        </where>
+        order by createdate desc
+    </select>
+
+</mapper>

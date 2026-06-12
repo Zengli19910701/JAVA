@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.ProdProcessMapper">
+
+    <select id="queryProdProcessList" resultType="com.example.demo.production.model.ProdProcessModel">
+        select
+        a.id as "id",
+        a.deptName as "deptName",
+        a.batchNumber as "batchNumber",
+        a.prodNumber as "prodNumber",
+        a.lineNumber as "lineNumber",
+        a.resoNumber as "resoNumber",
+        a.dispOrder as "dispOrder",
+        a.dispMan as "dispMan",
+        a.ordeNumber as "ordeNumber",
+        a.mateSpec as "mateSpec",
+        a.techRequest as "techRequest",
+        a.techPictNumb as "techPictNumb",
+        a.clientName as "clientName",
+        a.outNumber as "outNumber",
+        a.needDelitime as "needDelitime",
+        a.dispNumber as "dispNumber",
+        a.orderState as "orderState",
+        a.missState as "missState",
+        a.procName as "procName",
+        a.currProcnumber  as "currProcnumber",
+        a.mateCode  as "mateCode",
+        a.mateName  as "mateName",
+        a.modId as "modId"
+        from  PRODPLAN  a
+        <where>
+            1=1
+            <if test="prodNumber !=null and prodNumber != ''">
+                and a.prodNumber = #{prodNumber}
+            </if>
+            <if test="deptName != null and deptName != ''">
+                and a.deptName = #{deptName}
+            </if>
+            <if test="clientName != null and clientName != ''">
+                and a.clientName = #{clientName}
+            </if>
+            <if test="orderState != null and orderState != ''">
+                and a.orderState = #{orderState}
+            </if>
+            <if test="needDelitimeStart != null and needDelitimeStart != '' and needDelitimeEnd != null and needDelitimeEnd != ''">
+                and a.needDelitime between to_date(#{needDelitimeStart},'yyyy-MM-dd') and to_date(#{needDelitimeEnd},'yyyy-MM-dd')
+            </if>
+            <if test="search!=null and search!=''">
+                and (
+                a.resoNumber like concat(concat('%', #{search}), '%')
+                or a.dispMan like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+            order by a.createdTime desc
+    </select>
+
+    <select id="findProdProcessInfo" resultType="com.example.demo.production.model.ProdProcessModel">
+        select
+        a.id,a.order_no,a.qty,remain_qty,a.so_code,a.inventory_id,a.plan_start_time,
+        a.plan_end_time,a.state,a.origin_flag,a.hide_flag,a.remark,a.actual_start_time,
+        a.actual_end_time,a.tec_version_id,a.project_code,a.purchase_time,a.contract_price,a.team_id,
+        b.code as inventory_no,b.inventory_name,c.id as version_id,c.version_no from erp_order a
+        left join bas_inventory b on a.inventory_id = b.id
+        left join tec_version c on a.tec_version_id = c.id
+        where a.id = #{id}
+    </select>
+
+    <select id="queryProdMissionList" resultType="com.example.demo.production.model.ProdProcessModel">
+        select
+        a.id as "id",
+        a.deptName as "deptName",
+        a.batchNumber as "batchNumber",
+        a.prodNumber as "prodNumber",
+        a.lineNumber as "lineNumber",
+        a.resoNumber as "resoNumber",
+        a.dispOrder as "dispOrder",
+        b.dispMan as "dispMan",
+        a.ordeNumber as "ordeNumber",
+        a.mateSpec as "mateSpec",
+        a.techRequest as "techRequest",
+        a.techPictNumb as "techPictNumb",
+        a.clientName as "clientName",
+        a.outNumber as "outNumber",
+        a.needDelitime as "needDelitime",
+        b.dispNumber as "dispNumber",
+        a.orderState as "orderState",
+        b.missState as "missState",
+        b.procName as "procName",
+        b.procnumber  as "currProcnumber",
+        b.iskeyProcess  as "iskeyProcess",
+        b.isneedCheck  as "isneedCheck",
+        b.islastProcess  as "islastProcess",
+        b.isneedMaterials  as "isneedMaterials",
+        a.mateCode  as "mateCode",
+        a.mateName  as "mateName",
+        b.processId  as "processId",
+        a.modId as "modId"
+        from  PRODPLAN  a
+        left join (SELECT *  from  (SELECT
+        a.batchNumber,
+        a.prodNumber,
+        a.lineNumber,
+        a.procnumber,
+        a.dispMan,
+        a.dispNumber,
+        a.iskeyProcess,
+        a.isneedCheck,
+        a.islastProcess,
+        a.isneedMaterials,
+        a.procName,
+        a.missState,
+        a.processId,
+        row_number() over(partition by batchNumber order by procnumber asc) row_number
+        from  prodMission  a
+        where a.MISSSTATE != '任务完成')  t
+        where t.row_number = '1')  b   on   a.batchNumber = b.batchNumber  and a.prodNumber = b.prodNumber and a.lineNumber = b.lineNumber
+        <where>
+            1=1  and  a.orderState   in ('已派工','工作中')
+            <if test="prodNumber !=null and prodNumber != ''">
+                and a.prodNumber = #{prodNumber}
+            </if>
+            <if test="deptName != null and deptName != ''">
+                and a.deptName = #{deptName}
+            </if>
+            <if test="clientName != null and clientName != ''">
+                and a.clientName = #{clientName}
+            </if>
+            <if test="orderState != null and orderState != ''">
+                and a.orderState = #{orderState}
+            </if>
+            <if test="missState != null and missState != ''">
+                and b.missState = #{missState}
+            </if>
+            <!--<if test="needDelitimeStart != null and needDelitimeStart != '' and needDelitimeEnd != null and needDelitimeEnd != ''">-->
+                <!--and a.needDelitime between to_date(#{needDelitimeStart},'yyyy-MM-dd') and to_date(#{needDelitimeEnd},'yyyy-MM-dd')-->
+            <!--</if>-->
+            <if test="search!=null and search!=''">
+                and (
+                a.resoNumber like concat(concat('%', #{search}), '%')
+                or a.dispMan like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by a.createdTime desc
+    </select>
+
+    <update id="receiveProcess" parameterType="map">
+        update  prodMission a
+        set a.MISSSTATE = '已开工',
+        a.lgman = #{userName} ,
+        a.lgtime = sysdate
+        where  a.BATCHNUMBER = #{batchNumber}  and  a.LINENUMBER = #{lineNumber}  and   a.procnumber = #{procnumber}
+    </update>
+
+    <update id="submitProcessZj" parameterType="map">
+        update  prodMission a
+        set a.MISSSTATE = #{missState},
+        a.zjman = #{userName} ,
+        a.zjtime = sysdate
+        where  a.BATCHNUMBER = #{batchNumber}  and   a.procnumber = #{procnumber}
+    </update>
+
+    <update id="submitProcessWg" parameterType="map">
+        update  prodMission a
+        set a.MISSSTATE = #{missState},
+        a.wgman = #{userName} ,
+        a.wgtime = sysdate
+        where  a.BATCHNUMBER = #{batchNumber}  and   a.procnumber = #{procnumber}
+    </update>
+
+
+    <select id="getprepMatedetail" resultType="com.example.demo.production.model.planMotorModel">
+        select
+        b.id as "id",
+        b.prodNumber as "prodNumber",
+        b.batchNumber as "batchNumber",
+        b.motoName as "motoName",
+        b.motoCode as "motoCode",
+        b.procName as "procName",
+        b.prepmateName as "prepmateName",
+        b.prepmateCode as "prepmateCode",
+        b.motoBarcode as "motoBarcode"
+     from  planMotor   b
+     where  b.batchNumber = #{batchNumber}  and  b.procName = #{procName}
+    </select>
+
+    <select id="getEmptyLocation" resultType="com.example.demo.production.model.EmptyLocationModel">
+        select  a.cPosCode as "cPosCode",
+				a.cPosName as "cPosName",
+				b.cWhCode as "cWhCode"
+        from
+        (SELECT  货位编码 as "cPosCode",货位名称  as "cPosName" from  成品库空货位 a)  a  LEFT JOIN  Position b  on  a.cPosCode = b.cPosCode
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+                and (
+                a.cPosCode like '%'+#{search}+'%'
+                or a.cPosName like '%'+#{search}+'%'
+                )
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertRdrecord10" parameterType="map">
+    declare @id bigint ;
+    declare @AutoID bigint ;
+    declare @cCode VARCHAR(32) ;
+    declare @num int ;
+    select @id = max(a.id)+1    from  rdrecord10 a;
+    select @AutoID = max(a.id)+1    from  rdrecords10 a;
+    select @num = count(*)    from  rdrecord10 a where substring(a.cCode,3,6) = DateName(year,GetDate())+DateName(month,GetDate());
+    if @num = 0
+                SELECT @cCode = 'CR'+DateName(year,GetDate())+DateName(month,GetDate())+'00001';
+    else
+             SELECT @cCode = 'CR'+CONVERT(VARCHAR,CONVERT(bigint,max(substring(a.cCode,3,11)))+1)  from  rdrecord10 a
+             where substring(a.cCode,3,6) = DateName(year,GetDate())+DateName(month,GetDate());
+    insert into  rdrecord10  (
+                    id,
+                    bRdFlag,
+                    cVouchType,
+                    cBusType,
+                    cSource,
+                    cWhCode,
+                    cMaker,
+                    dDate,
+                    cDepCode,
+                    cMPoCode,
+                    iproorderid,
+                    cCode,
+                    bTransFlag,
+                    bIsSTQc)
+    VALUES  (
+                    @id,
+                    CONVERT(tinyint,'1'),
+                    '10',
+                    '成品入库',
+                    '生产订单',
+                    #{cwhCode},
+                    #{userName},
+                    GETDATE(),
+                    #{deptName},
+                    #{prodNumber},
+                    #{modId},
+                    @cCode,
+                    CONVERT(bit,'0'),
+                    CONVERT(bit,'0'));
+
+    INSERT  into  rdrecords10 (
+                    AutoID,
+                    id,
+                    cInvCode,
+                    iQuantity,
+                    iFlag,
+                    bRelated,
+                    bLPUseFree,
+                    iRSRowNO,
+                    iOriTrackID,
+                    bCosting,
+                    cmocode,
+                    imoseq,
+                    iExpiratDateCalcu,
+                    iorderdid,
+                    iordercode,
+                    isodid,
+                    cPosition,
+                    iposflag
+    )
+    VALUES (
+                    @AutoID,
+                    @id,
+                    #{mateCode},
+                    CONVERT(tinyint,#{dispNumber}),
+                    CONVERT(decimal,'0'),
+                    CONVERT(bit,'0'),
+                    CONVERT(bit,'0'),
+                    CONVERT(int,'0'),
+                    CONVERT(bigint,'0'),
+                    CONVERT(bit,'1'),
+                    #{prodNumber},
+                    #{lineNumber},
+                    CONVERT(smallint,'0'),
+                    #{modId},
+                    #{resoNumber},
+                    #{modId},
+                    #{cposCode},
+                    CONVERT(smallint,'1')
+    )
+
+    </insert>
+
+    <insert id="insertRdrecords10" parameterType="map">
+
+    </insert>
+
+</mapper>

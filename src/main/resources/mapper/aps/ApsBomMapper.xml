@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ApsBomMapper">
+    <select id="queryBomMiddleTreeList" parameterType="String" resultType="com.example.demo.aps.model.ApsBomModel">
+        select
+        a.fid as "fid",
+        NVL(a.fparentid,'0') as "fparentid" ,
+        a.fisleaf as "fisleaf",
+        a.flevel as "flevel",
+        a.flongnumber as "flongnumber",
+        a.fname as "fname",
+        a.fnumber as "fnumber",
+        a.fpdmstoreage as "fpdmstoreage",
+        a.fprojectid as "fprojectid",
+        a.fpdmproject as "fpdmproject",
+        a.fmodel as "fmodel",
+        a.fpicturenumber as "fpicturenumber",
+        a.fconsumefixqty as "fconsumefixqty",
+        a.fpicturenumber as "fpicturenumber",
+        a.fconsumefixqty as "fconsumefixqty",
+        a.fdeviceqty as "fdeviceqty",
+        a.fmaterialstandard as "fmaterialstandard",
+        a.ftechnician as "ftechnician",
+        a.ftechprice as "ftechprice",
+        a.fgrossweight as "fgrossweight",
+        a.fnetweight as "fnetweight",
+        a.farea as "farea",
+        a.fheight as "fheight",
+        a.fblkqty as "fblkqty",
+        a.fblksize as "fblksize",
+        a.fpurstandard as "fpurstandard",
+        a.fbomseq as "fbomseq",
+        a.fmaterialattribute as "fmaterialattribute",
+        a.fbompath as "fbompath",
+        a.fpdmupbompath as "fpdmupbompath",
+        a.fpdmdutydepartment as "fpdmdutydepartment",
+        a.fversion as "fversion",
+        a.flbjname as "flbjname",
+        a.flbjpicturenum as "flbjpicturenum"
+        from  APS_t_Bom  a
+        <where>
+            a.fprojectid= #{fprojectid} and a.fmaterialattribute='10030'
+        </where>
+        order by to_number(a.fbomseq) asc
+    </select>
+    <select id="getBOMChildList" resultType="com.example.demo.aps.model.ApsBomModel">
+        select t.*,d.name  deptname,f.name pdmdeptname
+        from APS_t_Bom t
+        left join znzz_szf.org_department d on t.fdutydepartment=d.code
+        left join znzz_szf.org_department f on t.fpdmdutydepartment=f.code
+        <where>
+             1=1
+            <if test="fid != null and fid !=''">
+                and (t.fparentid= #{fid} or t.fid= #{fid} )
+            </if>
+            <if test="search != null and search != ''">
+                and (t.fname like concat(concat('%', #{search}), '%')
+                or t.fnumber like concat(concat('%', #{search}), '%')
+                or t.fmaterialattribute= #{search}
+                )
+            </if>
+            and t.fmaterialattribute='10030'
+        </where>
+        order by fnumber
+    </select>
+
+    <select id="getBOMPorcessList" resultType="com.example.demo.aps.model.ApsBomEntryModel">
+        select t.*,p.fname procname,p.fnumber procnum,
+        pt.fname proctypename,py.fname proctechname,py.fprotechtype protechtype,
+        w.wcno,w.wcname,w.deptno,w.deptname
+        from t_bom_bommiddleentry t
+        left join bas_processes p on p.id=t.foprationid
+        left join bas_processtype pt on p.protype=pt.id
+        left join BAS_PROTECHNOLOGY py on t.fprotechnologyid=py.id
+        left join bas_workcenter w on w.id=t.fworkcenterid
+        <where>
+            t.fparentid= #{fid}
+        </where>
+        order by t.fwpseq
+    </select>
+    <select id="QueryDistProject" resultType="String">
+        SELECT DISTINCT FPROJECTID FROM "APS_T_BOM"
+    </select>
+    <!--<select id="QueryDistProject"  resultType="String">-->
+        <!--select DISTINCT p.projectname-->
+        <!--from aps_ws_manubatchs m-->
+        <!--left join sc_planorders p on p.id=m.rc_id-->
+        <!--order by m.ol_dtinprv-->
+    <!--</select>-->
+
+</mapper>

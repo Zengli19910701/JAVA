@@ -1,0 +1,94 @@
+spring:
+  http:
+    encoding:
+      charset: utf-8
+      enabled: true
+      force: true
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+  profiles:
+    active: dev
+  application:
+    name: znzz-szf-a
+  main:
+    allow-bean-definition-overriding: true
+  # 设置文件请求大小
+  servlet:
+    multipart:
+    # 设置最大文件大小为100MB
+    max-file-size: 100MB
+    # 设置最大请求大小为100MB
+    max-request-size: 100MB
+    # 设置让Spring Boot能够通过URL访问到对应的文件
+  mvc:
+    static-path-pattern: /uploadFiles1/**
+  resources:
+    static-locations: file:E:/workerjob/image/
+  #mybatis
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  #实体扫描，多个package用逗号或者分号分隔
+  typeAliasesPackage: com.example.demo.*.entity
+  global-config:
+    #主键类型  0:"数据库ID自增", 1:"用户输入ID",2:"全局唯一ID (数字类型唯一ID)", 3:"全局唯一ID UUID";
+    id-type: 0
+    #字段策略 0:"忽略判断",1:"非 NULL 判断"),2:"非空判断"
+    field-strategy: 2
+    #驼峰下划线转换
+    db-column-underline: true
+    #刷新mapper 调试神器
+    refresh-mapper: true
+    #数据库大写下划线转换
+    capital-mode: true
+    #序列接口实现类配置
+    #key-generator: com.baomidou.springboot.xxx
+    #逻辑删除配置
+    logic-delete-value: -1
+    logic-not-delete-value: 0
+    #自定义填充策略接口实现
+    #meta-object-handler: com.baomidou.springboot.xxx
+    #自定义SQL注入器
+    #sql-injector: com.baomidou.mybatisplus.mapper.LogicSqlInjector
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+logging:
+    config: classpath:logback-spring.xml
+    level:
+      root: info
+      com.csicit.ace: info
+server:
+  #不配置时为8080
+  port: 8081
+ace:
+  top:
+    package:
+      name: com.example.demo
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 50000
+        readTimeout: 50000
+
+mqtt:
+  url: tcp://47.98.242.158:1883
+  username: 6600DWTCTGateway001
+  password: demoToken
+  clientId: 6600DWTCTGateway001
+  keepalive: 40
+  subscribeRoot: sub/#
+  sslenable: false
+  customer:
+    clientIdPrefix: wmmp
+    topics: v4/#
+    qos: 0
+    completionTimeout: 9999900
+  producer:
+    clientIdPrefix: 6600DWTCTGateway001
+    topic: v4/p/post/thing/live/json/1.1

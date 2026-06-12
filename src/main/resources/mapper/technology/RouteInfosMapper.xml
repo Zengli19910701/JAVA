@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.RouteInfosMapper">
+
+    <select id="getRouteInfosList" parameterType="String" resultType="com.example.demo.technology.model.RouteInfosModel">
+        select r.*,wc.wcname,d.name deptname
+         from TEC_ROUTEINFOS r
+         left join bas_workcenter wc on wc.wcno=r.wcnum
+         left join znzz_szf.org_department d on r.deptnum=d.code
+         <where>
+             1=1
+             <if test="routenum != null and routenum != ''">
+                 and r.routenum=#{routenum}
+             </if>
+         </where>
+        order by r.sequence*1
+    </select>
+
+</mapper>

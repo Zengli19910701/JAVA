@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasMaterialGroupMapper">
+
+    <select id="queryMaterialGroupList" resultType="com.example.demo.basic.entity.BasMaterialGroup">
+        select * from BD_MATERIALTYPE a
+        where a.FLONGNUMBER not like '99%'
+        order by a.fnumber
+    </select>
+
+    <select id="queryMaterialGroupListLevel" resultType="com.example.demo.basic.entity.BasMaterialGroup">
+        select * from BD_MATERIALTYPE a
+        <where>
+            a.FLONGNUMBER not like '99%' and a.flevel=#{flevel}
+        </where>
+        order by a.fnumber
+    </select>
+    <select id="queryMaterialGroupListFparentid" resultType="com.example.demo.basic.entity.BasMaterialGroup">
+        select * from BD_MATERIALTYPE a
+        <where>
+            a.FLONGNUMBER not like '99%' and a.fparentid=#{fparentid}
+        </where>
+        order by a.fnumber
+    </select>
+
+</mapper>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.basic.mapper.BasTestgrouperMapper">
+    <select id="getPeopleByTGID" resultType="com.example.demo.basic.model.BasTestgrouperModel">
+        select t.id,t.usernum,s.name username
+        from bas_testgrouper t
+        left join znzz_szf.BD_PERSON_DOC  s on s.code = t.usernum
+        <where>
+            t.tgid=#{tgid}
+        </where>
+        order by t.usernum
+    </select>
+
+</mapper>

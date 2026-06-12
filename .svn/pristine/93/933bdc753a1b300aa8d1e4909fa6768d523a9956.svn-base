@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.AGVCallingMapper">
+
+    <select id="getList" parameterType="String" resultType="com.example.demo.storage.model.agvcallModel">
+        SELECT distinct
+        AC.ID,
+        AC.STOCK_BARCODE,
+        AC.START_POSITION,
+        AC.END_POSITION,
+        AC.GOODS_CODE,
+        AC.QUANTITY,
+        AC.CREATE_USER,
+        AC.CODE,
+        AC.TYPE,
+        AC.WH_AREA,
+        AC.GOODS_NAME,
+        AC.SERIAL_NUMBER，
+        FD.NAME ,
+        AP.AGVPOSITIONNAME AS SAGVPOSITIONNAME,
+        AP.AGVPOSITION AS SAGVPOSITION,
+        AP.AGVPOSITIONNO AS SAGVPOSITIONNO,
+        AP.AGVSIZE,
+        AP2.AGVPOSITIONNAME AS EAGVPOSITIONNAME,
+        AP2.AGVPOSITIONNO AS EAGVPOSITIONNO,
+        AP2.AGVPOSITION AS EAGVPOSITION
+        FROM ZNZZ_SZF_A.ST_AGVCALLED AC
+        LEFT JOIN ZNZZ_SZF_A.ST_AGVPOSITION AP ON AC.START_POSITION = AP.AGVPOSITIONNO
+        LEFT JOIN ZNZZ_SZF_A.ST_AGVPOSITION AP2 ON AC.END_POSITION = AP2.AGVPOSITIONNO
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON FD.CODE = AC.CREATE_USER and FD.IS_DELETE=0
+        WHERE AC.STATUS=0 AND AC.CREATE_USER=#{userId}
+    </select>
+
+    <select id="getOne" parameterType="String" resultType="com.example.demo.storage.model.agvcallModel">
+        SELECT distinct
+        AC.ID,
+        AC.STOCK_BARCODE,
+        AC.START_POSITION,
+        AC.END_POSITION,
+        AC.GOODS_CODE,
+        AC.QUANTITY,
+        AC.CREATE_USER,
+        FD.NAME ,
+        AP.AGVMSG,
+        AP.AGVPOSITIONNAME AS SAGVPOSITIONNAME,
+        AP.AGVPOSITION AS SAGVPOSITION,
+        AP.AGVPOSITIONNO AS SAGVPOSITIONNO,
+        AP.AGVSIZE,
+        AP.AGVSIZENO,
+        AP2.AGVPOSITIONNAME AS EAGVPOSITIONNAME,
+        AP2.AGVPOSITIONNO AS EAGVPOSITIONNO,
+        AP2.AGVPOSITION AS EAGVPOSITION
+        FROM ZNZZ_SZF_A.ST_AGVCALLED AC
+        LEFT JOIN ZNZZ_SZF_A.ST_AGVPOSITION AP ON AC.START_POSITION = AP.AGVPOSITIONNO
+        LEFT JOIN ZNZZ_SZF_A.ST_AGVPOSITION AP2 ON AC.END_POSITION = AP2.AGVPOSITIONNO
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON FD.CODE = AC.CREATE_USER and  FD.IS_DELETE=0
+        WHERE AC.STATUS=0 AND AC.ID=#{id}
+    </select>
+
+    <select id="queryList" parameterType="com.example.demo.storage.model.agvcallModel" resultType="com.example.demo.storage.model.agvcallModel">
+        SELECT distinct
+        AC.*,
+        FD.NAME ,
+        AP.AGVPOSITIONNAME AS SAGVPOSITIONNAME,
+        AP.AGVPOSITION AS SAGVPOSITION,
+        AP.AGVSIZE,
+        AP2.AGVPOSITIONNAME AS EAGVPOSITIONNAME,
+        AP2.AGVPOSITION AS EAGVPOSITION
+        FROM ZNZZ_SZF_A.ST_AGVCALLED AC
+        LEFT JOIN ZNZZ_SZF_A.ST_AGVPOSITION AP ON AC.START_POSITION = AP.AGVPOSITIONNO
+        LEFT JOIN ZNZZ_SZF_A.ST_AGVPOSITION AP2 ON AC.END_POSITION = AP2.AGVPOSITIONNO
+        LEFT JOIN ZNZZ_SZF.BD_PERSON_DOC FD ON FD.CODE = AC.CREATE_USER and  FD.IS_DELETE=0
+        WHERE ac.id is not null
+        <if test="searchModel.status != null and searchModel.status != ''">
+            and AC.STATUS = #{searchModel.status}
+        </if>
+        <if test="searchModel.name != null and searchModel.name != ''">
+            and FD.NAME like concat(concat('%', #{searchModel.name}), '%')
+        </if>
+        <if test="searchModel.agvsize != null and searchModel.agvsize != ''">
+            and AP.AGVSIZE like concat(concat('%', #{searchModel.agvsize}), '%')
+        </if>
+        <if test="searchModel.stockBarcode != null and searchModel.stockBarcode != ''">
+            and AC.STOCK_BARCODE like concat(concat('%', #{searchModel.stockBarcode}), '%')
+        </if>
+        <if test="searchModel.screateDate != null and searchModel.screateDate != ''">
+            and AC.CREATE_DATE &gt;= TO_DATE(#{searchModel.screateDate}, 'yyyy-mm-dd hh24:mi:ss')
+        </if>
+        <if test="searchModel.ecreateDate != null and searchModel.ecreateDate != ''">
+            and AC.CREATE_DATE &lt;=  TO_DATE(#{searchModel.ecreateDate}, 'yyyy-mm-dd hh24:mi:ss')
+        </if>
+        <if test="searchModel.sagvposition != null and searchModel.sagvposition != ''">
+            and  AP.AGVPOSITION like concat(concat('%', #{searchModel.sagvposition}), '%')
+        </if>
+        <if test="searchModel.eagvposition != null and searchModel.eagvposition != ''">
+            and AP2.AGVPOSITION like concat(concat('%', #{searchModel.eagvposition}), '%')
+        </if>
+        <if test="searchModel.sagvpositionname != null and searchModel.sagvpositionname != ''">
+            and  AP.AGVPOSITIONNAME like concat(concat('%', #{searchModel.sagvpositionname}), '%')
+        </if>
+        <if test="searchModel.eagvpositionname != null and searchModel.eagvpositionname != ''">
+            and AP2.AGVPOSITIONNAME like concat(concat('%', #{searchModel.eagvpositionname}), '%')
+        </if>
+        <if test="searchModel.goodsCode != null and searchModel.goodsCode != ''">
+            and AC.GOODS_CODE like concat(concat('%', #{searchModel.goodsCode}), '%')
+        </if>
+    </select>
+
+    <select id="selName" parameterType="String" resultType="String">
+        SELECT distinct M_NAME FROM ST_MATERIALQCODE WHERE ERP_CODE=#{erpCode}
+    </select>
+
+    <delete id="delAGV">
+        DELETE FROM ST_AGVCALLED
+    </delete>
+
+    <insert id="insAGV">
+        INSERT  INTO ST_AGVCALLED( TYPE , CODE , STOCK_BARCODE , START_POSITION , END_POSITION , WH_AREA ,
+          GOODS_CODE ,  GOODS_NAME , QUANTITY , SERIAL_NUMBER ,CREATE_DATE,STATUS,CREATE_USER)
+        VALUES(1,#{param1},#{param2},#{param3},#{param4},1,#{param5},#{param6},#{param7},NULL,TO_DATE(#{param8}, 'yyyy-mm-dd hh24:mi:ss'),0,#{param9})
+    </insert>
+
+    <select id="getAGVPosition" resultType="map">
+        SELECT DISTINCT agvpositionno || '-' || agvpositionname as agvpositionname ,agvpositionno FROM ST_AGVPOSITION WHERE NO is  not null
+        <if test="agvposition != null and agvposition != ''">
+            and agvposition=#{agvposition}
+        </if>
+        <if test="agvmsg != null and agvmsg != ''">
+            and AGVMSG=#{agvmsg}
+        </if>
+        order by agvpositionno
+    </select>
+    <select id="getQYPosition" resultType="map">
+        SELECT DISTINCT agvposition FROM ST_AGVPOSITION WHERE NO is  not null
+        <if test="agvmsg != null and agvmsg != ''">
+            and AGVMSG=#{agvmsg}
+        </if>
+        order by agvposition
+    </select>
+
+    <update id="upagv">
+        UPDATE ST_AGVCALLED SET STATUS=#{status} WHERE CREATE_USER=#{userId} AND CODE=#{code}
+        AND STOCK_BARCODE=#{stockBarcode} AND START_POSITION=#{sagvpositionno} AND END_POSITION=#{eagvpositionnoone} AND STATUS=0
+    </update>
+
+
+
+</mapper>

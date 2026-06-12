@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.BasInventoryMapper">
+
+
+    <select id="queryInventoryCategoryList" resultType="com.example.demo.basic.entity.BasInventoryCategory">
+        select * from bas_inventory_category a
+        <where>
+            a.hide_flag = 0
+        </where>
+        order by cast(REGEXP_SUBSTR(a.sort_path, '[0-9]+') as int) asc
+    </select>
+
+    <select id="queryInventoryList" resultType="com.example.demo.basic.model.BasInventoryModel">
+        SELECT t.I_id,t.cInvCode,t.cInvName,t.bSelf,
+        t.cInvStd,t.cCreatePerson
+        FROM Inventory t
+        <where>
+            <if test="search != null and search != ''">
+                (t.cInvCode like concat(concat('%', #{search}), '%')
+                or t.cInvStd like concat(concat('%', #{search}), '%')
+                or t.cInvName like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="queryAllInventory" resultType="com.example.demo.basic.model.BasInventoryModel">
+        select
+        a.id,a.code,a.inventory_name,a.category_id,a.is_self_made,a.unit,a.type,a.main_unit,a.aux_unit,a.hide_flag,a.rate,
+        a.create_time,a.create_user_name,a.create_user_id,a.attribute_flag,a.supplier_name,b.category_name from
+        bas_inventory a
+        left join bas_inventory_category b on a.category_id = b.id
+        <where>
+            a.hide_flag = 0
+            <if test="idList != null and idList.size() != 0">
+                and a.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and (a.code like concat(concat('%', #{search}), '%')
+                or a.inventory_name like concat(concat('%', #{search}), '%'))
+            </if>
+            <if test="isSelfMade != null and isSelfMade != ''">
+                and a.is_self_made = #{isSelfMade}
+            </if>
+        </where>
+        order by a.code
+    </select>
+
+    <select id="queryInventoryBycode" resultType="com.example.demo.basic.model.BasInventoryModel">
+        SELECT t.I_id,t.cInvCode,t.cInvName,t.bSelf,
+        t.cInvStd,t.cCreatePerson
+        FROM Inventory t
+        <where>
+            t.cInvCode = #{cinvcode,jdbcType=VARCHAR}
+        </where>
+    </select>
+
+
+</mapper>

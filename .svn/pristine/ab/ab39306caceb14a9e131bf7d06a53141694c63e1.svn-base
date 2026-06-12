@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.PackageMapper">
+
+    <select id="queryPackageList" resultType="com.example.demo.production.entity.Package">
+        select a.*,
+        b.project_code,b.order_no,b.inventory_id,b.qty,b.state,
+        c.code as inventory_no,c.inventory_name
+        from sc_package a
+        left join erp_order b on a.joint_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        left join bas_inventory_category d on c.category_id = d.id
+        <where>
+            <if test="idList != null and idList.size() != 0">
+                and c.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and(c.code like concat(concat('%', #{search}), '%')
+                or c.inventory_name like concat(concat('%', #{search}), '%')
+                or b.order_no like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="getPackageInfo" resultType="com.example.demo.production.entity.Package">
+        select a.*,b.project_code,b.order_no,b.inventory_id,b.qty,b.state,
+        c.code as inventory_no,c.inventory_name
+        from sc_package a
+        left join erp_order b on a.joint_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        <where>
+            a.id = #{id}
+        </where>
+    </select>
+
+
+    <select id="queryErpOrderList" resultType="com.example.demo.production.model.ErpOrderModel">
+        select a.id,
+               a.order_no,
+               a.qty,
+               remain_qty,
+               a.so_code,
+               a.inventory_id,
+               a.plan_start_time,
+               a.plan_end_time,
+               a.state,
+               a.origin_flag,
+               a.hide_flag,
+               a.remark,
+               a.actual_start_time,
+               a.actual_end_time,
+               a.tec_version_id,
+               a.project_code,
+               a.purchase_time,
+               b.code as inventory_no,
+               b.inventory_name,
+               c.id   as version_id,
+               c.version_no
+        from erp_order a
+                 left join bas_inventory b on a.inventory_id = b.id
+                 left join tec_version c on a.tec_version_id = c.id
+        where a.state = '完成'
+        order by a.create_time desc
+    </select>
+
+
+</mapper>

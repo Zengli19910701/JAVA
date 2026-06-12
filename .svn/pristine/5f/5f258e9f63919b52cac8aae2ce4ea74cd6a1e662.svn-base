@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.TecInspectionBindMapper">
+
+    <select id="queryInspectionStandardByTecRouteId" parameterType="String" resultType="com.example.demo.technology.model.TecInspectionModel">
+        select a.id,a.tec_route_id,a.inspection_standard_Id,b.inspection_flag,b.tools,b.frequency,b.standard_content,c.check_item_name from tec_inspection_bind a
+            left join qms_inspection_standard b on a.inspection_standard_id = b.id
+            left join qms_check_item c on b.check_item_id = c.id
+        <where>
+            a.tec_route_id = #{tecRouteId}
+        </where>
+    </select>
+
+</mapper>

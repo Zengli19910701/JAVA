@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.technology.mapper.TecTempChanGxzbMapper">
+
+    <select id="getTempChangeGxzbList" resultType="com.example.demo.technology.model.TecTempChanGxzbModel">
+        select  t.id as "id",
+        t.parentid as "parentid",
+        t.entrusttype as "entrusttype",
+        t.wpseq as "wpseq",
+        t.operation as "operation",
+        t.oprationname as "oprationname",
+        t.newoprationname as "newoprationname",
+        b.wcname as "newworkcenter",
+        a.wcname as "oldworkcenter",
+        t.supplier as "supplier",
+        t.processbatch as "processbatch",
+        t.machingtime as "machingtime",
+        t.processreq as "processreq",
+        t.protechnology as "protechnology",
+        t.operationgroupne as "operationgroupne",
+        t.edittype as "edittype",
+        t.currentflag as "currentflag",
+        t.created_by as "createdBy",
+        t.created_time as "createdTime",
+        t.updated_by as "updatedBy",
+        t.updated_time as "updatedTime"
+        from TEM_TECHCHANGEGXZB t
+        left join  (select distinct wcno, wcname from  BAS_WORKDEV)  a on a.wcno = t.oldworkcenter
+        left join  (select distinct wcno, wcname from  BAS_WORKDEV)  b on b.wcno = t.newworkcenter
+        <where>
+            1=1
+            <if test="parentid != null and parentid !=''">
+              and   t.parentid = #{parentid}
+            </if>
+            <if test="search != null and search != ''">
+                and t.oprationname like concat(concat('%', #{search}), '%')
+            </if>
+        </where>
+        order by wpseq asc
+    </select>
+
+</mapper>

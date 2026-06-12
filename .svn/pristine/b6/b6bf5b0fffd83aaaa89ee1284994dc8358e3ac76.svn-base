@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.basic.mapper.TeamStaffMapper">
+
+    <select id="queryTeamStaffList" parameterType="string" resultType="com.example.demo.basic.model.TeamStaffModel">
+        select
+        a.id,a.staff_name,a.bas_team_id,a.hide_flag,a.role_name,b.team_no,b.team_name,b.section_id,c.section_no,c.section_name,c.section_no
+        ||' '||c.section_name as
+        section_combine,d.workshop_no,d.workshop_name,d.workshop_no||' '||d.workshop_name as workshop_combine from
+        bas_team_staff a
+        left join bas_team b on a.bas_team_id = b.id
+        left join bas_section c on b.section_id = c.id
+        left join bas_workshop d on c.workshop_id = d.id
+        <where>
+            a.bas_team_id = #{basTeamId}
+            and a.hide_flag = 0
+            <if test="search!=null and search!=''">
+
+            </if>
+        </where>
+    </select>
+
+</mapper>

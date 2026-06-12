@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.ProcCheckMapper">
+
+    <select id="getProcCheckList" resultType="com.example.demo.production.model.ProcCheckModel">
+        select
+        a.id as "id",
+        a.processid as "processid",
+        a.deptName as "deptName",
+        a.prodNumber as "prodNumber",
+        a.batchNumber as "batchNumber",
+        a.lineNumber as "lineNumber",
+        a.resoNumber as "resoNumber",
+        a.dispOrder as "dispOrder",
+        a.dispNumber as "dispNumber",
+        a.procnumber as "procnumber",
+        a.iskeyProcess as "iskeyProcess",
+        a.procName as "procName",
+        a.checkRecord as "checkRecord",
+        a.speccheckRecord as "speccheckRecord",
+        a.checkResult as "checkResult",
+        a.speccheckResult as "speccheckResult",
+        a.zjRemarks as "zjRemarks",
+        a.specRemarks as "specRemarks",
+        a.zjMan  as "zjMan",
+        a.zjTime  as "zjTime",
+        a.specMan  as "specMan",
+        a.specTime  as "specTime",
+        a.checkType  as "checkType"
+        from  procCheck  a
+        <where>
+            1=1
+            <if test="batchNumber !=null and batchNumber != ''">
+                and a.batchNumber = #{batchNumber}
+            </if>
+            <if test="procName != null and procName != ''">
+                and a.procName = #{procName}
+            </if>
+            <if test="search!=null and search!=''">
+                and (
+                a.deptName like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by  a.zjtime desc,a.spectime desc
+    </select>
+
+</mapper>

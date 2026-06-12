@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.storage.mapper.InStorageMapper">
+    <resultMap type="com.example.demo.storage.entity.InStorage" id="InStorageMap">
+        <result property="id" column="ID"/>
+    </resultMap>
+
+    <select id="queryInStorageList" parameterType="map" resultType="com.example.demo.storage.model.InStorageModel">
+
+        select * from
+        (select t.*,rownum rn from
+        ((
+        select a.*,b.room_no || ' '||b.room_name as room_name from st_instorage a
+        left join st_storageroom b on a.room_id = b.id
+
+        <where>
+            1=1
+        </where>
+        )t)
+        where rownum <![CDATA[<=]]> #{endNum})
+        where rn>= #{startNum}
+
+    </select>
+
+    <select id="totalInStorage" parameterType="map" resultType="Integer">
+        select count(*) from st_instorage a
+        left join st_storageroom b on a.room_id = b.id
+        <where>
+        1=1
+        </where>
+    </select>
+
+    <select id="queryRoomIdAndName" parameterType="map" resultType="com.example.demo.storage.entity.StorageRoom">
+        select id,room_no || ' '|| room_name as room_name,is_shelves from st_storageroom where 1=1
+    </select>
+
+    <select id="findRoomIdAndNameById" parameterType="String" resultType="com.example.demo.storage.entity.StorageRoom">
+        select id,room_no || ' '|| room_name as room_name from st_storageroom where id=#{roomId}
+    </select>
+    
+    <select id="queryInStorageDetailByInStorageId" parameterType="String" resultType="com.example.demo.storage.model.InStorageDetailModel">
+        select a.id,a.batch_no,a.quantity,a.location_code,a.storage_code,a.remarks,a.storage_code,b.code,b.inventory_name,b.main_unit,b.attribute_flag,b.supplier_name,b.type,d.room_no ||' '|| d.room_name as room_name
+        from st_instorage_detail a
+            left join bas_inventory b on a.inventory_id = b.id
+            left join st_instorage c on a.instorage_id = c.id
+            left join st_storageroom d on c.room_id = d.id
+        <where>
+            instorage_id = #{inStorageId}
+        </where>
+        order by a.inventory_id asc
+    </select>
+
+    <!--<select id="selectInstorageNo" parameterType="List" resultType="com.example.demo.storage.entity.InStorage">-->
+            <!--select st_instorage_no from st_instorage-->
+    <!--</select>-->
+</mapper>

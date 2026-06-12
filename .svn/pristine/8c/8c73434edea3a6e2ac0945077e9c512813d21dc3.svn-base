@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.technology.mapper.ProcessMapper">
+
+    <insert id="insertLavori" parameterType="Map">
+        insert into WS_ORDERJOBS(
+        ol_codice,
+        la_codseq,
+        op_codice ,
+        tb_codice ,
+        cicli_codice ,
+        sq_id ,
+        cl_codice ,
+        la_qntprv ,
+        la_orelprv ,
+        la_oreaprv ,
+        la_oremprv ,
+        la_addprv ,
+        la_note ,
+        la_tipolav ,
+        la_qntcnf ,
+        la_priorita ,
+        la_qntbch ,
+        la_dtinprv ,
+        la_dtfiprv ,
+        receiveDate ,
+        receive_Man ,
+        checkDate ,
+        Fact_start ,
+        Fact_end ,
+        cp_attribute ,
+        cp_Is_key ,
+        cp_ra_re_time ,
+        cp_ra_time ,
+        cp_pc_re_time ,
+        cp_pc_time ,
+        cp_flag ,
+        cp_synergic ,
+        NC ,
+        la_status ,
+        La_content ,
+        departmentNo ,
+        dataNum ,
+        stage ,
+        prepare_status ,
+        Stop_Status ,
+        LA_Image ,
+        XJ_Status ,
+        parent_la_codseq ,
+        fm_status ,
+        m_status ,
+        Allow_Flag ,
+        Check_feed ,
+        Check_Man ,
+        move_Men ,
+        la_changeNote
+        )
+        select
+        a.ol_codice,
+        #{laSep},
+        #{opCodicex},
+        a.tb_codice ,
+        a.cicli_codice ,
+        a.sq_id ,
+        #{clCodice},
+        a.la_qntprv ,
+        a.la_orelprv ,
+        a.la_oreaprv ,
+        a.la_oremprv ,
+        a.la_addprv ,
+        a.la_note ,
+        a.la_tipolav ,
+        a.la_qntcnf ,
+        a.la_priorita ,
+        a.la_qntbch ,
+        a.la_dtinprv ,
+        a.la_dtfiprv ,
+        a.receiveDate ,
+        a.receive_Man ,
+        a.checkDate ,
+        a.Fact_start ,
+        a.Fact_end ,
+        #{cpAttribute},
+        #{cpIsKey},
+        a.cp_ra_re_time ,
+        a.cp_ra_time ,
+        a.cp_pc_re_time ,
+        a.cp_pc_time ,
+        '工步' ,
+        a.cp_synergic ,
+        a.NC ,
+        '05' ,
+        #{opCodice},
+        a.departmentNo ,
+        a.dataNum ,
+        a.stage ,
+        a.prepare_status ,
+        a.Stop_Status ,
+        a.LA_Image ,
+        a.XJ_Status ,
+        a.parent_la_codseq ,
+        a.fm_status ,
+        a.m_status ,
+        a.Allow_Flag ,
+        a.Check_feed ,
+        a.Check_Man ,
+        a.move_Men ,
+        'PDM工艺变更'
+        from  WS_ORDERJOBS  a
+        INNER JOIN WS_MANUBATCHS b ON a.ol_codice = b.ol_codice
+        INNER JOIN SC_PLANORDERS c ON b.rc_id = c.id
+        WHERE   c.Projectno = #{rcCocodice}
+        AND b.ar_codice = #{arCodice}
+        AND a.la_codseq = #{laCodseq}
+        AND c.snodeid = #{SNODEID}
+        AND a.la_status <![CDATA[<]]> 25
+        AND a.cp_flag = '工序'
+    </insert>
+
+    <select id="getLaid" parameterType="Map" resultType="Map">
+        select distinct   a.la_id as "laId"
+        from  WS_ORDERJOBS  a
+        INNER JOIN WS_MANUBATCHS b ON a.ol_codice = b.ol_codice
+        INNER JOIN SC_PLANORDERS c ON b.rc_id = c.id
+        WHERE   c.Projectno = #{rcCocodice}
+        AND b.ar_codice = #{arCodice}
+        AND a.la_codseq = #{laCodseq}
+        AND c.snodeid = #{SNODEID}
+        AND a.la_status <![CDATA[<]]> 25
+        AND a.cp_flag = #{cpFlag}
+    </select>
+    <select id="getManuOrderData" parameterType="Map" resultType="Map">
+        select
+        b.projectno as "projectno",  --工号
+        a.ar_codice as "arCodice",  --图号
+        c.name as "DeptName",--部门名称
+        d.paigongren as "paigongren",--派工人
+        b.scnum as "scnum",--生产订单号
+        a.ol_codice as "olCodice",--生产批次号
+        a.OL_DTINPRV as "olDtinprv",--计划开始时间
+        a.OL_DTFIPRV as "olDtfiprv",--计划结束时间
+        a.FACT_START as "factStart",--实际开始
+        a.FACT_END as "factEnd",--实际结束
+        --a.current_op ,
+        e.fname  as "currentOp",--当前工序
+        d.la_codseq as "laCodseq",--工序号
+        f.fname as "fname",--设备名称
+        a.ol_qta as "planQty",--计划数量
+        g.labelname  as "laStatus"--当前状态
+        from  WS_MANUBATCHS  a
+        inner join SC_PLANORDERS  b on a.rc_id = b.id
+        left join ZNZZ_SZF.ORG_DEPARTMENT c on b.deptname = c.code
+        inner join WS_ORDERJOBS d on a.current_op = d.la_id
+        inner join Bas_Processes e on d.op_codice = e.fnumber
+        inner join BAS_DEVICE f on d.ma_codice = f.deviceid
+        inner join States g on g.fieldname = 'LA_STATUS' and g.tablename = 'WS_ORDERJOBS'  and d.la_status = g.keyvalue
+        where a.ol_status <![CDATA[<]]> 25
+        and b.scnum = #{rcCocodice}
+        and a.ar_codice = #{rcArcodice}
+    </select>
+    <select id="getManuOrderNum" parameterType="Map" resultType="Map">
+        select  a.id
+        from
+        SC_PLANORDERS  a
+        inner join WS_MANUBATCHS b on a.id = b.rc_id
+        <where>
+            1=1
+            <if test="rcCocodice != null and rcCocodice != ''">
+                and a.scnum = #{rcCocodice}
+            </if>
+            <if test="rcArcodice != null and rcArcodice != ''">
+                and b.ar_codice = #{rcArcodice}
+            </if>
+        </where>
+    </select>
+    <select id="getEquiMissionData" parameterType="String" resultType="Map">
+        select
+        c.scnum as "scnum",
+        a.la_codseq as "laCodseq",
+        sysdate as "stateTime",
+        a.receive_man as "receiveMan",
+        a.la_id as "laId",
+        a.ol_codice as "olCodice",
+        a.ma_codice as "maCodice",
+        a.checkbef_startdate as "checkbefStartdate",
+        a.checkzj_jyy_startdate  as "checkzjJyyStartdate",
+        a.good_qty as "goodQty",
+        a.check_man as "checkMan"
+        from WS_ORDERJOBS a
+        left join WS_MANUBATCHS b on a.ol_codice = b.ol_codice
+        left join SC_PLANORDERS c on b.rc_id = c.id
+        WHERE a.la_id = #{laId}
+    </select>
+    <select id="getEquiAbnorData" parameterType="String" resultType="Map">
+        select  a.a_type as "aType", --异常类型
+        a.a_note as "aNote", --异常备注
+        a.ma_codice as "maCodice", --设备编号
+        b.fname as "fname", --设备名称
+        a.create_time as "createTime", --提交时间
+        a.close_time as "closeTime", --关闭时间
+        a.create_user as "createUser", --发起人工号
+        a.A_STATUS as "aStatus"
+        from UN_EXCEPTIONS  a
+        left join  bas_device b on a.ma_codice = b.deviceid
+        WHERE a.id = #{id}
+    </select>
+</mapper>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.aps.mapper.ApsBasDeviceMapper">
+
+    <select id="queryDeviceList" resultType="com.example.demo.aps.model.ApsBasDeviceModel">
+        select bd.*,od.name deptname
+        from APS_BAS_DEVICE bd
+        left join znzz_szf.org_department od on od.code=bd.department
+        <where>
+            1=1
+            <if test="search!=null and search!=''">
+                and (bd.deviceid  like concat(concat('%', #{search}), '%')
+                or bd.fname like concat(concat('%', #{search}), '%')
+                or od.name like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+        order by deviceid
+    </select>
+
+</mapper>

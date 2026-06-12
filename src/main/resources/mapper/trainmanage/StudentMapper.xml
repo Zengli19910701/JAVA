@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.trainmanage.mapper.StudentMapper">
+
+    <select id="queryRoleList" resultType="com.example.demo.trainmanage.model.StudentModel">
+        select r.*
+        from spring_trainmanage.t_trainrole r
+        <where>
+            1=1
+            <if test="searchModel.trainRoleName != null and searchModel.trainRoleName != ''">
+                and (r.train_role_name like concat(concat('%', #{searchModel.trainRoleName}), '%')
+                    or r.train_role_num like concat(concat('%', #{searchModel.trainRoleName}), '%'))
+            </if>
+        </where>
+        order by r.trainrole_id desc
+    </select>
+    <select id="getAlltoExcel" resultType="com.example.demo.trainmanage.model.StudentModel">
+        select r.*
+        from spring_trainmanage.t_trainrole r
+        <where>
+            1=1
+            <if test="searchModel.trainRoleName != null and searchModel.trainRoleName != ''">
+                and (r.train_role_name like concat(concat('%', #{searchModel.trainRoleName}), '%')
+                    or r.train_role_num like concat(concat('%', #{searchModel.trainRoleName}), '%'))
+            </if>
+        </where>
+        order by r.trainrole_id desc
+    </select>
+
+    <select id="queryStudentRoleList" resultType="com.example.demo.trainmanage.model.StudentModel">
+        select r.*,u.user_id studentid,u.user_number studentnum,u.user_name studentname,d.dept_id deptid,d.dept_number deptnum,d.dept_name deptname
+        from spring_trainmanage.t_trainrole_user_rel ur
+        left join spring_trainmanage.t_trainrole r on ur.trainrole_id=r.trainrole_id
+        left join spring_base.t_user u on u.user_id=ur.user_id
+        left join spring_base.t_deptment d on d.dept_id=u.dept_id
+        <where>
+            r.trainrole_id = #{trainroleId}
+            <if test="searchModel.studentnum != null and searchModel.studentnum != ''">
+                and (u.user_number like concat(concat('%', #{searchModel.studentnum}), '%')
+                    or u.user_name like concat(concat('%', #{searchModel.studentnum}), '%')
+                    or d.dept_number like concat(concat('%', #{searchModel.studentnum}), '%')
+                    or d.dept_name like concat(concat('%', #{searchModel.studentnum}), '%'))
+            </if>
+        </where>
+        order by r.trainrole_id desc
+    </select>
+    <select id="queryStudentList" resultType="com.example.demo.trainmanage.model.StudentModel">
+        select u.user_id studentid,u.user_number studentnum,u.user_name studentname,d.dept_id deptid,d.dept_number deptnum,d.dept_name deptname
+        from spring_base.t_user u
+        left join spring_base.t_deptment d on d.dept_id=u.dept_id
+        <where>
+            1=1
+            <if test="searchModel.studentnum != null and searchModel.studentnum != ''">
+                and (u.user_number like concat(concat('%', #{searchModel.studentnum}), '%')
+                    or u.user_name like concat(concat('%', #{searchModel.studentnum}), '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="queryDeptList" resultType="com.example.demo.trainmanage.model.StudentModel">
+        select d.dept_id deptid,d.dept_number deptnum,d.dept_name deptname
+        from  spring_base.t_deptment d
+    </select>
+    <select id="DeptStudentList" resultType="com.example.demo.trainmanage.model.StudentModel">
+        select u.user_id studentid,u.user_number studentnum,u.user_name studentname,d.dept_id deptid,d.dept_number deptnum,d.dept_name deptname
+        from spring_base.t_user u
+        left join spring_base.t_deptment d on d.dept_id=u.dept_id
+        <where>
+            1=1
+            <if test="deptnum != null and deptnum != ''">
+                and d.dept_number=#{deptnum}
+            </if>
+            <if test="searchString != null and searchString != ''">
+                and (u.user_number like concat(concat('%', #{searchString}), '%')
+                    or u.user_name like concat(concat('%', #{searchString}), '%'))
+            </if>
+        </where>
+    </select>
+
+</mapper>

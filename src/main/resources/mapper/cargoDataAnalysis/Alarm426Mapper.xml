@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.cargoDataAnalysis.mapper.Alarm426Mapper">
+    <select id="getRDList" resultType="com.example.demo.cargoDataAnalysis.model.Alarm426Model">
+        select * from ALARM426
+        <where>
+            1=1
+            and startedts &gt; #{stime}
+            and startedts &lt; #{etime}
+        </where>
+        order by startedts desc
+    </select>
+
+    <select id="getAlarmingList" resultType="com.example.demo.cargoDataAnalysis.model.Alarm426Model">
+        select * from ALARM426
+        <where>
+            state='未处理'
+        </where>
+        order by startedts desc
+    </select>
+
+</mapper>

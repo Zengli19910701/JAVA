@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.device.mapper.CheckedHeadMapper">
+
+    <select id="queryCheckedHead" resultType="com.example.demo.device.model.CheckedHeadModel">
+        select  a.id as "id",
+        a.bylx as "bylx",
+        a.gdzcbh as "gdzcbh",
+        a.byrq  as "byrq",
+        a.zjr as "zjr",
+        a.bmcjr as "bmcjr",
+        a.ghcjr as "ghcjr",
+        a.bz as "bz",
+        a.cjman as "cjman",
+        a.cjdate as "cjdate",
+        a.xgman as "xgman",
+        a.xgdate as "xgdate"
+        from T_CheckedHead  a
+        <where>
+
+            <if test="gdzcbh != null and gdzcbh != ''">
+                a.gdzcbh = #{gdzcbh}
+            </if>
+            <if test="search!=null and search!=''">
+                and ( a.gdzcbh like concat(concat('%', #{search}), '%')
+                )
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

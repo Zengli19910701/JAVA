@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.production.mapper.WorkOrderMapper">
+
+    <select id="queryWorkOrderList" resultType="com.example.demo.production.model.WorkOrderModel">
+        select a.*,b.order_no as erp_order_no,c.code as inventory_no,c.inventory_name,
+        nvl((select sum(u.rated_hour) from wip_task u
+        where u.work_order_id = a.id and u.state = '完成')/
+        (select sum(r.rated_hour) from tec_route r
+        left join tec_bom o on r.bom_node_id = o.id
+        left join erp_order s on o.tec_version_id = s.tec_version_id
+        where r.bom_node_id in (select id from tec_bom t where t.tec_version_id = s.tec_version_id) and a.erp_order_id =
+        s.id
+        ),0)as progress
+        from sc_work_order a
+        left join erp_order b on a.erp_order_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        left join bas_inventory_category d on c.category_id = d.id
+        <where>
+            1=1
+            <if test="idList != null and idList.size() != 0">
+                and c.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and(c.code like concat(concat('%', #{search}), '%')
+                or c.inventory_name like concat(concat('%', #{search}), '%')
+                or a.order_no like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+
+    <select id="findWorkOrderListByErpOrderId" parameterType="map"
+            resultType="com.example.demo.production.model.WorkOrderModel">
+        select a.*,c.code as inventory_no,c.inventory_name,
+        nvl((select sum(u.work_hour) from wip_task_end_user u
+        left join wip_task v on u.task_id = v.id
+        where v.work_order_id = a.id)/
+        (select sum(r.rated_hour) from tec_route r
+        left join tec_bom o on r.bom_node_id = o.id
+        left join erp_order s on o.tec_version_id = s.tec_version_id
+        where r.bom_node_id in (select id from tec_bom t where t.tec_version_id = s.tec_version_id) and a.erp_order_id =
+        s.id
+        ),0)as progress from sc_work_order a
+        left join erp_order b on a.erp_order_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        <where>
+            a.erp_order_id = #{erpOrderId}
+        </where>
+        order by a.order_no
+    </select>
+
+    <select id="queryBOMSelfMadeTreeByWorkOrderId" parameterType="String"
+            resultType="com.example.demo.production.model.ScBOMModel">
+        select a.*,b.parent_id,d.code as inventory_no,d.inventory_name from sc_bom a
+        left join tec_bom b on a.tec_bom_id = b.id
+        left join sc_work_order c on a.work_order_id = c.id
+        left join bas_inventory d on b.inventory_id = d.id
+        <where>
+            a.work_order_id = #{workOrderId}
+            and d.is_self_made = 1
+        </where>
+    </select>
+
+    <select id="queryBomNodeProcessList" parameterType="map"
+            resultType="com.example.demo.production.model.ScRouteModel">
+        select a.*,b.process_id,b.process_no,b.process_name,b.rated_hour as
+        rated_hour_a,b.process_content,b.inspection_requirement,b.production_mode,d.id as
+        section_id,d.section_no,d.section_name,d.section_no ||' '||d.section_name as section_no_name,g.id as
+        workshop_id,g.workshop_no,
+        g.workshop_name,g.workshop_no||' '||g.workshop_name as workshop_no_name, e.order_no as
+        work_order_no,f.team_no,f.team_name,f.team_no||' '||f.team_name as team_no_name
+        from wip_task a
+        left join tec_route b on b.id = a.route_id
+        left join bas_process c on b.process_id = c.id
+        left join bas_section d on c.section_id = d.id
+        left join sc_work_order e on a.work_order_id = e.id
+        left join bas_team f on a.group_id = f.id
+        left join bas_workshop g on d.workshop_id = g.id
+        <where>
+            b.bom_node_id = #{tecBomId}
+            and a.work_order_id = #{workOrderId}
+        </where>
+        order by b.sequence
+    </select>
+
+    <select id="queryWorkOrderFinishList" resultType="com.example.demo.production.model.WorkOrderModel">
+        select a.*,b.order_no as erp_order_no,c.code as inventory_no,c.inventory_name from sc_work_order a
+        left join erp_order b on a.erp_order_id = b.id
+        left join bas_inventory c on b.inventory_id = c.id
+        left join bas_inventory_category d on c.category_id = d.id
+        <where>
+            a.order_state = '完成'
+            <if test="idList != null and idList.size() != 0">
+                and c.category_id in
+                <foreach collection="idList" index="index" item="list" separator="," open="(" close=")">
+                    #{list}
+                </foreach>
+            </if>
+            <if test="search != null and search != ''">
+                and(c.code like concat(concat('%', #{search}), '%')
+                or c.inventory_name like concat(concat('%', #{search}), '%')
+                or a.order_no like concat(concat('%', #{search}), '%'))
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

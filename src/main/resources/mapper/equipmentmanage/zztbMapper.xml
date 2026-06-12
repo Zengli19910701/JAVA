@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.equipmentmanage.mapper.zztbMapper">
+
+    <select id="queryZZTBList" resultType="com.example.demo.equipmentmanage.model.zztbModel">
+        select m.user_name userName,m.user_number userNumber,sum(m.working_hours) workingHours,w.workstation_id,w.workstation_name
+        from spring_equipmentmanage.t_workshop_leader_record_working_hours m
+        left join spring_base.t_user u on m.user_number=u.user_number
+        left join spring_base.t_workstation w on u.workstation_id=w.workstation_id
+        <where>
+            1=1
+            <if test="searchModel.search != null and searchModel.search != ''">
+                and (m.user_number like concat(concat('%', #{searchModel.search}), '%')
+                    or m.user_name like concat(concat('%', #{searchModel.search}), '%'))
+            </if>
+            <if test="searchModel.recordThisTime != null and searchModel.recordThisTime != ''">
+                and (m.record_this_time like concat(concat('%', #{searchModel.recordThisTime}), '%'))
+            </if>
+            <if test="searchModel.datelist != null">
+                and (m.record_this_time between TO_DATE((#{searchModel.datelist[0]}),'YYYY-MM')
+                                      and TO_DATE((#{searchModel.datelist[1]}),'YYYY-MM'))
+            </if>
+        </where>
+        GROUP BY m.user_number
+        order by m.id
+    </select>
+
+</mapper>

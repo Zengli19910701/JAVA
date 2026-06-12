@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.station.mapper.InspectorFinishMapper">
+    <select id="getFinishTasks" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        A.ROUTE_ID,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PRODUCTION_MODE,
+        D.PROCESS_ID,
+        D.PROCESS_NAME,
+        D.TEC_VERSION_ID,
+        A.TASK_QTY,
+        A.ISRECEIVE AS IS_RECEIVE,
+        A.RATED_HOUR,
+        A.STATE,
+        A.TASK_TYPE
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        WHERE A.state = '完成'
+        AND A.DISPATCH_FLAG = 1
+        AND D.INSPECTION_FLAG LIKE '%0%'
+        <if test="userId != null and userId != ''">
+            AND A.ID in ( SELECT WIP_TASK.ID
+            from WIP_TASK LEFT JOIN QMS_INSPECTION_SHEET ON QMS_INSPECTION_SHEET.TASK_ID=WIP_TASK.ID
+            where QMS_INSPECTION_SHEET.INSPECTOR_ID=#{userId})
+        </if>
+    </select>
+
+    <select id="getDetail" resultType="com.example.demo.station.model.TaskModel">
+        SELECT A.ID,
+        A.PLAN_START_TIME,
+        A.PLAN_END_TIME,
+        A.ACTUAL_START_TIME,
+        A.ACTUAL_END_TIME,
+        A.STATE,
+        A.INSPECTION_RESULT,
+        A.TASK_QTY,
+        B.ORDER_NO,
+        C.INVENTORY_NAME as PRODUCT_NAME,
+        D.PRODUCTION_MODE,
+        D.PROCESS_NAME,
+        A.RATED_HOUR
+        FROM WIP_TASK A
+        LEFT JOIN ERP_ORDER B ON B.ID=A.ERP_ORDER_ID
+        LEFT JOIN BAS_INVENTORY C ON C.ID=B.INVENTORY_ID
+        LEFT JOIN TEC_ROUTE D ON D.ID=A.ROUTE_ID
+        WHERE A.state = '完成' AND A.DISPATCH_FLAG = 1
+        <if test="id!=null and id!=''">
+            AND A.ID=#{id}
+        </if>
+    </select>
+
+</mapper>

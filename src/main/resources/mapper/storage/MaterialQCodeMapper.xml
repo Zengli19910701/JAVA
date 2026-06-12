@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.storage.mapper.MaterialQCodeMapper">
+
+    <select id="queryMaterialList" resultType="com.example.demo.storage.model.MaterialQCodeModel">
+        select * from ST_MATERIALQCODE a
+        <where>
+            1 = 1
+            <if test="search != null and search != ''">
+                and (m_num like concat(concat('%', #{search}), '%')
+                or m_name like concat(concat('%', #{search}), '%')
+                or m_no like concat(concat('%', #{search}), '%'))
+            </if>
+            <if test="firstDataId != null and firstDataId != ''">
+                and a.fmaterialtypeid=#{firstDataId}
+            </if>
+        </where>
+        order by a.fmaterialtypeid
+    </select>
+
+</mapper>

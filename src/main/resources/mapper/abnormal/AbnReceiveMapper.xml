@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.abnormal.mapper.AbnReceiveMapper">
+
+
+    <select id="queryAbnReceiveList" resultType="com.example.demo.abnormal.model.AbnReceiveModel">
+
+        select * from UN_EXCEPTIONS
+        where a_status in ('已接收','未接收','已关闭')
+
+            <if test="search.aStatus != null and search.aStatus != ''">
+                and (a_status like concat(concat('%', #{search.aStatus}), '%'))
+            </if>
+            <if test="search.aType != null and search.aType != ''">
+                and (a_type like concat(concat('%', #{search.aType}), '%'))
+            </if>
+            <if test="search.emDegree != null and search.emDegree != ''">
+                and (em_degree like concat(concat('%', #{search.emDegree}), '%'))
+            </if>
+            <if test="search.createUser != null and search.createUser != ''">
+                and (create_user like concat(concat('%', #{search.createUser}), '%'))
+            </if>
+            <if test="search.createTime != null and search.createTime != ''">
+                and (create_time like concat(concat('%', #{search.createTime}), '%'))
+            </if>
+            <if test="search.aNote != null and search.aNote != ''">
+                and (a_note like concat(concat('%', #{search.aNote}), '%'))
+            </if>
+            <if test="search.maCodice != null and search.maCodice != ''">
+                and (ma_codice like concat(concat('%', #{search.maCodice}), '%'))
+            </if>
+            <if test="search.laId != null and search.laId != ''">
+                and (la_id like concat(concat('%', #{search.laId}), '%'))
+            </if>
+            <if test="search.acceptUser != null and search.acceptUser != ''">
+                and (accept_user like concat(concat('%', #{search.acceptUser}), '%'))
+            </if>
+            <if test="search.acceptTime != null and search.acceptTime != ''">
+                and (accept_time like concat(concat('%', #{search.acceptTime}), '%'))
+            </if>
+            <if test="search.dealNote != null and search.dealNote != ''">
+                and (deal_note like concat(concat('%', #{search.dealNote}), '%'))
+            </if>
+
+        order by a_status desc, create_time desc
+
+    </select>
+    <!--<update id="updateExceById" parameterType="map">-->
+        <!--UPDATE UN_EXCEPTIONS-->
+        <!--SET  A_STATUS = '已关闭'-->
+        <!--where id = #{id}-->
+    <!--</update>-->
+
+</mapper>
